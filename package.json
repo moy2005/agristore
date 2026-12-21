@@ -1,0 +1,14 @@
+{
+  "name": "agristore",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tienda de insumos agrícolas con monitoreo y control IoT de invernadero",
+  "scripts": {
+    "install:all": "npm install --prefix servidor-agristore && npm install --prefix cliente-agristore",
+    "dev:servidor": "npm run dev --prefix servidor-agristore",
+    "dev:cliente": "npm run dev --prefix cliente-agristore",
+    "build:cliente": "npm run build --prefix cliente-agristore",
+    "lint:cliente": "npm run lint --prefix cliente-agristore"
+  },
+  "engines": { "node": ">=22" }
+}
