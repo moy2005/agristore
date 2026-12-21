@@ -1,5 +1,6 @@
 import FAQ from './pregunta.model.js';
 import mongoose from 'mongoose';
+import { logger } from '../../libs/logger.js';
 
 // Obtener todas las FAQs activas
 export const getFAQs = async (req, res) => {
@@ -29,7 +30,7 @@ export const createFAQ = async (req, res) => {
         const savedFAQ = await newFAQ.save();
         res.status(201).json(savedFAQ);
     } catch (error) {
-        console.error(error);
+        logger.error({ err: error });
         return res.status(500).json({ message: "Hubo un fallo al crear la FAQ" });
     }
 };

@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { TOKEN_SECRET } from '../config/env.js';
+import { logger } from '../libs/logger.js';
 
 export const authRequired = (req, res, next) => {
     try {
@@ -41,7 +42,7 @@ export const authRequired = (req, res, next) => {
             next();
         });
     } catch (error) {
-        console.error("Error en middleware:", error);
+        logger.error({ err: error }, "Error en middleware");
         return res.status(500).json({
             message: "Server error while validating token",
             code: "SERVER_ERROR"

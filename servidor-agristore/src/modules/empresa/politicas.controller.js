@@ -1,5 +1,6 @@
 import Politica from './politica.model.js';
 import mongoose from 'mongoose';
+import { logger } from '../../libs/logger.js';
 
 // Obtener todas las políticas activas
 export const getPoliticas = async (req, res) => {
@@ -36,7 +37,7 @@ export const createPolitica = async (req, res) => {
         const savedPolitica = await newPolitica.save();
         res.status(201).json(savedPolitica);
     } catch (error) {
-        console.error(error);
+        logger.error({ err: error });
         return res.status(500).json({ message: "Hubo un fallo al crear la política" });
     }
 };

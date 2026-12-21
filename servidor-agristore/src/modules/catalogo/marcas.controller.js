@@ -1,4 +1,5 @@
 import Marca from './marca.model.js';
+import { logger } from '../../libs/logger.js';
 
 // Crear una nueva marca
 export const createMarca = async (req, res) => {
@@ -16,7 +17,7 @@ export const createMarca = async (req, res) => {
 
         res.status(201).json(newMarca); // Devuelve la marca creada
     } catch (error) {
-        console.error(error);
+        logger.error({ err: error });
         res.status(500).json({ message: 'Error al crear la marca' });
     }
 };

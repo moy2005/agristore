@@ -1,5 +1,6 @@
 import Dispositivo from './dispositivo.model.js';
 import mongoose from 'mongoose';
+import { logger } from '../../libs/logger.js';
 
 // Obtener todos los dispositivos
 export const getDispositivos = async (req, res) => {
@@ -45,7 +46,7 @@ export const createDispositivo = async (req, res) => {
         const savedDispositivo = await newDispositivo.save();
         res.status(201).json(savedDispositivo);
     } catch (error) {
-        console.error(error);
+        logger.error({ err: error });
         return res.status(500).json({ message: "Hubo un fallo al crear el dispositivo" });
     }
 };

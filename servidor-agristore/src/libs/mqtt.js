@@ -1,5 +1,6 @@
 import mqtt from 'mqtt';
 import { MQTT_URL, MQTT_USERNAME, MQTT_PASSWORD } from '../config/env.js';
+import { logger } from './logger.js';
 
 // Configuración del cliente MQTT
 const client = mqtt.connect(MQTT_URL, {
@@ -8,11 +9,11 @@ const client = mqtt.connect(MQTT_URL, {
 });
 
 client.on('connect', () => {
-    console.log("✅ Conectado al broker MQTT");
+    logger.info("Conectado al broker MQTT");
 });
 
 client.on('error', (err) => {
-    console.error("❌ Error en la conexión MQTT:", err);
+    logger.error({ err }, "Error en la conexión MQTT");
 });
 
 // Función para publicar mensajes MQTT
@@ -32,9 +33,9 @@ const publish = (topic, message) => {
 const subscribe = (topic, callback) => {
     client.subscribe(topic, (err) => {
         if (err) {
-            console.error(`❌ Error al suscribirse a ${topic}:`, err);
+            logger.error({ err }, `Error al suscribirse a ${topic}`);
         } else {
-            console.log(`✅ Suscrito a ${topic}`);
+            logger.info(`Suscrito a ${topic}`);
             client.on('message', (receivedTopic, message) => {
                 if (receivedTopic === topic) {
                     callback(message.toString());

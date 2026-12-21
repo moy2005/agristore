@@ -2,6 +2,7 @@
 // { message, code } para que el cliente pueda mostrarlas de forma uniforme.
 
 import { NODE_ENV } from '../config/env.js';
+import { logger } from '../libs/logger.js';
 
 // Ruta no encontrada
 export const notFound = (req, res) => {
@@ -33,7 +34,7 @@ export const errorHandler = (err, req, res, next) => {
     }
 
     if (status >= 500) {
-        console.error(`[${req.method} ${req.originalUrl}]`, err);
+        logger.error({ err }, `[${req.method} ${req.originalUrl}]`);
         // En producción no se exponen detalles internos
         if (NODE_ENV === 'production' && code === 'SERVER_ERROR') message = 'Error interno del servidor';
     }

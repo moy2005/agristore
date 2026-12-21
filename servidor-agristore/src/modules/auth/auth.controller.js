@@ -13,6 +13,7 @@ const normalizeSecret = (value) => String(value).trim().toLowerCase()
 import { createAccessToken } from '../../libs/jwt.js'
 import { transporter } from '../../libs/mailer.js'
 import { CLIENT_URL } from '../../config/env.js'
+import { logger } from '../../libs/logger.js';
 
 // Controlador para registrar un nuevo usuario
 export const register = async (req, res) => {
@@ -58,7 +59,7 @@ export const register = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Error en registro:', error);
+        logger.error({ err: error }, 'Error en registro');
         return res.status(500).json({
             message: "Error al registrar usuario",
             error: error.message
@@ -108,7 +109,7 @@ export const login = async (req, res) => {
             token
         })
     } catch (error) {
-        console.error('Login error:', error);
+        logger.error({ err: error }, 'Login error');
         // Manejo de errores: devolver un mensaje de error si algo falla
         res.status(500).json({ message: error.message })
     }
@@ -158,7 +159,7 @@ export const getUsers = async (req, res) => {
         const users = await User.find({});
         res.json(users);
     } catch (error) {
-        console.error("Error al obtener usuarios:", error); // Muestra el error en la consola
+        logger.error({ err: error }, "Error al obtener usuarios");
         return res.status(500).json({ message: "Hubo un fallo al obtener los usuarios" });
     }
 };
@@ -190,7 +191,7 @@ export const createUser = async (req, res) => {
         const savedUser = await newUser.save();
         res.status(201).json(savedUser);
     } catch (error) {
-        console.error("Error al crear usuario:", error.message);
+        logger.error({ err: error }, "Error al crear usuario");
         return res.status(500).json({ message: "Hubo un fallo al crear el usuario" });
     }
 };
@@ -341,7 +342,7 @@ export const forgot_password = async (req, res) => {
 <p>Si no lo solicitaste, ignora este correo.</p>`,
             });
         } catch (error) {
-            console.error('Error al enviar el correo de recuperación:', error.message);
+            logger.error({ err: error }, 'Error al enviar el correo de recuperación');
             return res.status(500).json({ message: 'No se pudo enviar el correo de recuperación' });
         }
     }
@@ -374,7 +375,7 @@ export const reset_password = async (req, res) => {
 <p>Si no fuiste tú, restablécela de inmediato y contacta al soporte.</p>`,
         });
     } catch (error) {
-        console.error('Error al enviar la confirmación de contraseña:', error.message);
+        logger.error({ err: error }, 'Error al enviar la confirmación de contraseña');
     }
 
     res.status(200).json({ message: 'Contraseña actualizada con éxito' });
@@ -447,7 +448,7 @@ export const sendVerificationCode = async (req, res) => {
         // 🔥 Guardar la sesión manualmente
         req.session.save((err) => {
             if (err) {
-                console.error("❌ Error guardando sesión:", err);
+                logger.error({ err }, "Error guardando sesión");
                 return res.status(500).json({ message: "Error al guardar la sesión." });
             }
 

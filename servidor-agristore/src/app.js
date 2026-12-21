@@ -4,7 +4,8 @@
 
 // Importar módulos principales
 import express from "express";
-import morgan from "morgan";
+import { pinoHttp } from "pino-http";
+import { logger } from "./libs/logger.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import helmet from "helmet";
@@ -73,7 +74,18 @@ app.use(
   })
 );
 
-app.use(morgan("dev"));
+// Registro de peticiones (sin cabeceras de autenticación ni cookies); /api/health no se registra
+app.use(
+  pinoHttp({
+    logger,
+    autoLogging: { ignore: (req) => req.url === "/api/health" },
+    customLogLevel: (req, res, err) => (err || res.statusCode >= 500 ? "error" : res.statusCode >= 400 ? "warn" : "info"),
+    serializers: {
+      req: (req) => ({ method: req.method, url: req.url }),
+      res: (res) => ({ statusCode: res.statusCode }),
+    },
+  }),
+);
 // Límite del cuerpo: el API solo recibe JSON pequeño (las imágenes van a un servicio externo)
 app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());

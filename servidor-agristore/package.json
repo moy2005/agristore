@@ -23,12 +23,16 @@
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.6",
-    "morgan": "^1.12.1",
     "mqtt": "^5.18.0",
     "nodemailer": "^10.6.10",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
     "zod": "^4.6.7"
   },
   "engines": {
     "node": ">=22"
+  },
+  "devDependencies": {
+    "pino-pretty": "^13.2.0"
   }
 }

@@ -4,6 +4,7 @@
 
 import mongoose from "mongoose";
 import { MONGODB_URI } from "../config/env.js";
+import { logger } from '../libs/logger.js';
 
 const cache = globalThis.__agristoreMongo ?? (globalThis.__agristoreMongo = { promise: null });
 
@@ -17,13 +18,13 @@ export const connectDB = () => {
                 maxPoolSize: 10,
             })
             .then((instance) => {
-                console.log("MongoDB conectado:", instance.connection.name);
+                logger.info({ db: instance.connection.name }, "MongoDB conectado");
                 return instance;
             })
             .catch((error) => {
                 // Se limpia la caché para que la siguiente petición vuelva a intentarlo
                 cache.promise = null;
-                console.error("Error al conectar MongoDB:", error.message);
+                logger.error({ err: error }, "Error al conectar MongoDB");
                 throw error;
             });
     }

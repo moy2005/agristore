@@ -1,5 +1,6 @@
 import Ubicacion from './ubicacion.model.js';
 import mongoose from 'mongoose';
+import { logger } from '../../libs/logger.js';
 
 // Obtener todas las ubicaciones
 export const getUbicaciones = async (req, res) => {
@@ -36,7 +37,7 @@ export const createUbicacion = async (req, res) => {
         const savedUbicacion = await newUbicacion.save();
         res.status(201).json(savedUbicacion);
     } catch (error) {
-        console.error(error);
+        logger.error({ err: error });
         return res.status(500).json({ message: "Hubo un fallo al crear la ubicación" });
     }
 };
