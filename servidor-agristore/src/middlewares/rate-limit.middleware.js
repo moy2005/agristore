@@ -37,3 +37,5 @@ export const iotCommandLimiter = limiter(1, 30, 'Demasiados comandos seguidos. E
 // Creación de pedidos
 export const orderLimiter = limiter(15, 20, 'Demasiados pedidos seguidos. Espera unos minutos.');
 
+// Formulario de contacto
+export const contactLimiter = limiter(60, 5, 'Ya enviaste varios mensajes. Intenta de nuevo en una hora.');

@@ -4,7 +4,7 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
-import { startServer, createUserInDb, login, cleanup, testName } from './helpers.js';
+import { startServer, createUserInDb, login, cleanup, testName, testEmail } from './helpers.js';
 
 let request, stop;
 const ctx = {};
@@ -192,5 +192,39 @@ describe('reportes', () => {
         assert.ok(body.masVendidos.length >= 1);
         assert.ok(body.porEstado.cancelado >= 1);
         assert.equal((await request('GET', '/reports/summary?meses=99', { token: ctx.adminToken })).status, 400);
+    });
+});
+
+describe('contacto', () => {
+    const mensaje = (extra = {}) => ({
+        nombre: 'Laura Gómez',
+        email: testEmail('contacto'),
+        asunto: 'Cotización de riego',
+        mensaje: 'Me interesa una cotización para 2 hectáreas.',
+        ...extra,
+    });
+
+    it('guarda el mensaje y el administrador lo ve y lo marca como leído', async () => {
+        const datos = mensaje();
+        assert.equal((await request('POST', '/contact', { body: datos })).status, 201);
+        const { body } = await request('GET', '/contact?leido=false&limit=100', { token: ctx.adminToken });
+        const guardado = body.find((m) => m.email === datos.email);
+        assert.ok(guardado);
+        const marcado = await request('PATCH', `/contact/${guardado._id}`, { token: ctx.adminToken, body: { leido: true } });
+        assert.equal(marcado.body.leido, true);
+        assert.equal((await request('GET', '/contact', { token: ctx.anaToken })).status, 403);
+    });
+
+    it('el campo trampa responde igual pero no guarda nada', async () => {
+        const datos = mensaje({ sitio_web: 'http://spam.example' });
+        assert.equal((await request('POST', '/contact', { body: datos })).status, 201);
+        const guardados = await mongoose.connection.db.collection('mensajes').countDocuments({ email: datos.email });
+        assert.equal(guardados, 0);
+    });
+
+    it('rechaza saltos de línea en el asunto, correos inválidos y mensajes vacíos', async () => {
+        assert.equal((await request('POST', '/contact', { body: mensaje({ asunto: 'Hola\r\nBcc: victima@x.com' }) })).status, 400);
+        assert.equal((await request('POST', '/contact', { body: mensaje({ email: 'no-es-correo' }) })).status, 400);
+        assert.equal((await request('POST', '/contact', { body: mensaje({ mensaje: '' }) })).status, 400);
     });
 });
