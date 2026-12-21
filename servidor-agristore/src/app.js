@@ -13,6 +13,7 @@ import MongoStore from "connect-mongo";
 import { connectDB, ensureDB } from "./db/connection.js";
 import { notFound, errorHandler } from "./middlewares/error.middleware.js";
 import { apiLimiter } from "./middlewares/rate-limit.middleware.js";
+import { blockMongoOperators } from "./middlewares/sanitize.middleware.js";
 import saludRoutes from "./modules/salud/salud.routes.js";
 import { FRONTEND_URL, SESSION_SECRET } from "./config/env.js";
 import authRoutes from "./modules/auth/auth.routes.js";
@@ -76,6 +77,9 @@ app.use(morgan("dev"));
 // Límite del cuerpo: el API solo recibe JSON pequeño (las imágenes van a un servicio externo)
 app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
+
+// Rechaza operadores de MongoDB en la entrada (inyección NoSQL)
+app.use(blockMongoOperators);
 
 // Tope general de peticiones por IP
 app.use("/api", apiLimiter);
