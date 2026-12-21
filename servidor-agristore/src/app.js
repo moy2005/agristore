@@ -10,6 +10,8 @@ import cors from "cors";
 import session from "express-session";
 import MongoStore from "connect-mongo";
 import { connectDB, ensureDB } from "./db/connection.js";
+import { notFound, errorHandler } from "./middlewares/error.middleware.js";
+import saludRoutes from "./modules/salud/salud.routes.js";
 import { FRONTEND_URL, SESSION_SECRET } from "./config/env.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import productRoutes from "./modules/catalogo/productos.routes.js";
@@ -62,8 +64,9 @@ app.use(
       if (allowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
-        console.log(`Origin ${origin} not allowed by CORS`);
-        callback(new Error("Origen no permitido por CORS"));
+        const error = new Error(`Origen no permitido por CORS: ${origin}`);
+        error.name = "CorsError";
+        callback(error);
       }
     },
     credentials: true, // Allow credentials
@@ -73,6 +76,9 @@ app.use(
 app.use(morgan("dev"));
 app.use(express.json());
 app.use(cookieParser());
+
+// Salud del servicio (antes de exigir la base de datos, para poder reportar su estado)
+app.use("/api", saludRoutes);
 
 // Conexión a la base de datos antes de cualquier ruta (necesario en serverless)
 app.use(ensureDB);
@@ -115,5 +121,9 @@ app.use("/api", estadoDispositivo);
 app.use("/api",historialAcciones)
 app.use("/api",mqttRoutes)
 app.use('/api/actuadores', actuatorRoutes);
+
+// Rutas inexistentes y errores no controlados
+app.use(notFound);
+app.use(errorHandler);
 
 export default app;

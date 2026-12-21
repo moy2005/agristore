@@ -8,6 +8,8 @@ if (missing.length) {
     throw new Error(`Faltan variables de entorno: ${missing.join(', ')} (ver .env.example)`);
 }
 
+export const NODE_ENV = process.env.NODE_ENV || 'development';
+
 export const MONGODB_URI = process.env.MONGODB_URI;
 export const TOKEN_SECRET = process.env.TOKEN_SECRET;
 export const SESSION_SECRET = process.env.SESSION_SECRET;

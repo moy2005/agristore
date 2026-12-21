@@ -44,4 +44,7 @@ const subscribe = (topic, callback) => {
     });
 };
 
-export { publish, subscribe };
+// Estado de la conexión, usado por /api/health
+const isMqttConnected = () => client.connected;
+
+export { publish, subscribe, isMqttConnected };
