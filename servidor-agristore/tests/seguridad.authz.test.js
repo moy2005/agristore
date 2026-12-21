@@ -121,7 +121,7 @@ describe('dispositivos IoT', () => {
     });
 
     it('los comandos a actuadores requieren sesión, propiedad y un actuador válido', async () => {
-        const cmd = { macAddress: ctx.mac, actuatorType: 'riego', command: '1' };
+        const cmd = { macAddress: ctx.mac, actuatorType: 'riego', command: 'activar' };
         assert.equal((await request('POST', '/actuadores/control-actuador', { body: cmd })).status, 401);
         assert.equal((await request('POST', '/actuadores/control-actuador', { token: ctx.betoToken, body: cmd })).status, 404);
         assert.equal(
@@ -131,8 +131,9 @@ describe('dispositivos IoT', () => {
         assert.equal((await request('POST', '/actuadores/control-actuador', { token: ctx.anaToken, body: cmd })).status, 200);
     });
 
-    it('las herramientas de diagnóstico MQTT son solo para administradores', async () => {
-        assert.equal((await request('POST', '/publish', { body: { topic: 'x', message: 'y' } })).status, 401);
-        assert.equal((await request('POST', '/publish', { token: ctx.anaToken, body: { topic: 'x', message: 'y' } })).status, 403);
+    it('ya no existen rutas para publicar en el broker directamente', async () => {
+        for (const path of ['/publish', '/subscribe', '/connect']) {
+            assert.equal((await request('POST', path, { token: ctx.anaToken, body: { topic: 'x', message: 'y' } })).status, 404);
+        }
     });
 });
