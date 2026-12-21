@@ -12,6 +12,7 @@
 - **MongoDB Atlas:** el clúster `clustermoy.wfikf.mongodb.net` ya **no existe** (el DNS devuelve "dominio inexistente"). Por eso el backend de Vercel responde `FUNCTION_INVOCATION_FAILED` en todas las rutas. Hay que crear un clúster nuevo (M0 gratis) y repoblar con el seed de la fase 6.
 - **Brokers MQTT EMQX** (`m6209e92…` y `raba7554…`): el DNS resuelve, pero no responden en el puerto 8084. Lo más probable es que esos despliegues "dedicated" estén detenidos. Hay que crear un broker nuevo (EMQX Serverless, plan gratis).
 - **Front en Netlify:** carga (HTTP 200), pero sin API no muestra datos.
+- **Infraestructura nueva (2026-12-21):** MongoDB Atlas M0 (`agristore`, base `agristore_dev` en local) verificado. Broker MQTT: **flespi** (plan gratis, `wss://mqtt.flespi.io:443`, el token va como usuario y la contraseña queda vacía, ACL por token limitado a `mi/topico/#`) verificado con publicación y suscripción. Se descartaron EMQX (su consola bloquea la región) y HiveMQ Cloud Serverless (se retira el 2026-12-31). Gmail con contraseña de aplicación nueva, verificado.
 - Conclusión: hoy la tienda y el control IoT **no funcionan en producción**. La fase 0 pasa a ser "restaurar con infraestructura nueva y credenciales nuevas".
 
 ### 0.1 Críticos de seguridad (atender ANTES que todo lo demás)
