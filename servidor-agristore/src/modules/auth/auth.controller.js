@@ -4,6 +4,7 @@ Estos controladores interactúan con la base de datos y manejan las cookies para
 
 import crypto from 'node:crypto'
 import User from './user.model.js'
+import PasswordReset from './password-reset.model.js'
 import bcrypt from 'bcryptjs'
 
 const BCRYPT_ROUNDS = 12
@@ -11,8 +12,7 @@ const sha256 = (value) => crypto.createHash('sha256').update(String(value)).dige
 const normalizeSecret = (value) => String(value).trim().toLowerCase()
 import { createAccessToken } from '../../libs/jwt.js'
 import { transporter } from '../../libs/mailer.js'
-import jwt from 'jsonwebtoken'
-import { TOKEN_SECRET, CLIENT_URL } from '../../config/env.js'
+import { CLIENT_URL } from '../../config/env.js'
 
 // Controlador para registrar un nuevo usuario
 export const register = async (req, res) => {
@@ -298,87 +298,101 @@ export const verifyToken = async (req, res) => {
 };
 
 //Verfica si el token es valido no regresa ningun dato al fronend
-export const verifyTokenReset = async (req, res) => {
+// --- Recuperación de contraseña -------------------------------------------------------
+// El token es aleatorio (no un JWT), de un solo uso, expira en 30 minutos y solo se guarda su hash.
 
-    const { token } = req.params;
+const RESET_TTL_MINUTES = 30;
+const GENERIC_FORGOT_MESSAGE = 'Si el correo está registrado, recibirás un enlace para restablecer tu contraseña.';
 
-
-    try {
-        const decoded = jwt.verify(token, TOKEN_SECRET);
-
-        const user = await User.findById(decoded.id);
-
-        if (!user) return res.status(404).json({ message: 'Usuario no encontrado' });
-
-        res.status(200).json({ message: 'Token válido' });
-
-    } catch (err) {
-        res.status(400).json({ message: 'Token inválido o expirado' });
-    }
-}
-
-export const forgot_password = async (req, res) => {
-
-
-    const { email } = req.body;
-
-    if (!email) return res.status(400).json({ message: 'El correo es requerido' });
-
-    const user = await User.findOne({ email });
-
-
-    if (!user) return res.status(404).json({ message: 'Usuario no encontrado' });
-
-    const token = jwt.sign({ id: user._id }, TOKEN_SECRET, { expiresIn: '1h' });
-
-    const resetUrl = `${CLIENT_URL}/reset-password/${token}`;
-
-    const mailOptions = {
-        to: email,
-        subject: 'Recuperación de contraseña',
-        html: `<p>Haz clic <a href="${resetUrl}">aquí</a> para restablecer tu contraseña. Este enlace es válido por 1 hora.</p>`,
-    };
-
-    try {
-        await transporter.sendMail(mailOptions);
-
-        res.status(200).json({ message: 'Correo de recuperación enviado' });
-
-    } catch (error) {
-        res.status(500).json({ message: 'Error al enviar el correo de recuperación' });
-    }
+const createResetLink = async (userId) => {
+    const token = crypto.randomBytes(32).toString('base64url');
+    // Una sola solicitud activa por usuario
+    await PasswordReset.deleteMany({ user: userId, usedAt: null });
+    await PasswordReset.create({
+        user: userId,
+        tokenHash: sha256(token),
+        expiresAt: new Date(Date.now() + RESET_TTL_MINUTES * 60 * 1000),
+    });
+    return `${CLIENT_URL}/reset-password/${token}`;
 };
 
+const findActiveReset = (token) =>
+    PasswordReset.findOne({ tokenHash: sha256(token), usedAt: null, expiresAt: { $gt: new Date() } });
 
+// Verifica si el enlace sigue siendo válido (no devuelve datos del usuario)
+export const verifyTokenReset = async (req, res) => {
+    const reset = await findActiveReset(String(req.params.token));
+    if (!reset) return res.status(400).json({ message: 'El enlace no es válido o ya expiró', code: 'INVALID_RESET_TOKEN' });
+    res.status(200).json({ message: 'Token válido' });
+};
+
+// Envía el enlace por correo. La respuesta es la misma exista o no la cuenta (evita enumerar usuarios).
+export const forgot_password = async (req, res) => {
+    const { email } = req.body;
+    const user = await User.findOne({ email: email.toLowerCase() });
+
+    if (user) {
+        const resetUrl = await createResetLink(user._id);
+        try {
+            await transporter.sendMail({
+                to: user.email,
+                subject: 'Recuperación de contraseña',
+                html: `<p>Haz clic <a href="${resetUrl}">aquí</a> para restablecer tu contraseña. El enlace es válido durante ${RESET_TTL_MINUTES} minutos y solo puede usarse una vez.</p>
+<p>Si no lo solicitaste, ignora este correo.</p>`,
+            });
+        } catch (error) {
+            console.error('Error al enviar el correo de recuperación:', error.message);
+            return res.status(500).json({ message: 'No se pudo enviar el correo de recuperación' });
+        }
+    }
+
+    res.status(200).json({ message: GENERIC_FORGOT_MESSAGE });
+};
 
 export const reset_password = async (req, res) => {
     const { token, newPassword } = req.body;
 
-    if (!token || !newPassword) return res.status(400).json({ message: 'La nueva contraseña es requerida' });
+    // Se marca como usado de forma atómica: dos peticiones simultáneas no pueden usar el mismo token
+    const reset = await PasswordReset.findOneAndUpdate(
+        { tokenHash: sha256(token), usedAt: null, expiresAt: { $gt: new Date() } },
+        { usedAt: new Date() },
+    );
+    if (!reset) return res.status(400).json({ message: 'El enlace no es válido o ya expiró', code: 'INVALID_RESET_TOKEN' });
 
-    if (newPassword.length < 6) return res.status(400).json({ message: 'La contraseña debe tener al menos 6 caracteres' });
+    const user = await User.findById(reset.user);
+    if (!user) return res.status(400).json({ message: 'El enlace no es válido o ya expiró', code: 'INVALID_RESET_TOKEN' });
+
+    user.password = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+    await user.save();
+    await PasswordReset.deleteMany({ user: user._id, usedAt: null });
 
     try {
-        const decoded = jwt.verify(token, TOKEN_SECRET);
-
-
-        const hashedPassword = await bcrypt.hash(newPassword, 10);
-
-        const userUpdated = await User.findByIdAndUpdate(decoded.id, { password: hashedPassword });
-
-        const mailOptions = {
-            to: userUpdated.email,
+        await transporter.sendMail({
+            to: user.email,
             subject: 'Contraseña actualizada',
-            html: `<p>Tu contraseña ha sido actualizada con éxito. <a href="${CLIENT_URL}/login">Iniciar sesion</a></p>`,
-        };
-
-        await transporter.sendMail(mailOptions); //Enviar correco de confirmacion
-
-        res.status(200).json({ message: 'Contraseña actualizada con éxito' });
-
-    } catch (err) {
-        res.status(400).json({ message: 'Token inválido o expirado' });
+            html: `<p>Tu contraseña se actualizó correctamente. <a href="${CLIENT_URL}/login">Iniciar sesión</a></p>
+<p>Si no fuiste tú, restablécela de inmediato y contacta al soporte.</p>`,
+        });
+    } catch (error) {
+        console.error('Error al enviar la confirmación de contraseña:', error.message);
     }
+
+    res.status(200).json({ message: 'Contraseña actualizada con éxito' });
+};
+
+// Recuperación con palabra secreta: si coincide, devuelve el enlace de un solo uso
+export const verifyKeyword = async (req, res) => {
+    const { email, secretWord } = req.body;
+    const user = await User.findOne({ email: email.toLowerCase() }).select('+secretWord');
+
+    const secretOk = user ? await bcrypt.compare(normalizeSecret(secretWord), user.secretWord) : false;
+    if (!secretOk) {
+        // Mismo mensaje si no existe la cuenta o si la palabra es incorrecta
+        return res.status(401).json({ message: 'Correo o palabra clave incorrectos' });
+    }
+
+    const resetUrl = await createResetLink(user._id);
+    return res.status(200).json({ message: '¡Excelente!', URL: resetUrl });
 };
 
 export const verifyCode = async (req, res) => {
@@ -405,44 +419,6 @@ export const verifyCode = async (req, res) => {
     } catch (err) {
         res.status(500).json({ message: 'Error al verificar usuario.', error: err.message });
     }
-};
-
-
-export const verifyKeyword = async (req, res) => {
-    const { email, secretWord } = req.body;
-
-    // Validación inicial
-    if (!email) return res.status(400).json({ message: 'El correo es requerido' });
-    if (!secretWord) return res.status(400).json({ message: 'La palabra clave es requerida' });
-
-    try {
-        // Buscar al usuario en la base de datos
-        const user = await User.findOne({ email }).select('+secretWord');
-        if (!user) return res.status(404).json({ message: 'El usuario no existe' });
-
-        // Verificar la palabra clave
-        const secretOk = await bcrypt.compare(normalizeSecret(secretWord), user.secretWord);
-        if (!secretOk) {
-
-            return res.status(401).json({ message: 'Palabra clave incorrecta' });
-        }
-
-        // Generar el token de recuperación
-        const token = jwt.sign({ id: user._id }, TOKEN_SECRET, { expiresIn: '1h' });
-
-        // Construir la URL de recuperación de contraseña
-        const resetUrl = `${CLIENT_URL}/reset-password/${token}`;
-
-        return res.status(200).json({ message: '!!Excelente', URL: resetUrl });
-
-    } catch (error) {
-        console.error('Error en verifyKeyword:', error);
-        return res.status(500).json({ message: 'Error al procesar la solicitud' });
-    }
-
-
-
-
 };
 
 
