@@ -1,38 +1,18 @@
 import HistorialAcciones from './historial-accion.model.js';
 import { logger } from '../../libs/logger.js';
 
-// Guardar acción en el historial
+// Guardar una acción reportada por el ESP32 (validada y autenticada en la ruta)
 export const saveAccion = async (req, res) => {
-    try {
-        const { macAddress, accion, estadoAnterior, estadoNuevo } = req.body;
-        
-        // Validar que la acción sea una de las permitidas
-        if (!['ventilador', 'ventana', 'riego'].includes(accion)) {
-            return res.status(400).json({ message: "Tipo de acción no válido" });
-        }
-        
-        // Crear nueva entrada en el historial
-        const nuevaAccion = new HistorialAcciones({
-            macAddress,
-            accion,
-            estadoAnterior,
-            estadoNuevo
-        });
-        
-        await nuevaAccion.save();
-        
-        res.status(201).json({ 
-            message: "Acción registrada correctamente",
-            accion: nuevaAccion
-        });
-    } catch (error) {
-        logger.error({ err: error }, 'Error al registrar acción');
-        res.status(500).json({ message: "Error al registrar la acción", error: error.message });
-    }
+    const { macAddress, accion, estadoAnterior, estadoNuevo } = req.body;
+    const nuevaAccion = await HistorialAcciones.create({
+        macAddress,
+        accion,
+        estadoAnterior,
+        estadoNuevo,
+        origen: 'dispositivo',
+    });
+    res.status(201).json({ message: "Acción registrada correctamente", accion: nuevaAccion });
 };
-
-
-
 
 export const getHistorialByMacWithFilter = async (req, res) => {
     try {

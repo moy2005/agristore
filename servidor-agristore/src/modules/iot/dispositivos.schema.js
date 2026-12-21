@@ -1,10 +1,9 @@
 import { z } from 'zod';
+import { macRule } from './iot.schema.js';
 
 // Esquema de validación para la creación de dispositivos
 export const createDispositivoSchema = z.object({
-    macAddress: z
-        .string()
-        .min(1, "El MAC Address es requerido"),
+    macAddress: macRule,
     name: z
         .string()
         .min(3, "El nombre debe tener al menos 3 caracteres")
@@ -12,16 +11,14 @@ export const createDispositivoSchema = z.object({
         .trim(),
 });
 
-// Esquema de validación para la actualización de dispositivos
+// Esquema de validación para la actualización de dispositivos (solo estos campos se pueden cambiar)
 export const updateDispositivoSchema = z.object({
-    macAddress: z
-        .string()
-,
+    macAddress: macRule.optional(),
     name: z
         .string()
+        .trim()
         .min(3, "El nombre debe tener al menos 3 caracteres")
         .max(50, "El nombre no puede tener más de 50 caracteres")
-        .trim()
-        .optional(), // El campo "name" es opcional en la actualización
+        .optional(),
+    user: z.string().regex(/^[a-f\d]{24}$/i, { message: 'Usuario no válido' }).optional(), // solo administradores
 });
-

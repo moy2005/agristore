@@ -7,11 +7,14 @@ import {
 } from './estados.controller.js';
 import { authRequired } from '../../middlewares/auth.middleware.js';
 import { requireDeviceByMacParam } from './acceso-dispositivo.middleware.js';
+import { authenticateDevice } from './autenticar-dispositivo.middleware.js';
+import { validateSchema } from '../../middlewares/validate.middleware.js';
+import { telemetriaSchema } from './iot.schema.js';
 
 const router = Router();
 
-// Ruta para guardar el estado del dispositivo (no requiere autenticación para permitir al ESP32 enviar datos)
-router.post('/estado-dispositivo', saveEstadoDispositivo);
+// El ESP32 envía su telemetría: se valida y se autentica con X-Device-Key (ver autenticar-dispositivo)
+router.post('/estado-dispositivo', validateSchema(telemetriaSchema), authenticateDevice, saveEstadoDispositivo);
 
 // Rutas para consultar estados (requieren autenticación)
 router.get('/estado-dispositivo/:macAddress', authRequired, requireDeviceByMacParam, getEstadosByMac);

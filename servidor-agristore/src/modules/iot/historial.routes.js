@@ -8,11 +8,14 @@ import {
 } from './historial.controller.js';
 import { authRequired } from '../../middlewares/auth.middleware.js';
 import { requireDeviceByMacParam } from './acceso-dispositivo.middleware.js';
+import { authenticateDevice } from './autenticar-dispositivo.middleware.js';
+import { validateSchema } from '../../middlewares/validate.middleware.js';
+import { accionDispositivoSchema } from './iot.schema.js';
 
 const router = Router();
 
-// Ruta para guardar una acción en el historial
-router.post('/historial-acciones', saveAccion);
+// El ESP32 reporta una acción: se valida y se autentica con X-Device-Key
+router.post('/historial-acciones', validateSchema(accionDispositivoSchema), authenticateDevice, saveAccion);
 
 // Rutas para consultar el historial (requieren autenticación)
 router.get('/historial-acciones/:macAddress', authRequired, requireDeviceByMacParam, getHistorialByMac);

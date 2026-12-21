@@ -6,12 +6,14 @@ import {
     createDispositivo,  
     updateDispositivo,    // Controlador para actualizar un dispositivo existente
     deleteDispositivo,
-    getDispositivosByUserId  // Controlador para eliminar un dispositivo
+    getDispositivosByUserId,
+    createDeviceKey,
+    deleteDeviceKey,
 } from './dispositivos.controller.js';
 import { requireAdmin, requireSelfOrAdmin } from '../../middlewares/role.middleware.js';
 import { requireDeviceById } from './acceso-dispositivo.middleware.js';
 import { validateSchema } from '../../middlewares/validate.middleware.js'; // Middleware para validar los datos según un esquema
-import { createDispositivoSchema } from './dispositivos.schema.js'; // Esquema de validación para la creación de dispositivos
+import { createDispositivoSchema, updateDispositivoSchema } from './dispositivos.schema.js';
 
 const router = Router();
 
@@ -28,7 +30,11 @@ router.post('/dispositivos', authRequired, validateSchema(createDispositivoSchem
 router.delete('/dispositivos/:id', authRequired, requireDeviceById, deleteDispositivo);
 
 // Ruta para actualizar un dispositivo por su ID (requiere autenticación)
-router.put('/dispositivos/:id', authRequired, requireDeviceById, updateDispositivo);
+router.put('/dispositivos/:id', authRequired, requireDeviceById, validateSchema(updateDispositivoSchema), updateDispositivo);
+
+// Clave del dispositivo para la cabecera X-Device-Key (dueño o administrador)
+router.post('/dispositivos/:id/clave', authRequired, requireDeviceById, createDeviceKey);
+router.delete('/dispositivos/:id/clave', authRequired, requireDeviceById, deleteDeviceKey);
 
 router.get('/usuarios/:userId/dispositivos', authRequired, requireSelfOrAdmin('userId'), getDispositivosByUserId);
 
