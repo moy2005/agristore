@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { API_URL } from '../../config/env.js';
 
 const ResetPassword = () => {
     const { token } = useParams();
@@ -19,7 +20,7 @@ const ResetPassword = () => {
             }
 
             try {
-                const response = await fetch(`http://localhost:4000/api/verifyToken/${token}`);
+                const response = await fetch(`${API_URL}/verifyToken/${token}`);
                 const data = await response.json();
                 
                 if (response.ok) {
@@ -48,7 +49,7 @@ const ResetPassword = () => {
         }
 
         try {
-            const response = await fetch('http://localhost:4000/api/reset-password', {
+            const response = await fetch(`${API_URL}/reset-password`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ token, newPassword: password }),
