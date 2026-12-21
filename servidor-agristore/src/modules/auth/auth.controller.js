@@ -9,9 +9,7 @@ import { createAccessToken } from '../../libs/jwt.js'
 import { transporter } from '../../libs/mailer.js'
 import jwt from 'jsonwebtoken'
 import { TOKEN_SECRET, CLIENT_URL } from '../../config/env.js'
-import userModel from './user.model.js'
 
-// Controlador para registrar un nuevo usuario
 // Controlador para registrar un nuevo usuario
 export const register = async (req, res) => {
     const { email, password, realName, lastName, phoneNumber, secretWord, role } = req.body;
@@ -150,7 +148,6 @@ export const profile = async (req, res) => {
 
 export const getUsers = async (req, res) => {
     try {
-        console.log("Usuario autenticado:", req.user);
         if (req.user.role !== 'admin') {
             return res.status(403).json({ message: "Acción no permitida. Solo para administradores." });
         }
@@ -190,7 +187,7 @@ export const createUser = async (req, res) => {
         const savedUser = await newUser.save();
         res.status(201).json(savedUser);
     } catch (error) {
-        console.log(error);
+        console.error("Error al crear usuario:", error.message);
         return res.status(500).json({ message: "Hubo un fallo al crear el usuario" });
     }
 };
@@ -312,7 +309,6 @@ export const forgot_password = async (req, res) => {
 
     const user = await User.findOne({ email });
 
-    console.log(user)
 
     if (!user) return res.status(404).json({ message: 'Usuario no encontrado' });
 
@@ -348,7 +344,6 @@ export const reset_password = async (req, res) => {
     try {
         const decoded = jwt.verify(token, TOKEN_SECRET);
 
-        console.log(decoded)
 
         const hashedPassword = await bcrypt.hash(newPassword, 10);
 
@@ -376,7 +371,7 @@ export const verifyCode = async (req, res) => {
         const user = await User.findOne({ email });
 
         if (!user) return res.status(404).json({ message: 'Usuario no encontrado.' });
-        if (User.isVerified) return res.status(400).json({ message: 'Cuenta ya verificada.' });
+        if (user.isVerified) return res.status(400).json({ message: 'Cuenta ya verificada.' });
 
         // Validar el código y su expiración
         if (user.verificationCode !== code) return res.status(400).json({ message: 'Código incorrecto.' });
@@ -393,36 +388,6 @@ export const verifyCode = async (req, res) => {
     } catch (err) {
         res.status(500).json({ message: 'Error al verificar usuario.', error: err.message });
     }
-};
-
-
-export const send_link = async (req, res) => {
-
-    const { email } = req.body;
-
-    //if (!email) return res.status(400).json({ message: 'El correo es requerido' });
-
-    const user = await User.findOne({ email });
-
-    if (!user) return res.status(404).json({ message: 'Usuario no encontrado' });
-
-    // Generar el token de recuperación
-    const token = jwt.sign({ id: user._id }, TOKEN_SECRET, { expiresIn: '1h' });
-
-    // Construir la URL de recuperación de contraseña
-    const resetUrl = `${CLIENT_URL}/reset-password/${token}`;
-
-    // Configurar las opciones del correo
-    const mailOptions = {
-        to: email,
-        subject: 'Recuperación de contraseña',
-        html: `<p>Haz clic <a href="${resetUrl}">aquí</a> para restablecer tu contraseña. Este enlace es válido por 1 hora.</p>`,
-    };
-
-    // Enviar el correo
-    await transporter.sendMail(mailOptions);
-
-    return res.status(200).json({ message: 'Correo de recuperación enviado' });
 };
 
 
@@ -492,7 +457,6 @@ export const sendVerificationCode = async (req, res) => {
                 return res.status(500).json({ message: "Error al guardar la sesión." });
             }
 
-            console.log("✅ Sesión guardada:", req.session);
 
             // Enviar código por correo
             transporter.sendMail({

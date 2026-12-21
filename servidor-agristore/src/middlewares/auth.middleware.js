@@ -23,11 +23,9 @@ export const authRequired = (req, res, next) => {
         }
 
         const token = authHeader.split(" ")[1];
-        console.log("Token extraído:", token ? "Token presente" : "Token ausente");
 
         jwt.verify(token, TOKEN_SECRET, (err, decoded) => {
             if (err) {
-                console.log("Error en verificación de token:", err.name);
                 if (err.name === 'TokenExpiredError') {
                     return res.status(401).json({
                         message: "Token expired",
@@ -39,8 +37,6 @@ export const authRequired = (req, res, next) => {
                     code: "INVALID_TOKEN"
                 });
             }
-
-            console.log("Token verificado exitosamente. Usuario:", decoded.id);
             req.user = decoded;
             next();
         });

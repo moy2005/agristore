@@ -8,7 +8,6 @@ import {
     deleteDispositivo,
     getDispositivosByUserId  // Controlador para eliminar un dispositivo
 } from './dispositivos.controller.js';
-import { controlActuator } from './actuadores.controller.js';
 import { validateSchema } from '../../middlewares/validate.middleware.js'; // Middleware para validar los datos según un esquema
 import { createDispositivoSchema } from './dispositivos.schema.js'; // Esquema de validación para la creación de dispositivos
 
@@ -31,7 +30,6 @@ router.put('/dispositivos/:id', authRequired, updateDispositivo);
 
 router.get('/usuarios/:userId/dispositivos', getDispositivosByUserId);
 
-router.post('/control-actuador', controlActuator);
 
 export default router;
 

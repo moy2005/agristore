@@ -10,7 +10,6 @@ import {
     reset_password, 
     verifyKeyword, 
     verifyCode, 
-    send_link,
     sendVerificationCode,   
     verifyEmailCode,getUsers,getUser,deleteUser,createUser,updateUser         
 } from './auth.controller.js';
@@ -33,7 +32,6 @@ router.post('/verify-email-code', verifyEmailCode);           // Verifica el có
 
 // Rutas de autenticación
 router.post('/login', validateSchema(loginSchema), login);
-router.put('/:id', authRequired, updateUser);
 router.post('/logout', logout);
 router.get('/verify', authRequired, verifyToken);
 
@@ -44,7 +42,7 @@ router.get('/verifyToken/:token', verifyTokenReset);
 router.post('/forgot-password', forgot_password);
 router.post('/verify-keyword', verifyKeyword);
 router.post('/reset-password', reset_password);
-router.post('/send-email', send_link);
+router.post('/send-email', forgot_password); // alias histórico de /forgot-password
 
 // Ruta de perfil
 router.get('/profile', authRequired, profile);

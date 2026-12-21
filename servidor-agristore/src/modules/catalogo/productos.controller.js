@@ -46,7 +46,7 @@ export const createProduct = async (req, res) => {
         const savedProduct = await newProduct.save();
         res.status(201).json(savedProduct);
     } catch (error) {
-        console.log(error);
+        console.error("Error al crear producto:", error.message);
         return res.status(500).json({ message: "Hubo un fallo al crear el producto" });
     }
 };

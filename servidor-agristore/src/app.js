@@ -28,25 +28,16 @@ import redesSociales from "./modules/empresa/redes-sociales.routes.js";
 import estadoDispositivo from "./modules/iot/estados.routes.js"
 import historialAcciones from "./modules/iot/historial.routes.js"
 import mqttRoutes from "./modules/iot/mqtt.routes.js"
-import actuatorRoutes from "./modules/iot/dispositivos.routes.js";
+import actuatorRoutes from "./modules/iot/actuadores.routes.js";
 
 
 const app = express();
 
-// aactuakizacion de coors
-//app.use(cors({
-  //origin:true,
-  //credentials:true
-//}));
-// cjbkdsbjkdsbvjkdjbv
-// jnkdsjkvbbkds
-
-// Replace your current CORS configuration with this
+// CORS: orígenes permitidos desde FRONTEND_URL (separados por comas)
 const allowedOrigins = FRONTEND_URL.split(",").map((o) => o.trim()).filter(Boolean);
 
-// Add development origins for local testing
+// En desarrollo se permiten los puertos locales habituales
 if (process.env.NODE_ENV !== 'production') {
-  // Add common development ports
   ['http://localhost:3000', 'http://localhost:5173', 'http://localhost:8081', 'http://localhost:8080'].forEach(origin => {
     if (!allowedOrigins.includes(origin)) {
       allowedOrigins.push(origin);
@@ -57,10 +48,9 @@ if (process.env.NODE_ENV !== 'production') {
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Allow requests with no origin (like mobile apps or curl requests)
+      // Peticiones sin origen (ESP32, curl, apps móviles)
       if (!origin) return callback(null, true);
       
-      // Check if the origin is in the allowed list
       if (allowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
@@ -69,7 +59,7 @@ app.use(
         callback(error);
       }
     },
-    credentials: true, // Allow credentials
+    credentials: true,
   })
 );
 
