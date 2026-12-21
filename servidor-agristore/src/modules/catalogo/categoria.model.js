@@ -7,10 +7,13 @@ const categorySchema = new mongoose.Schema(
             type: String,
             required: true,
             unique: true, // Asegura que los nombres sean únicos
+            trim: true,
+            maxlength: 80,
         },
         description: {
             type: String,
-            required: false, // Opcional
+            trim: true,
+            maxlength: 1000,
         },
     },
     {

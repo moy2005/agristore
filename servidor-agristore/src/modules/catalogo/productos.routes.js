@@ -9,14 +9,14 @@ import {
     deleteProduct,
     addReview      // Controlador para eliminar un producto
 } from './productos.controller.js';
-import { validateSchema } from '../../middlewares/validate.middleware.js';  // Middleware para validar los datos según un esquema
-import { createProductSchema } from './productos.schema.js';  // Esquema de validación para la creación de productos
+import { validateSchema, validateQuery } from '../../middlewares/validate.middleware.js';
+import { createProductSchema, updateProductSchema, reviewSchema, listProductsQuerySchema } from './productos.schema.js';
 
 const router = Router();  // Crea una nueva instancia de Router
 
 // Ruta para obtener todos los productos del usuario
 // Ahora esta ruta es pública, por lo que no lleva 'authRequired'
-router.get('/products', getProducts);
+router.get('/products', validateQuery(listProductsQuerySchema), getProducts);
 
 // Ruta para obtener un producto específico por su ID
 // Ahora esta ruta es pública, por lo que no lleva 'authRequired'
@@ -32,9 +32,9 @@ router.delete('/products/:id', authRequired, requireAdmin, deleteProduct);
 
 // Ruta para actualizar un producto por su ID
 // Requiere autenticación para actualizar productos
-router.put('/products/:id', authRequired, requireAdmin, updateProduct);
+router.put('/products/:id', authRequired, requireAdmin, validateSchema(updateProductSchema), updateProduct);
 
-router.post('/products/:id/reviews', authRequired, addReview);
+router.post('/products/:id/reviews', authRequired, validateSchema(reviewSchema), addReview);
 
 // Exporta el router para que pueda ser utilizado en otras partes de la aplicación
 export default router;
