@@ -3,14 +3,13 @@
 // Esto actúa como el núcleo del servidor, manejando la configuración global y la integración de rutas.
 
 // Importar módulos principales
-import mongoose from "mongoose";
 import express from "express";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import session from "express-session";
 import MongoStore from "connect-mongo";
-import { connectDB } from "./db/connection.js";
+import { connectDB, ensureDB } from "./db/connection.js";
 import { FRONTEND_URL, SESSION_SECRET } from "./config/env.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import productRoutes from "./modules/catalogo/productos.routes.js";
@@ -75,7 +74,8 @@ app.use(morgan("dev"));
 app.use(express.json());
 app.use(cookieParser());
 
-connectDB();
+// Conexión a la base de datos antes de cualquier ruta (necesario en serverless)
+app.use(ensureDB);
 
 // Configuración de la sesión
 app.use(
@@ -84,7 +84,8 @@ app.use(
     resave: false,
     saveUninitialized: false,
     store: MongoStore.create({
-      client: mongoose.connection.getClient(), // Usar la conexión existente de mongoose
+      // Reutiliza la conexión de Mongoose cuando esté lista
+      clientPromise: connectDB().then((m) => m.connection.getClient()),
       collectionName: "sessions",
       ttl: 10 * 60, // 10 minutos
       autoRemove: "native",
