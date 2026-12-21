@@ -7,6 +7,7 @@ import express from "express";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import helmet from "helmet";
 import session from "express-session";
 import MongoStore from "connect-mongo";
 import { connectDB, ensureDB } from "./db/connection.js";
@@ -32,6 +33,13 @@ import actuatorRoutes from "./modules/iot/actuadores.routes.js";
 
 
 const app = express();
+
+// Vercel y el proxy de Netlify están delante del servidor: se confía en el primer proxy
+// para obtener la IP real del cliente (necesaria para limitar intentos por IP).
+app.set("trust proxy", 1);
+
+// Cabeceras de seguridad (oculta X-Powered-By, nosniff, HSTS, CSP restrictiva para JSON, etc.)
+app.use(helmet());
 
 // CORS: orígenes permitidos desde FRONTEND_URL (separados por comas)
 const allowedOrigins = FRONTEND_URL.split(",").map((o) => o.trim()).filter(Boolean);
@@ -64,7 +72,8 @@ app.use(
 );
 
 app.use(morgan("dev"));
-app.use(express.json());
+// Límite del cuerpo: el API solo recibe JSON pequeño (las imágenes van a un servicio externo)
+app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
 
 // Salud del servicio (antes de exigir la base de datos, para poder reportar su estado)
