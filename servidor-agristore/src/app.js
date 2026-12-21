@@ -70,6 +70,8 @@ app.use(
       }
     },
     credentials: true,
+    // Cabeceras de paginación legibles desde el navegador
+    exposedHeaders: ["X-Total-Count", "X-Page", "X-Per-Page"],
   })
 );
 
