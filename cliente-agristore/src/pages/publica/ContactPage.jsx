@@ -1,9 +1,11 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { useUbicaciones } from "../../context/UbicacionContext";
 import { useRedesSociales } from "../../context/RedesSociales";
-import { FaMapMarkerAlt, FaEnvelope, FaPhone } from "react-icons/fa";
+import { FaMapMarkerAlt } from "react-icons/fa";
 import "../../styles/contactos.css";
-import { useNavigate, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
+import FormularioContacto from "../../components/tienda/FormularioContacto";
+import "../../styles/tienda.css";
 
 // Objeto con íconos y colores para las redes sociales
 const socialMediaIcons = {
@@ -46,6 +48,7 @@ function ContactPage() {
         </div>
 
         <div className="contactPage__content">
+          <FormularioContacto />
           <div className="contactPage__info">
             {ubicaciones.length > 0 && (
               <div className="contactPage__locations">

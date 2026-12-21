@@ -16,7 +16,8 @@ import '../modules/iot/dispositivo.model.js';
 import '../modules/iot/estado-dispositivo.model.js';
 import '../modules/iot/historial-accion.model.js';
 import '../modules/iot/lectura.model.js';
-import '../modules/ventas/venta.model.js';
+import '../modules/pedidos/pedido.model.js';
+import '../modules/contacto/mensaje.model.js';
 
 import mongoose from 'mongoose';
 

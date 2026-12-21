@@ -7,9 +7,9 @@ MongoDB Atlas, con Mongoose 9. Se usa la base `agristore` en producción y `agri
 ```mermaid
 erDiagram
     USER ||--o{ DISPOSITIVO : "es dueño de"
-    USER ||--o{ VENTA : compra
+    USER ||--o{ PEDIDO : "hace"
     USER ||--o{ PASSWORD_RESET : solicita
-    PRODUCT ||--o{ VENTA : "se vende en"
+    PRODUCT ||--o{ PEDIDO : "copiado en items"
     CATEGORY ||--o{ PRODUCT : agrupa
     MARCA ||--o{ PRODUCT : fabrica
     PRODUCT ||--o{ REVIEW : "incluye (embebidas)"
@@ -25,7 +25,8 @@ erDiagram
 | `passwordresets` | PasswordReset | Enlaces de restablecimiento: hash del token, un solo uso, se borran solos a los 30 min |
 | `products` | Product | Catálogo. Las reseñas van embebidas (una por cliente); `rating` es su promedio y lo calcula el servidor |
 | `categories`, `marcas` | Category, Marca | Clasificación del catálogo (nombres únicos) |
-| `ventas` | Ventas | Compras: cantidad, precio unitario y total calculados por el servidor |
+| `pedidos` | Pedido | Pedidos del carrito: copia de cada producto (nombre, precio, cantidad), dirección de envío, totales, estado e historial de cambios. Pago simulado: no se guarda ningún dato de tarjeta |
+| `mensajes` | Mensaje | Formulario de contacto. Se borran solos al año |
 | `dispositivos` | Dispositivo | Invernaderos: MAC única, dueño, hash de la clave del dispositivo y `lastSeenAt` |
 | `estadodispositivos` | EstadoDispositivo | Último estado reportado por cada MAC |
 | `lecturas` | Lectura | **Time series**: una lectura por minuto como máximo, se borra sola a los 90 días |
@@ -41,8 +42,9 @@ erDiagram
 | `passwordresets` | `tokenHash` único, `user`, `expiresAt` TTL | Validar el enlace y borrarlo al expirar |
 | `products` | texto `name` (peso 5) + `description`, en español | `GET /products?q=` |
 | `products` | `{ category, price }`, `marca`, `price`, `createdAt` | Filtros y orden del catálogo |
+| `pedidos` | `numero` único, `{ user, createdAt }`, `{ estado, createdAt }`, `items.product` | Mis pedidos, panel por estado y reportes |
+| `mensajes` | `createdAt` (orden) y TTL de 1 año | Bandeja de contacto |
 | `categories`, `marcas` | `name` único | Evitar duplicados |
-| `ventas` | `{ user, createdAt }`, `product` | Historial de compras de cada cliente |
 | `dispositivos` | `macAddress` único, `keyHash` único disperso | Registro y autenticación del ESP32 |
 | `estadodispositivos` | `macAddress` único | Último estado |
 | `historialacciones` | `{ macAddress, createdAt }` | Historial del panel |
@@ -52,13 +54,14 @@ Los índices se declaran en los modelos. `npm run db:check` compara los declarad
 
 ## Integridad
 
-- **Compras en transacción.** El stock se descuenta con `$inc` solo si `stock >= cantidad` (en la misma operación), y la venta se inserta en la misma transacción. Dos compras simultáneas no pueden dejar el stock negativo y nunca queda una venta sin descuento, ni al revés. El precio sale de la base, no del cliente.
+- **Pedidos en transacción.** Cada producto del carrito descuenta su stock con `$inc` solo si `stock >= cantidad` (en la misma operación), y el pedido se inserta en la misma transacción. Si un producto no alcanza, no se descuenta nada. Dos pedidos simultáneos no pueden dejar el stock negativo. Precios, subtotal y envío salen de la base, no del cliente.
+- **Cancelación sin doble devolución.** Cambiar de estado exige el estado anterior en la misma operación (`{ _id, estado: 'pagado' }`); dos cancelaciones simultáneas devuelven el stock una sola vez.
 - **Validación en dos capas.** Zod en cada ruta (cuerpo y parámetros de consulta, con lista blanca de campos) y validadores de Mongoose en los modelos (`min`, `max`, `maxlength`, `trim`, enteros).
 - **Un valor repetido en un índice único** responde `409 DUPLICATE`, y un id mal formado `400 INVALID_ID`.
 
 ## Listados
 
-`GET /products` y `GET /users` (este último solo para administradores) devuelven un arreglo:
+`GET /products`, `GET /users`, `GET /orders`, `GET /orders/mine` y `GET /contact` devuelven un arreglo:
 
 - Con `?page=` o `?limit=` (máximo 100) se paginan, y el total va en la cabecera `X-Total-Count`, junto con `X-Page` y `X-Per-Page`.
 - Sin esos parámetros devuelven hasta 500 documentos.
@@ -83,6 +86,7 @@ Desde `servidor-agristore`, contra la base de `MONGODB_URI`:
 | `npm run db:respaldo [-- --salida <carpeta>]` | Exporta cada colección a `.ndjson` (Extended JSON canónico) con un `manifiesto.json`. Por defecto en `respaldos/`, que está en `.gitignore` |
 | `npm run db:restaurar -- --carpeta <respaldo> --confirmar <base> [--reemplazar]` | Restaura un respaldo. `--confirmar` debe coincidir con la base de destino. Sin `--reemplazar` omite las colecciones con datos |
 | `npm run crear-admin -- --email …` | Crea el primer administrador |
+| `npm run seed` | Carga el catálogo inicial: 8 categorías, 8 marcas y 35 productos con ficha técnica. Busca por nombre: actualiza descripción, precio, ficha e imágenes, conserva stock y reseñas, y nunca borra. Requiere un administrador |
 
 Atlas M0 no hace respaldos automáticos: conviene ejecutar `db:respaldo` contra producción antes de cada despliegue con cambios de datos y guardarlo fuera del repositorio. El respaldo contiene correos y hashes de contraseñas.
 
@@ -92,5 +96,7 @@ Atlas M0 no hace respaldos automáticos: conviene ejecutar `db:respaldo` contra 
 |---|---|
 | Lecturas de sensores | 90 días (TTL) |
 | Enlaces de restablecimiento | 30 minutos (TTL) |
+| Mensajes de contacto | 1 año (TTL) |
+| Pedidos | Indefinida (registro de ventas) |
 | Sesiones del registro | según connect-mongo |
 | Resto | Indefinida |

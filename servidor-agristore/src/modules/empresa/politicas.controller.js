@@ -87,7 +87,7 @@ export const updatePolitica = async (req, res) => {
             updateData.user = existingUser._id;
         }
 
-        const politica = await Politica.findByIdAndUpdate(id, updateData, { new: true })
+        const politica = await Politica.findByIdAndUpdate(id, updateData, { returnDocument: 'after' })
             .populate('user', 'name email');
 
         if (!politica) {
@@ -110,7 +110,7 @@ export const updateEstadoPolitica = async (req, res) => {
         const { id } = req.params;
         const { estado } = req.body; // true o false
 
-        const politica = await Politica.findByIdAndUpdate(id, { estado }, { new: true });
+        const politica = await Politica.findByIdAndUpdate(id, { estado }, { returnDocument: 'after' });
 
         if (!politica) {
             return res.status(404).json({ message: "Política no encontrada" });

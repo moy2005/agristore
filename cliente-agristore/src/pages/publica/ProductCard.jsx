@@ -1,7 +1,9 @@
-import React from "react";
+/* eslint-disable react/prop-types -- los tipos de props llegan con TypeScript (fase 13) */
 import { Link } from "react-router-dom";
+import { toast } from "react-toastify";
+import { useCart } from "../../context/CartContext";
+import { formatoPrecio } from "../../lib/formato";
 import {
-  FaRegHeart,
   FaStar,
   FaStarHalf,
   FaRegStar,
@@ -9,6 +11,7 @@ import {
 } from "react-icons/fa";
 
 function ProductCard({ product }) {
+  const { agregar, items } = useCart();
   if (!product) {
     return <div className="loading">Cargando...</div>;
   }
@@ -26,8 +29,14 @@ function ProductCard({ product }) {
     isNew = false,
     isBestseller = false,
   } = product;
-  const firstImage =
-    images && images.length > 0 ? images[0] : "default-image.jpg";
+  const firstImage = images && images.length > 0 ? images[0] : "";
+  const enCarrito = items.find((i) => i._id === _id)?.quantity || 0;
+
+  const agregarAlCarrito = () => {
+    const cantidad = agregar(product, 1);
+    if (cantidad > enCarrito) toast.success(`${name} agregado al carrito`);
+    else toast.info(`Ya tienes todas las unidades disponibles de ${name}`);
+  };
 
   // Calcular precio original solo si hay descuento
   const hasDiscount = discount > 0;
@@ -74,15 +83,10 @@ function ProductCard({ product }) {
         <div className={`product-badge ${badgeType}`}>{badgeText}</div>
       )}
 
-      {/* Botón de favoritos */}
-      <button className="wishlist-btn">
-        <FaRegHeart className="heart-icon" />
-      </button>
-
       {/* Contenedor de imagen con altura fija */}
       <div className="product-image-container">
         <Link to={`/products/${_id}`} className="">
-          <img src={firstImage} alt={name} className="product-image" />
+          {firstImage && <img src={firstImage} alt={name} className="product-image" loading="lazy" width="300" height="300" />}
         </Link>
       </div>
 
@@ -104,11 +108,11 @@ function ProductCard({ product }) {
 
         {/* Precio */}
         <div className="product-price-container">
-          <span className="product-price">${price.toFixed(2)}</span>
+          <span className="product-price">{formatoPrecio(price)}</span>
           {hasDiscount && (
             <>
               <span className="product-price-original">
-                ${originalPrice.toFixed(2)}
+                {formatoPrecio(originalPrice)}
               </span>
               <span className="product-discount">-{discount}%</span>
             </>
@@ -127,8 +131,14 @@ function ProductCard({ product }) {
           <Link to={`/products/${_id}`} className="view-more-btn">
             Ver detalles
           </Link>
-          <button className="add-cart-btn" disabled={stock === 0}>
-            <FaShoppingCart />
+          <button
+            type="button"
+            className="add-cart-btn"
+            disabled={stock === 0}
+            onClick={agregarAlCarrito}
+            aria-label={stock === 0 ? `${name} agotado` : `Agregar ${name} al carrito`}
+          >
+            <FaShoppingCart aria-hidden="true" />
           </button>
         </div>
       </div>

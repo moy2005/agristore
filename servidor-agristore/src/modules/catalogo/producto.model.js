@@ -25,6 +25,17 @@ const productSchema = new mongoose.Schema(
             validate: { validator: Number.isInteger, message: 'El stock debe ser un número entero' },
         },
         images: { type: [String], default: [] },
+        // Ficha técnica: pares etiqueta/valor (composición, presentación, dosis…)
+        ficha: {
+            type: [
+                {
+                    _id: false,
+                    etiqueta: { type: String, required: true, trim: true, maxlength: 40 },
+                    valor: { type: String, required: true, trim: true, maxlength: 200 },
+                },
+            ],
+            default: [],
+        },
         user: {
             type: mongoose.Schema.Types.ObjectId,
             ref: 'User',

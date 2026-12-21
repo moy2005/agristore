@@ -13,7 +13,8 @@
     "simulador": "node scripts/simulador-esp32.js",
     "db:check": "node scripts/db-check.js",
     "db:respaldo": "node scripts/respaldo.js",
-    "db:restaurar": "node scripts/restaurar.js"
+    "db:restaurar": "node scripts/restaurar.js",
+    "seed": "node scripts/seed.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -1,426 +1,247 @@
-import React, { useState, useEffect, useContext } from "react";
-import { useParams } from "react-router-dom";
-import { useProducts } from "../../context/ProductContext";
+/* eslint-disable react/prop-types -- los tipos de props llegan con TypeScript (fase 13) */
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { FaStar, FaRegStar, FaStarHalfAlt, FaShoppingCart } from "react-icons/fa";
+import { toast } from "react-toastify";
+import { getProductRequest, addReviewRequest } from "../../api/products";
 import { useAuth } from "../../context/AuthContext";
-import {
-  FaStar,
-  FaRegStar,
-  FaStarHalfAlt,
-  FaShoppingCart,
-} from "react-icons/fa";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { useCart } from "../../context/CartContext";
+import { formatoFecha, formatoPrecio, mensajeDeError } from "../../lib/formato";
+import SelectorCantidad from "../../components/tienda/SelectorCantidad";
 import "../../styles/product.css";
+import "../../styles/tienda.css";
+
+const Estrellas = ({ valor }) => (
+  <span className="stars" aria-label={`${valor} de 5 estrellas`}>
+    {[1, 2, 3, 4, 5].map((i) =>
+      i <= Math.floor(valor) ? <FaStar key={i} className="star" aria-hidden="true" />
+        : i === Math.floor(valor) + 1 && valor % 1 >= 0.5 ? <FaStarHalfAlt key={i} className="star" aria-hidden="true" />
+        : <FaRegStar key={i} className="star" aria-hidden="true" />,
+    )}
+  </span>
+);
+
+const iniciales = (nombre = "") => nombre.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase() || "C";
 
 const ProductDetailPage = () => {
   const { id } = useParams();
-  const { getProduct, addReview } = useProducts();
-  const { user, getUser } = useAuth();
+  const { user } = useAuth();
+  const { agregar, items } = useCart();
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [product, setProduct] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [mainImage, setMainImage] = useState("");
-  const [userRating, setUserRating] = useState(0);
-  const [userComment, setUserComment] = useState("");
-  const [reviewUsers, setReviewUsers] = useState({});
-  const [hasUserReviewed, setHasUserReviewed] = useState(false);
+  const [estado, setEstado] = useState("cargando");
+  const [imagen, setImagen] = useState("");
+  const [cantidad, setCantidad] = useState(1);
+  const [calificacion, setCalificacion] = useState(0);
+  const [comentario, setComentario] = useState("");
+  const [enviando, setEnviando] = useState(false);
 
-  // Helper function to extract user ID from review
-  const getUserIdFromReview = (review) => {
-    if (typeof review.user === "string") {
-      return review.user;
-    } else if (review.user && review.user.$oid) {
-      return review.user.$oid;
-    } else if (review.user && review.user._id) {
-      return review.user._id;
-    }
-    return null;
-  };
   useEffect(() => {
-    const fetchProduct = async () => {
-      try {
-        const productData = await getProduct(id);
-        setProduct(productData);
+    let activo = true;
+    setEstado("cargando");
+    getProductRequest(id)
+      .then(({ data }) => {
+        if (!activo) return;
+        setProduct(data);
+        setImagen(data.images?.[0] || "");
+        setCantidad(1);
+        setEstado("listo");
+      })
+      .catch(() => activo && setEstado("no-encontrado"));
+    return () => { activo = false; };
+  }, [id]);
 
-        // Fetch user details for each review
-        const users = {};
-        for (const review of productData.reviews) {
-          try {
-            // Handle both object format and string ID format
-            const userId =
-              typeof review.user === "object"
-                ? review.user.$oid || review.user._id
-                : review.user;
+  const miId = user?.id || user?._id;
+  const miResena = product?.reviews?.find((r) => String(r.user) === String(miId));
 
-            // Only fetch user if userId is defined
-            if (userId) {
-              const userDetails = await getUser(userId);
-              if (userDetails) {
-                users[userId] = userDetails;
-              }
-            }
-          } catch (error) {
-            console.error("Error fetching user details for review:", error);
-            // Continue with next review even if one fails
-          }
-        }
-        setReviewUsers(users);
-
-        if (productData.images && productData.images.length > 0) {
-          setMainImage(productData.images[0]);
-        }
-
-        // Check if current user has already reviewed - IMPROVED CHECK
-        if (user) {
-          const currentUserId = user._id;
-          // Use some() to check if any review matches the current user
-          const hasReviewed = productData.reviews.some((review) => {
-            // Extract the user ID from different possible formats
-            const reviewUserId = getUserIdFromReview(review);
-            return reviewUserId === currentUserId;
-          });
-
-          setHasUserReviewed(hasReviewed);
-        }
-
-        setLoading(false);
-      } catch (error) {
-        console.error("Error fetching product:", error);
-        toast.error("Error al cargar el producto");
-        setLoading(false);
-      }
-    };
-
-    fetchProduct();
-  }, [id, getProduct, getUser, user]);
-
-  const handleImageClick = (image) => {
-    setMainImage(image);
-  };
-
-  const renderStars = (rating) => {
-    const stars = [];
-    const fullStars = Math.floor(rating);
-    const halfStar = rating - fullStars >= 0.5;
-
-    for (let i = 1; i <= 5; i++) {
-      if (i <= fullStars) {
-        stars.push(<FaStar key={i} className="star" />);
-      } else if (i === fullStars + 1 && halfStar) {
-        stars.push(<FaStarHalfAlt key={i} className="star" />);
-      } else {
-        stars.push(<FaRegStar key={i} className="star" />);
-      }
+  useEffect(() => {
+    if (miResena) {
+      setCalificacion(miResena.rating);
+      setComentario(miResena.comment);
     }
+  }, [miResena?._id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    return stars;
+  if (estado === "cargando") return <main className="tienda-pagina"><p className="tienda-cargando">Cargando producto…</p></main>;
+  if (estado === "no-encontrado") {
+    return (
+      <main className="tienda-pagina">
+        <div className="tienda-vacio">
+          <h1>Producto no encontrado</h1>
+          <Link to="/catalog" className="tienda-boton">Ver catálogo</Link>
+        </div>
+      </main>
+    );
+  }
+
+  const enCarrito = items.find((i) => i._id === product._id)?.quantity || 0;
+  const disponible = Math.max(0, product.stock - enCarrito);
+
+  const agregarAlCarrito = (irAlCarrito = false) => {
+    const total = agregar(product, cantidad);
+    if (total > enCarrito) {
+      toast.success(`${product.name} agregado al carrito`);
+      setCantidad(1);
+    } else {
+      toast.info("Ya tienes en el carrito todas las unidades disponibles");
+    }
+    if (irAlCarrito) navigate("/cart");
   };
 
-  const handleRatingClick = (rating) => {
-    setUserRating(rating);
-  };
-
-  const handleSubmitReview = async (e) => {
+  const enviarResena = async (e) => {
     e.preventDefault();
-
-    if (!user) {
-      toast.warning("Debe iniciar sesión para dejar una reseña");
-      return;
-    }
-
-    if (hasUserReviewed) {
-      toast.warning("Ya has dejado una reseña para este producto");
-      return;
-    }
-
-    if (userRating === 0) {
-      toast.warning("Por favor seleccione una calificación");
-      return;
-    }
-
-    if (userComment.trim().length < 3) {
-      toast.warning("Por favor escriba un comentario más descriptivo");
-      return;
-    }
-
+    if (calificacion === 0) return toast.warning("Elige una calificación de 1 a 5 estrellas");
+    if (comentario.trim().length < 3) return toast.warning("Escribe un comentario un poco más descriptivo");
+    setEnviando(true);
     try {
-      // Create new review object
-      const newReview = {
-        rating: userRating,
-        comment: userComment,
-      };
-
-      // Add review using context function
-      await addReview(id, newReview);
-
-      // Refresh product with new review
-      const refreshedProduct = await getProduct(id);
-      setProduct(refreshedProduct);
-
-      // Add the current user to reviewUsers without making another API call
-      // since we already have the current user's information
-      if (user && user._id) {
-        setReviewUsers((prev) => ({
-          ...prev,
-          [user._id]: user,
-        }));
-      }
-
-      // Set that the user has now reviewed
-      setHasUserReviewed(true);
-
-      // Reset form
-      setUserRating(0);
-      setUserComment("");
-
-      toast.success("¡Gracias por su reseña!");
+      const { data, status } = await addReviewRequest(id, { rating: calificacion, comment: comentario.trim() });
+      setProduct(data);
+      toast.success(status === 201 ? "¡Gracias por tu reseña!" : "Actualizamos tu reseña");
     } catch (error) {
-      console.error("Error submitting review:", error);
-      toast.error("Error al enviar la reseña. Por favor intente de nuevo.");
+      toast.error(mensajeDeError(error, "No se pudo guardar la reseña"));
+    } finally {
+      setEnviando(false);
     }
   };
 
-  const formatDate = (dateString) => {
-    const options = { year: "numeric", month: "long", day: "numeric" };
-    return new Date(dateString).toLocaleDateString("es-ES", options);
-  };
-
-  if (loading) {
-    return (
-      <div className="loading-container">
-        <div className="wrapper">
-          <div className="circle"></div>
-          <div className="circle"></div>
-          <div className="circle"></div>
-          <div className="shadow"></div>
-          <div className="shadow"></div>
-          <div className="shadow"></div>
-        </div>
-      </div>
-    );
-  }
-
-  if (!product) {
-    return (
-      <div className="product-detail-container">
-        <div className="product-detail-card">
-          <h2>Producto no encontrado</h2>
-        </div>
-        <ToastContainer position="bottom-right" />
-      </div>
-    );
-  }
-
-  // Helper function to get display name for a reviewer
-  const getReviewerDisplayName = (reviewUserId) => {
-    const reviewer = reviewUsers[reviewUserId];
-    if (reviewer && reviewer.realName) {
-      return `${reviewer.realName} ${reviewer.lastName || ""}`.trim();
-    }
-    return "Usuario";
-  };
-
-  // Helper function to get initials for avatar
-  const getReviewerInitials = (reviewUserId) => {
-    const reviewer = reviewUsers[reviewUserId];
-    if (reviewer && reviewer.realName) {
-      return `${reviewer.realName.charAt(0).toUpperCase()}${
-        reviewer.lastName ? reviewer.lastName.charAt(0).toUpperCase() : ""
-      }`;
-    }
-    return "U";
-  };
+  const textoStock = product.stock > 10 ? `En existencia (${product.stock} disponibles)`
+    : product.stock > 0 ? `Pocas unidades disponibles (${product.stock})` : "Agotado";
 
   return (
     <div className="product-detail-container txt">
-      <ToastContainer position="bottom-right" />
       <div className="product-detail-card">
         <div className="product-main-section">
-          {/* Image section */}
           <div className="product-images-container">
-            <img
-              src={mainImage || product.images[0] || "/placeholder-image.jpg"}
-              alt={product.name}
-              className="product-main-image"
-            />
-
-            {product.images && product.images.length > 1 && (
+            {imagen && <img src={imagen} alt={product.name} className="product-main-image" width="600" height="600" />}
+            {product.images?.length > 1 && (
               <div className="product-image-gallery">
-                {product.images.map((image, index) => (
-                  <img
-                    key={index}
-                    src={image}
-                    alt={`${product.name} - imagen ${index + 1}`}
-                    className={`product-thumbnail ${
-                      mainImage === image ? "active" : ""
-                    }`}
-                    onClick={() => handleImageClick(image)}
-                  />
+                {product.images.map((src, n) => (
+                  <button key={src} type="button" className="tienda-miniatura" onClick={() => setImagen(src)} aria-label={`Ver imagen ${n + 1}`}>
+                    <img src={src} alt="" className={`product-thumbnail ${imagen === src ? "active" : ""}`} />
+                  </button>
                 ))}
               </div>
             )}
           </div>
 
-          {/* Information section */}
           <div className="product-info">
+            {product.category && (
+              <Link to={`/catalog?category=${product.category._id}`} className="tienda-enlace">{product.category.name}</Link>
+            )}
             <h1 className="product-title h1-form">{product.name}</h1>
 
             <div className="product-rating">
-              <div className="stars">{renderStars(product.rating)}</div>
+              <Estrellas valor={product.rating} />
               <span className="rating-count">
-                {product.reviews.length}{" "}
-                {product.reviews.length === 1 ? "reseña" : "reseñas"}
+                {product.reviews.length} {product.reviews.length === 1 ? "reseña" : "reseñas"}
               </span>
+            </div>
+
+            <div className="product-price">{formatoPrecio(product.price)}</div>
+
+            <div className="product-stock">
+              <span className={`stock-indicator ${product.stock > 10 ? "in-stock" : product.stock > 0 ? "low-stock" : "out-of-stock"}`} />
+              {textoStock}
             </div>
 
             <p className="product-description">{product.description}</p>
 
-            <div className="product-price">${product.price.toFixed(2)}</div>
+            {product.marca && <p className="tienda-nota">Marca: {product.marca.name}</p>}
 
-            <div className="product-stock">
-              <span
-                className={`stock-indicator ${
-                  product.stock > 10
-                    ? "in-stock"
-                    : product.stock > 0
-                    ? "low-stock"
-                    : "out-of-stock"
-                }`}
-              ></span>
-              {product.stock > 10
-                ? `En stock (${product.stock} disponibles)`
-                : product.stock > 0
-                ? `¡Pocas unidades disponibles! (${product.stock})`
-                : "Agotado"}
-            </div>
-
-            <div className="product-details">
-              {product.category && (
-                <span className="detail-item">
-                  Categoría: {product.category.name || "Categoría"}
-                </span>
-              )}
-              {product.marca && (
-                <span className="detail-item">
-                  Marca: {product.marca.name || "Marca"}
-                </span>
-              )}
-            </div>
-
-            <div className="button-group">
-              <button
-                className="cart-button txt"
-                disabled={product.stock === 0}
-                onClick={() => {
-                  // Add to cart function
-                  toast.success("Producto agregado al carrito");
-                }}
-              >
-                <FaShoppingCart /> Agregar al carrito
-              </button>
-              <button
-                className="buy-button txt"
-                disabled={product.stock === 0}
-                onClick={() => {
-                  // Buy now function
-                  toast.info("Redirigiendo al proceso de compra...");
-                }}
-              >
-                Comprar ahora
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Reviews section - visible to all users regardless of login status */}
-        <div className="reviews-section">
-          <h2 className="reviews-title">Reseñas de clientes</h2>
-
-          <div className="reviews-list">
-            {product.reviews && product.reviews.length > 0 ? (
-              product.reviews.map((review, index) => {
-                const reviewUserId = getUserIdFromReview(review);
-
-                return (
-                  <div key={index} className="review-item">
-                    <div className="review-header">
-                      <div className="reviewer-info">
-                        <span className="reviewer-avatar">
-                          {getReviewerInitials(reviewUserId)}
-                        </span>
-
-                        <span className="reviewer-name">
-                          {getReviewerDisplayName(reviewUserId)}
-                        </span>
-                      </div>
-                      <span className="review-date">
-                        {formatDate(review.createdAt)}
-                      </span>
-                    </div>
-                    <div className="review-rating">
-                      {renderStars(review.rating)}
-                    </div>
-                    <p className="review-comment">{review.comment}</p>
-                  </div>
-                );
-              })
-            ) : (
-              <div className="no-reviews">
-                <p>
-                  Este producto aún no tiene reseñas. ¡Sé el primero en opinar!
-                </p>
+            {product.stock > 0 && user?.role !== "admin" && (
+              <div className="tienda-comprar">
+                <SelectorCantidad valor={cantidad} max={disponible || 1} onChange={setCantidad} />
+                <div className="button-group">
+                  <button type="button" className="cart-button txt" disabled={disponible === 0} onClick={() => agregarAlCarrito(false)}>
+                    <FaShoppingCart aria-hidden="true" /> Agregar al carrito
+                  </button>
+                  <button type="button" className="buy-button txt" onClick={() => (disponible === 0 ? navigate("/cart") : agregarAlCarrito(true))}>
+                    Comprar ahora
+                  </button>
+                </div>
+                {enCarrito > 0 && <p className="tienda-nota">Tienes {enCarrito} en el <Link to="/cart">carrito</Link>.</p>}
               </div>
             )}
           </div>
+        </div>
 
-          {/* Review form - shows different content based on user login and review status */}
+        {product.ficha?.length > 0 && (
+          <section className="tienda-ficha" aria-labelledby="ficha-titulo">
+            <h2 id="ficha-titulo">Ficha técnica</h2>
+            <dl>
+              {product.ficha.map(({ etiqueta, valor }) => (
+                <div key={etiqueta}><dt>{etiqueta}</dt><dd>{valor}</dd></div>
+              ))}
+            </dl>
+          </section>
+        )}
+
+        <div className="reviews-section">
+          <h2 className="reviews-title">Reseñas de clientes</h2>
+          <div className="reviews-list">
+            {product.reviews.length > 0 ? (
+              product.reviews.map((review) => (
+                <div key={review._id} className="review-item">
+                  <div className="review-header">
+                    <div className="reviewer-info">
+                      <span className="reviewer-avatar" aria-hidden="true">{iniciales(review.userName)}</span>
+                      <span className="reviewer-name">{review.userName || "Cliente"}</span>
+                    </div>
+                    <span className="review-date">{formatoFecha(review.createdAt)}</span>
+                  </div>
+                  <div className="review-rating"><Estrellas valor={review.rating} /></div>
+                  <p className="review-comment">{review.comment}</p>
+                </div>
+              ))
+            ) : (
+              <div className="no-reviews"><p>Este producto aún no tiene reseñas.</p></div>
+            )}
+          </div>
+
           <div className="write-review">
-            <h3 className="write-review-title">Escribir una reseña</h3>
+            <h3 className="write-review-title">{miResena ? "Tu reseña" : "Escribir una reseña"}</h3>
             {!user ? (
               <div className="login-prompt">
-                <p className="resen-init">
-                  Debe iniciar sesión para dejar una reseña.
-                </p>
-                <button className="login-button">Iniciar sesión</button>
+                <p className="resen-init">Inicia sesión para dejar una reseña.</p>
+                <Link to="/login" state={{ from: location }} className="login-button">Iniciar sesión</Link>
               </div>
-            ) : hasUserReviewed ? (
-              <div className="already-reviewed-message">
-                <p>
-                  Ya has dejado una reseña para este producto. ¡Gracias por
-                  compartir tu opinión!
-                </p>
-              </div>
+            ) : user.role === "admin" ? (
+              <p className="tienda-nota">Las reseñas son solo para clientes.</p>
             ) : (
-              <form className="review-form" onSubmit={handleSubmitReview}>
-                <div className="rating-selection">
-                  <label>Su calificación:</label>
+              <form className="review-form" onSubmit={enviarResena}>
+                <fieldset className="rating-selection">
+                  <legend>Tu calificación:</legend>
                   <div className="rating-input">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <span
-                        key={star}
-                        className={`rating-star ${
-                          userRating >= star ? "active" : ""
-                        }`}
-                        onClick={() => handleRatingClick(star)}
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        className={`rating-star ${calificacion >= n ? "active" : ""}`}
+                        onClick={() => setCalificacion(n)}
+                        aria-label={`${n} ${n === 1 ? "estrella" : "estrellas"}`}
+                        aria-pressed={calificacion === n}
                       >
                         ★
-                      </span>
+                      </button>
                     ))}
                   </div>
-                </div>
+                </fieldset>
                 <div className="comment-field">
-                  <label htmlFor="review-comment">Su comentario:</label>
+                  <label htmlFor="review-comment">Tu comentario:</label>
                   <textarea
                     id="review-comment"
                     className="comment-input"
-                    placeholder="Comparta su opinión sobre este producto..."
-                    value={userComment}
-                    onChange={(e) => setUserComment(e.target.value)}
+                    placeholder="¿Qué te pareció el producto?"
+                    value={comentario}
+                    onChange={(e) => setComentario(e.target.value)}
                     required
                     minLength={3}
+                    maxLength={1000}
                   />
                 </div>
-                <button type="submit" className="submit-review">
-                  Enviar reseña
+                <button type="submit" className="submit-review" disabled={enviando}>
+                  {miResena ? "Actualizar reseña" : "Enviar reseña"}
                 </button>
               </form>
             )}

@@ -87,7 +87,7 @@ export const updateUbicacion = async (req, res) => {
             updateData.user = existingUser._id;
         }
 
-        const ubicacion = await Ubicacion.findByIdAndUpdate(id, updateData, { new: true })
+        const ubicacion = await Ubicacion.findByIdAndUpdate(id, updateData, { returnDocument: 'after' })
             .populate('user', 'name email');
 
         if (!ubicacion) {

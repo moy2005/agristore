@@ -1,15 +1,17 @@
 import { useState, useEffect, useRef } from "react";
+import { useCart } from "../context/CartContext";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useProducts } from "../context/ProductContext";
-import { PawPrint, Menu, X, Search, ShoppingBag, Sun, Moon,ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import "../styles/navbar.css";
 import { useCategories } from "../context/CategoryContext";
 
 function Navbar() {
   const { user, logout } = useAuth();
-  const { products, getProducts,getProductsByCategory } = useProducts();
+  const { products, getProducts } = useProducts();
   const navigate = useNavigate();
+  const { unidades } = useCart();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -33,13 +35,7 @@ function Navbar() {
   };
 
   const handleCategorySelect = (categoryId) => {
-    if (categoryId) {
-      getProductsByCategory(categoryId);
-      navigate('/catalog');
-    } else {
-      getProducts();
-      navigate('/catalog');
-    }
+    navigate(categoryId ? `/catalog?category=${categoryId}` : '/catalog');
     setIsCategoryMenuOpen(false);
     setIsMenuOpen(false);
   };
@@ -86,6 +82,18 @@ function Navbar() {
     setFilteredProducts(results.slice(0, 8)); // Limit to 8 results
     setShowResults(true);
   }, [searchTerm, products]);
+
+  // Enter o el botón de la lupa: búsqueda completa en el catálogo
+  const buscar = () => {
+    const termino = searchTerm.trim();
+    setShowResults(false);
+    setIsMenuOpen(false);
+    navigate(termino ? `/catalog?q=${encodeURIComponent(termino)}` : '/catalog');
+  };
+  const alPresionarTecla = (e) => {
+    if (e.key === 'Enter') buscar();
+    if (e.key === 'Escape') setShowResults(false);
+  };
 
   // Handle product selection
   const handleProductSelect = (productId) => {
@@ -154,8 +162,10 @@ function Navbar() {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onFocus={() => searchTerm.trim() !== "" && setShowResults(true)}
+                onKeyDown={alPresionarTecla}
+                aria-label="Buscar productos"
               />
-              <button>
+              <button type="button" onClick={buscar} aria-label="Buscar">
                 <i className="fas fa-search"></i>
               </button>
 
@@ -189,6 +199,12 @@ function Navbar() {
           )}
 
           <div className="user-actions">
+            {!hasRole("admin") && (
+              <Link to="/cart" className="nav-carrito" aria-label={`Carrito, ${unidades} ${unidades === 1 ? 'artículo' : 'artículos'}`}>
+                <i className="fas fa-shopping-cart" aria-hidden="true"></i>
+                {unidades > 0 && <span className="nav-carrito__contador">{unidades > 99 ? '99+' : unidades}</span>}
+              </Link>
+            )}
             {isMobile && (
               <button className="hamburger" onClick={toggleMenu} aria-label="Menu">
                 <span></span>
@@ -223,6 +239,7 @@ function Navbar() {
                     </button>
                     <div className={`dropdown-content ${isProfileOpen ? 'show' : ''}`}>
                       <Link to="/cliente/profile">Ver Perfil</Link>
+                      <Link to="/orders">Mis pedidos</Link>
                       <Link to="/dispositivos">Dispositivo IoT</Link>
                       <button onClick={handleLogout} className="logout-btn">
                         <i className="fas fa-sign-out-alt txt"></i> Cerrar Sesión
@@ -252,6 +269,15 @@ function Navbar() {
                       <Link to="/manage-products">
                         <i className="fas fa-box"></i> Gestionar Productos
                       </Link>
+                      <Link to="/manage-orders">
+                        <i className="fas fa-receipt"></i> Pedidos
+                      </Link>
+                      <Link to="/reports">
+                        <i className="fas fa-chart-bar"></i> Reportes
+                      </Link>
+                      <Link to="/mensajes">
+                        <i className="fas fa-envelope"></i> Mensajes
+                      </Link>
                       <Link to="/empresa-manage">
                         <i className="fas fa-building"></i> Empresa
                       </Link>
@@ -277,8 +303,10 @@ function Navbar() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onFocus={() => searchTerm.trim() !== "" && setShowResults(true)}
+              onKeyDown={alPresionarTecla}
+              aria-label="Buscar productos"
             />
-            <button>
+            <button type="button" onClick={buscar} aria-label="Buscar">
               <i className="fas fa-search"></i>
             </button>
 
@@ -373,7 +401,22 @@ function Navbar() {
                     </Link>
                   </li>
                   <li>
-                    <Link to="/empresa" onClick={() => setIsMenuOpen(false)}>
+                    <Link to="/manage-orders" onClick={() => setIsMenuOpen(false)}>
+                      <i className="fas fa-receipt"></i> Pedidos
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/reports" onClick={() => setIsMenuOpen(false)}>
+                      <i className="fas fa-chart-bar"></i> Reportes
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/mensajes" onClick={() => setIsMenuOpen(false)}>
+                      <i className="fas fa-envelope"></i> Mensajes
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/empresa-manage" onClick={() => setIsMenuOpen(false)}>
                       <i className="fas fa-building"></i> Empresa
                     </Link>
                   </li>
@@ -402,6 +445,11 @@ function Navbar() {
                 <li>
                   <Link to="/cliente/profile" onClick={() => setIsMenuOpen(false)}>
                     <i className="fas fa-user"></i> Ver Perfil
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/orders" onClick={() => setIsMenuOpen(false)}>
+                    <i className="fas fa-receipt"></i> Mis pedidos
                   </Link>
                 </li>
                 <li>

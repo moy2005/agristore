@@ -19,6 +19,8 @@ export const SESSION_SECRET = process.env.SESSION_SECRET;
 // Cuenta de Gmail para enviar correos (contraseña de aplicación)
 export const GMAIL_USER = process.env.GMAIL_USER;
 export const GMAIL_PASS = process.env.GMAIL_PASS;
+// Buzón que recibe los mensajes del formulario de contacto (por defecto, la misma cuenta)
+export const CONTACT_EMAIL = process.env.CONTACT_EMAIL || process.env.GMAIL_USER;
 
 // Orígenes permitidos por CORS, separados por comas
 export const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
