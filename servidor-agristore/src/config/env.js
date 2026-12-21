@@ -32,3 +32,6 @@ export const MQTT_PASSWORD = process.env.MQTT_PASSWORD || ''; // vacío si el br
 
 // Cloudflare Turnstile (anti-bots en formularios públicos). Obligatoria en producción.
 export const TURNSTILE_SECRET_KEY = process.env.TURNSTILE_SECRET_KEY || '';
+
+// IoT: con true, el API rechaza telemetría sin cabecera X-Device-Key (activar cuando todo el firmware la envíe)
+export const IOT_REQUIRE_DEVICE_KEY = process.env.IOT_REQUIRE_DEVICE_KEY === 'true';

@@ -4,7 +4,7 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { connectDB } from '../../db/connection.js';
-import { isMqttConnected } from '../../libs/mqtt.js';
+import { mqttStatus } from '../../libs/mqtt.js';
 
 const router = Router();
 
@@ -21,7 +21,8 @@ router.get('/health', async (req, res) => {
     res.status(ok ? 200 : 503).json({
         status: ok ? 'ok' : 'degradado',
         db,
-        mqtt: isMqttConnected() ? 'conectado' : 'sin conexión',
+        // idle: la instancia aún no ha enviado comandos (la conexión se abre al primer uso)
+        mqtt: { idle: 'en espera', connected: 'conectado', connecting: 'conectando' }[mqttStatus()],
         uptime: Math.round(process.uptime()),
         timestamp: new Date().toISOString(),
     });

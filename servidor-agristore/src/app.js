@@ -31,7 +31,6 @@ import ubicacion from "./modules/empresa/ubicacion.routes.js";
 import redesSociales from "./modules/empresa/redes-sociales.routes.js";
 import estadoDispositivo from "./modules/iot/estados.routes.js"
 import historialAcciones from "./modules/iot/historial.routes.js"
-import mqttRoutes from "./modules/iot/mqtt.routes.js"
 import actuatorRoutes from "./modules/iot/actuadores.routes.js";
 
 
@@ -138,7 +137,6 @@ app.use("/api", ubicacion);
 app.use("/api", redesSociales);
 app.use("/api", estadoDispositivo);
 app.use("/api",historialAcciones)
-app.use("/api",mqttRoutes)
 app.use('/api/actuadores', actuatorRoutes);
 
 // Rutas inexistentes y errores no controlados

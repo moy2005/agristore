@@ -13,7 +13,7 @@
 | 1 Monorepo y .env | ✅ | |
 | 2 Backend: arquitectura | ✅ | PR #1. OpenAPI pasa a después de la fase 4 (las fases 3 y 4 cambian endpoints) |
 | 3 Backend: seguridad | 🟡 | Hecho: helmet, límite de body, rate limit, bloqueo de operadores NoSQL, Zod en auth, roles y propiedad, hashes y campos ocultos, restablecimiento de un solo uso, script de admin, logs con pino, Cloudflare Turnstile en registro, login y recuperación, 65 pruebas. **Pendiente:** cookies httpOnly + refresh token (requiere cambios en el cliente y el proxy de Netlify, fase 7) |
-| 4 IoT | ⏳ | Incluye la clave por dispositivo para `/estado-dispositivo` e `/historial-acciones`, que el ESP32 aún envía sin autenticación |
+| 4 IoT | ✅ | Comandos solo por el API (el navegador ya no usa MQTT ni lleva credenciales del broker), lista blanca de comandos, clave por dispositivo (`X-Device-Key`) con modo de transición para el firmware actual, validación de telemetría, historial en time series con TTL de 90 días, simulador y `docs/iot.md`. **Pendiente del lado del firmware:** enviar `X-Device-Key` y, después, activar `IOT_REQUIRE_DEVICE_KEY=true`. Se mantiene `/api` sin versionar: `/api/v1` se decide con la documentación OpenAPI |
 
 Notas técnicas:
 - Cuando se agregue la CSP del cliente en Netlify (fase 12), debe permitir `https://challenges.cloudflare.com` en `script-src` y `frame-src`, o el widget de Turnstile no carga.

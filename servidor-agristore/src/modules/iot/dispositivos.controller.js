@@ -1,6 +1,8 @@
 import Dispositivo from './dispositivo.model.js';
 import mongoose from 'mongoose';
 import { logger } from '../../libs/logger.js';
+import { randomBytes } from 'node:crypto';
+import { hashDeviceKey } from './autenticar-dispositivo.middleware.js';
 
 // Obtener todos los dispositivos
 export const getDispositivos = async (req, res) => {
@@ -104,4 +106,32 @@ export const updateDispositivo = async (req, res) => {
     } catch (error) {
         return res.status(500).json({ message: error.message });
     }
+};
+
+// Genera (o reemplaza) la clave del dispositivo. Se devuelve una sola vez; en la base solo queda su hash.
+export const createDeviceKey = async (req, res) => {
+    const key = `agk_${randomBytes(24).toString('base64url')}`;
+    const dispositivo = await Dispositivo.findByIdAndUpdate(
+        req.params.id,
+        { keyHash: hashDeviceKey(key), keyPrefix: key.slice(0, 8), keyCreatedAt: new Date() },
+        { new: true },
+    );
+    if (!dispositivo) return res.status(404).json({ message: 'Dispositivo no encontrado', code: 'DEVICE_NOT_FOUND' });
+
+    res.status(201).json({
+        clave: key,
+        prefijo: dispositivo.keyPrefix,
+        mensaje: 'Copia la clave ahora: no se volverá a mostrar. Configúrala en el firmware como cabecera X-Device-Key.',
+    });
+};
+
+// Revoca la clave: el dispositivo vuelve al modo sin clave (solo si el servidor lo permite)
+export const deleteDeviceKey = async (req, res) => {
+    const dispositivo = await Dispositivo.findByIdAndUpdate(
+        req.params.id,
+        { $unset: { keyHash: 1 }, keyPrefix: null, keyCreatedAt: null },
+        { new: true },
+    );
+    if (!dispositivo) return res.status(404).json({ message: 'Dispositivo no encontrado', code: 'DEVICE_NOT_FOUND' });
+    res.json(dispositivo);
 };

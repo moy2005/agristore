@@ -4,6 +4,7 @@ const historialAccionesSchema = new mongoose.Schema({
     macAddress: {
         type: String,
         required: true,
+        index: true,
     },
     accion: {
         type: String,
@@ -17,6 +18,17 @@ const historialAccionesSchema = new mongoose.Schema({
     estadoNuevo: {
         type: String,
         required: true,
+    },
+    // panel: comando enviado desde la web (queda el usuario); dispositivo: reportado por el ESP32
+    origen: {
+        type: String,
+        enum: ['panel', 'dispositivo'],
+        default: 'dispositivo',
+    },
+    usuario: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        default: null,
     },
     createdAt: {
         type: Date,

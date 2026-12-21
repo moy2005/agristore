@@ -37,7 +37,7 @@ describe('salud del servicio', () => {
         assert.equal(status, 200);
         assert.equal(body.status, 'ok');
         assert.equal(body.db, 'conectada');
-        assert.ok(['conectado', 'sin conexión'].includes(body.mqtt));
+        assert.ok(['en espera', 'conectado', 'conectando'].includes(body.mqtt));
     });
 });
 

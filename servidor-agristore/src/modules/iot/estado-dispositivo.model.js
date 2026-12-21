@@ -5,6 +5,7 @@ const estadoDispositivoSchema = new mongoose.Schema(
         macAddress: {
             type: String,
             required: true,
+            unique: true,
         },
         temperatura: {
             type: Number,
@@ -33,6 +34,14 @@ const estadoDispositivoSchema = new mongoose.Schema(
         riegoActivo: {
             type: Boolean,
             required: true,
+        },
+        luz: {
+            type: Number,
+        },
+        // Momento en que se guardó la última lectura en el historial (colección lecturas)
+        lastReadingAt: {
+            type: Date,
+            default: null,
         },
     },
     {

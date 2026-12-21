@@ -1,137 +1,83 @@
 import EstadoDispositivo from './estado-dispositivo.model.js';
 import Dispositivo from './dispositivo.model.js';
-import { logger } from '../../libs/logger.js';
+import Lectura, { LECTURA_INTERVALO_MS } from './lectura.model.js';
 
-// Guardar estado del dispositivo enviado desde ESP32
-// Guardar o actualizar estado del dispositivo enviado desde ESP32
+const DIA_MS = 24 * 60 * 60 * 1000;
+
+// Guarda la telemetría que envía el ESP32 (ya validada y autenticada en la ruta).
+// El último estado se sobrescribe; el historial guarda como máximo una lectura por minuto.
 export const saveEstadoDispositivo = async (req, res) => {
-    try {
-        const { 
-            macAddress, 
-            temperatura, 
-            humedad, 
-            humedadSuelo, 
-            luz,
-            ventanaAbierta, 
-            ventiladorActivo, 
-            ventiladorVelocidad, 
-            riegoActivo 
-        } = req.body;
+    const { macAddress, ...lectura } = req.body;
+    const ahora = new Date();
 
-        // Verificar si el dispositivo existe en la base de datos
-        const dispositivoExistente = await Dispositivo.findOne({ macAddress });
-        
-        if (!dispositivoExistente) {
-            logger.info(`Dispositivo con MAC ${macAddress} no registrado pero se guardará su estado`);
-        }
+    const anterior = await EstadoDispositivo.findOneAndUpdate(
+        { macAddress },
+        { $set: lectura },
+        { upsert: true, new: false },
+    ).lean();
 
-        // Buscar y actualizar el estado del dispositivo si ya existe
-        const estadoActualizado = await EstadoDispositivo.findOneAndUpdate(
-            { macAddress }, // Criterio de búsqueda
-            {
-                temperatura,
-                humedad,
-                humedadSuelo,
-                luz,
-                ventanaAbierta,
-                ventiladorActivo,
-                ventiladorVelocidad,
-                riegoActivo,
-                updatedAt: new Date() // Actualizar la fecha de modificación
-            },
-            { 
-                upsert: true, // Crear un nuevo documento si no existe
-                new: true // Devuelve el documento actualizado
-            }
-        );
-
-        res.status(201).json({ 
-            message: "Estado del dispositivo guardado/actualizado con éxito",
-            estado: estadoActualizado
-        });
-    } catch (error) {
-        logger.error({ err: error }, 'Error al guardar/actualizar estado del dispositivo');
-        res.status(500).json({ message: "Error al guardar/actualizar el estado del dispositivo", error: error.message });
+    let enHistorial = false;
+    if (!anterior?.lastReadingAt || ahora - anterior.lastReadingAt >= LECTURA_INTERVALO_MS) {
+        await Lectura.create({ ts: ahora, mac: macAddress, ...lectura });
+        await EstadoDispositivo.updateOne({ macAddress }, { lastReadingAt: ahora });
+        enHistorial = true;
     }
+
+    await Dispositivo.updateOne({ _id: req.device._id }, { lastSeenAt: ahora });
+
+    res.status(201).json({ message: 'Estado del dispositivo guardado', enHistorial });
 };
 
-
-// Obtener historial de estados de un dispositivo por MAC
+// Lecturas del historial: ?desde=&hasta= (ISO), por defecto las últimas 24 h; máximo 1440
 export const getEstadosByMac = async (req, res) => {
-    try {
-        const { macAddress } = req.params;
-        
-        // Buscar estados del dispositivo
-        const estados = await EstadoDispositivo.find({ macAddress })
-            .sort({ createdAt: -1 }) // Ordenar por fecha, más reciente primero
-            .limit(100); // Limitar a 100 registros
-        
-        if (estados.length === 0) {
-            return res.status(404).json({ message: "No se encontraron datos para este dispositivo" });
-        }
-        
-        res.json(estados);
-    } catch (error) {
-        logger.error({ err: error }, 'Error al obtener estados del dispositivo');
-        res.status(500).json({ message: "Error al obtener los estados del dispositivo", error: error.message });
+    const { macAddress } = req.params;
+    const hasta = req.query.hasta ? new Date(req.query.hasta) : new Date();
+    const desde = req.query.desde ? new Date(req.query.desde) : new Date(hasta - DIA_MS);
+    if (Number.isNaN(desde.getTime()) || Number.isNaN(hasta.getTime()) || desde > hasta) {
+        return res.status(400).json({ message: 'Rango de fechas no válido', code: 'INVALID_RANGE' });
     }
+
+    const lecturas = await Lectura.find({ mac: macAddress, ts: { $gte: desde, $lte: hasta } })
+        .sort({ ts: -1 })
+        .limit(1440)
+        .select('-_id -mac')
+        .lean();
+
+    res.json(lecturas);
 };
 
-// Obtener último estado de un dispositivo por MAC
+// Último estado reportado por el dispositivo
 export const getUltimoEstadoByMac = async (req, res) => {
-    try {
-        const { macAddress } = req.params;
-        
-        // Buscar el último estado del dispositivo
-        const ultimoEstado = await EstadoDispositivo.findOne({ macAddress })
-            .sort({ createdAt: -1 }); // Ordenar por fecha, más reciente primero
-        
-        if (!ultimoEstado) {
-            return res.status(404).json({ message: "No se encontraron datos para este dispositivo" });
-        }
-        
-        res.json(ultimoEstado);
-    } catch (error) {
-        logger.error({ err: error }, 'Error al obtener último estado del dispositivo');
-        res.status(500).json({ message: "Error al obtener el último estado del dispositivo", error: error.message });
+    const ultimoEstado = await EstadoDispositivo.findOne({ macAddress: req.params.macAddress });
+    if (!ultimoEstado) {
+        return res.status(404).json({ message: 'No se encontraron datos para este dispositivo' });
     }
+    res.json(ultimoEstado);
 };
 
-// Obtener estadísticas de un dispositivo por MAC (promedios diarios)
+// Promedio, mínimo y máximo por día de los últimos 30 días
 export const getEstadisticasByMac = async (req, res) => {
-    try {
-        const { macAddress } = req.params;
-        
-        // Obtener promedio de temperatura, humedad y humedad del suelo por día
-        const estadisticas = await EstadoDispositivo.aggregate([
-            { $match: { macAddress } },
-            {
-                $group: {
-                    _id: {
-                        year: { $year: "$createdAt" },
-                        month: { $month: "$createdAt" },
-                        day: { $dayOfMonth: "$createdAt" }
-                    },
-                    fecha: { $first: "$createdAt" },
-                    avgTemperatura: { $avg: "$temperatura" },
-                    avgHumedad: { $avg: "$humedad" },
-                    avgHumedadSuelo: { $avg: "$humedadSuelo" },
-                    avgLuz: { $avg: "$luz" },
-                    registros: { $sum: 1 }
-                }
-            },
-            { $sort: { fecha: -1 } },
-            { $limit: 30 } // Últimos 30 días
-        ]);
-        
-        if (estadisticas.length === 0) {
-            return res.status(404).json({ message: "No se encontraron suficientes datos para generar estadísticas" });
-        }
-        
-        res.json(estadisticas);
-    } catch (error) {
-        logger.error({ err: error }, 'Error al obtener estadísticas del dispositivo');
-        res.status(500).json({ message: "Error al obtener estadísticas del dispositivo", error: error.message });
-    }
-};
+    const { macAddress } = req.params;
+    const desde = new Date(Date.now() - 30 * DIA_MS);
 
+    const estadisticas = await Lectura.aggregate([
+        { $match: { mac: macAddress, ts: { $gte: desde } } },
+        {
+            $group: {
+                _id: { $dateTrunc: { date: '$ts', unit: 'day' } },
+                avgTemperatura: { $avg: '$temperatura' },
+                minTemperatura: { $min: '$temperatura' },
+                maxTemperatura: { $max: '$temperatura' },
+                avgHumedad: { $avg: '$humedad' },
+                avgHumedadSuelo: { $avg: '$humedadSuelo' },
+                minHumedadSuelo: { $min: '$humedadSuelo' },
+                avgLuz: { $avg: '$luz' },
+                registros: { $sum: 1 },
+            },
+        },
+        { $sort: { _id: -1 } },
+        { $project: { _id: 0, fecha: '$_id', avgTemperatura: 1, minTemperatura: 1, maxTemperatura: 1, avgHumedad: 1, avgHumedadSuelo: 1, minHumedadSuelo: 1, avgLuz: 1, registros: 1 } },
+    ]);
+
+    res.json(estadisticas);
+};
