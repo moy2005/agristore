@@ -6,7 +6,18 @@ const stock = z.coerce.number({ error: 'El stock es requerido' }).int({ message:
 // El formulario del panel envía casillas de imagen vacías: se descartan antes de validar
 const imagenes = z.preprocess(
     (value) => (Array.isArray(value) ? value.filter((url) => !(typeof url === 'string' && url.trim() === '')) : value),
-    z.array(z.string().trim().url({ message: 'Cada imagen debe ser una URL' }).max(500)).max(10),
+    z
+        .array(
+            z
+                .string()
+                .trim()
+                .max(500)
+                // URL https o una imagen del propio sitio (/img/…)
+                .refine((v) => /^https:\/\/[^\s]+$/.test(v) || /^\/img\/[\w\-/]+\.(webp|png|jpe?g|svg|avif)$/.test(v), {
+                    message: 'Cada imagen debe ser una URL https o una ruta /img/ del sitio',
+                }),
+        )
+        .max(10),
 );
 
 // El formulario de edición reenvía la categoría y la marca pobladas ({ _id, name }): se toma el _id
@@ -22,6 +33,10 @@ export const createProductSchema = z.object({
     price: precio,
     stock,
     images: imagenes.optional(),
+    ficha: z
+        .array(z.object({ etiqueta: z.string().trim().min(1).max(40), valor: z.string().trim().min(1).max(200) }))
+        .max(15)
+        .optional(),
 });
 
 export const updateProductSchema = createProductSchema.partial();
