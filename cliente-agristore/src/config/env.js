@@ -5,15 +5,8 @@
 // import.meta.env completo, Vite incluiría en el bundle TODAS las VITE_ del .env, se usen o no.
 
 const API_URL = import.meta.env.VITE_API_URL;
-const MQTT_URL = import.meta.env.VITE_MQTT_URL;
-const MQTT_USERNAME = import.meta.env.VITE_MQTT_USERNAME;
-const MQTT_PASSWORD = import.meta.env.VITE_MQTT_PASSWORD || ''; // vacío si el broker usa token como usuario
-
-const missing = Object.entries({ VITE_API_URL: API_URL, VITE_MQTT_URL: MQTT_URL, VITE_MQTT_USERNAME: MQTT_USERNAME })
-    .filter(([, value]) => !value)
-    .map(([key]) => key);
-if (missing.length) {
-    throw new Error(`Faltan variables de entorno: ${missing.join(', ')} (ver .env.example)`);
+if (!API_URL) {
+    throw new Error('Falta VITE_API_URL (ver .env.example)');
 }
 
 // Clave pública del widget de Cloudflare Turnstile. En desarrollo, si falta, se usa la clave
@@ -24,4 +17,5 @@ if (import.meta.env.PROD && !import.meta.env.VITE_TURNSTILE_SITE_KEY) {
 }
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || TURNSTILE_TEST_SITE_KEY;
 
-export { API_URL, MQTT_URL, MQTT_USERNAME, MQTT_PASSWORD, TURNSTILE_SITE_KEY };
+// El navegador no se conecta al broker MQTT: los comandos IoT pasan por el API.
+export { API_URL, TURNSTILE_SITE_KEY };

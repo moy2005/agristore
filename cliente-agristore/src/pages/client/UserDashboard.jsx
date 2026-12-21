@@ -1,12 +1,23 @@
-import React, { useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import instance from "../../api/axios";
+import { toast } from "react-toastify";
 import "../../styles/IoT.css";
-import MQTT from "mqtt";
-import { MQTT_URL, MQTT_USERNAME, MQTT_PASSWORD } from '../../config/env.js';
+import { useAuth } from "../../context/AuthContext";
+import {
+  getUltimoEstadoRequest,
+  enviarComandoRequest,
+  getDispositivosUsuarioRequest,
+  generarClaveDispositivoRequest,
+} from "../../api/iot";
+
+// Cada cuánto se consulta el último estado (solo con la pestaña visible)
+const INTERVALO_MS = 3000;
+// Si el dispositivo no reporta en este tiempo, se muestra como sin conexión
+const EN_LINEA_MS = 2 * 60 * 1000;
 
 const UserDashboard = () => {
   const { macAddress } = useParams();
+  const { user } = useAuth();
   const [datosSensores, setDatosSensores] = useState({
     humedad: null,
     humedadSuelo: null,
@@ -16,295 +27,94 @@ const UserDashboard = () => {
     ventiladorActivo: null,
     ventiladorVelocidad: null,
   });
-  const [ultimoEstado, setUltimoEstado] = useState(null);
-  const [mqttConnected, setMqttConnected] = useState(false);
+  const [ultimaActualizacion, setUltimaActualizacion] = useState(null);
+  const [ahora, setAhora] = useState(() => Date.now());
+  const [enviando, setEnviando] = useState(false);
+  const [velocidad, setVelocidad] = useState(null);
+  const [dispositivo, setDispositivo] = useState(null);
+  const [claveNueva, setClaveNueva] = useState(null);
   const [lastCommands, setLastCommands] = useState({
     servo: null,
     riego: null,
     ventilador: null,
     velocidad: null,
   });
-  const client = useRef(null);
 
-  // Función para obtener los datos de sensores
-  const obtenerDatosSensores = async () => {
+  const obtenerDatosSensores = useCallback(async () => {
     try {
-      const response = await instance.get(
-        `/estado-dispositivo/${macAddress}/ultimo`
-      );
-      setUltimoEstado(response.data);
+      const { data } = await getUltimoEstadoRequest(macAddress);
       setDatosSensores({
-        humedad: response.data.humedad,
-        humedadSuelo: response.data.humedadSuelo,
-        temperatura: response.data.temperatura,
-        ventanaAbierta: response.data.ventanaAbierta,
-        riegoActivo: response.data.riegoActivo,
-        ventiladorActivo: response.data.ventiladorActivo,
-        ventiladorVelocidad: response.data.ventiladorVelocidad,
+        humedad: data.humedad,
+        humedadSuelo: data.humedadSuelo,
+        temperatura: data.temperatura,
+        ventanaAbierta: data.ventanaAbierta,
+        riegoActivo: data.riegoActivo,
+        ventiladorActivo: data.ventiladorActivo,
+        ventiladorVelocidad: data.ventiladorVelocidad,
       });
+      setUltimaActualizacion(data.updatedAt ? new Date(data.updatedAt).getTime() : null);
     } catch (error) {
-      console.error("Error al obtener los datos de los sensores:", error);
+      if (error.response?.status !== 404) console.error("Error al obtener los datos de los sensores:", error);
+    } finally {
+      setAhora(Date.now());
     }
-  };
-
-  // Usar un intervalo para obtener los datos cada minuto
-  useEffect(() => {
-    if (!macAddress) return; // Si no hay macAddress, no hacer nada
-
-    obtenerDatosSensores(); // Inicializa la obtención de datos al montar el componente
-
-    const intervalId = setInterval(() => {
-      obtenerDatosSensores(); // Actualiza los datos cada 1 minuto (2000 ms)
-    }, 2000);
-
-    return () => clearInterval(intervalId); // Limpiar el intervalo cuando el componente se desmonte
-  }, [macAddress]); // Añadimos macAddress como dependencia
-
-  // Configurar una suscripción a cambios en la base de datos
-  useEffect(() => {
-    if (!macAddress) return;
-
-    // Establecer WebSocket o EventSource para escuchar cambios en la BD
-    const eventSource = new EventSource(`/api/device-updates/${macAddress}`);
-
-    eventSource.onmessage = (event) => {
-      const data = JSON.parse(event.data);
-
-      // Si hay cambios en los datos, actualizar el estado
-      if (data.updated) {
-        obtenerDatosSensores();
-      }
-    };
-
-    return () => {
-      // Cerrar la conexión cuando el componente se desmonte
-      eventSource.close();
-    };
   }, [macAddress]);
 
-  // Configuración de MQTT
+  // Consulta periódica del último estado, en pausa mientras la pestaña está oculta
   useEffect(() => {
     if (!macAddress) return;
+    obtenerDatosSensores();
+    const intervalId = setInterval(() => {
+      if (!document.hidden) obtenerDatosSensores();
+    }, INTERVALO_MS);
+    return () => clearInterval(intervalId);
+  }, [macAddress, obtenerDatosSensores]);
 
-    const mqttOptions = {
-      clientId: `frontend-${macAddress}-${Math.random()
-        .toString(16)
-        .substring(2, 8)}`,
-      username: MQTT_USERNAME,
-      password: MQTT_PASSWORD,
-      clean: true,
-      reconnectPeriod: 1000,
-      connectTimeout: 30 * 1000,
-      // Añade estas opciones para conexiones seguras:
-      rejectUnauthorized: false, // Solo para desarrollo (no usar en producción)
-      protocol: 'wss' // Fuerza el protocolo seguro
-    };
+  // Datos del dispositivo (id y si ya tiene clave)
+  useEffect(() => {
+    if (!macAddress || !user?.id) return;
+    getDispositivosUsuarioRequest(user.id)
+      .then(({ data }) => setDispositivo(data.find((d) => d.macAddress === macAddress) ?? null))
+      .catch(() => setDispositivo(null));
+  }, [macAddress, user?.id]);
 
-    const url = MQTT_URL;
-    client.current = MQTT.connect(url, mqttOptions);
+  const enLinea = ultimaActualizacion !== null && ahora - ultimaActualizacion < EN_LINEA_MS;
 
-    client.current.on("connect", () => {
-      console.log("✅ Conexión MQTT establecida correctamente");
-      setMqttConnected(true);
-
-      const topics = [
-        `mi/topico/servo/${macAddress}`,
-        `mi/topico/riego/${macAddress}`,
-        `mi/topico/ventilador/${macAddress}`,
-        `mi/topico/ventilador/speed/${macAddress}`,
-        // Añadir un topic para escuchar actualizaciones de la BD
-        `mi/topico/database-updates/${macAddress}`,
-      ];
-
-      topics.forEach((topic) => {
-        client.current.subscribe(topic, (err) => {
-          if (!err) {
-            console.log(`✅ Suscrito al tema: ${topic}`);
-          } else {
-            console.error("❌ Error al suscribirse:", err);
-          }
-        });
-      });
-    });
-
-    client.current.on("error", (err) => {
-      console.error("❌ Error en la conexión MQTT:", err);
-      setMqttConnected(false);
-    });
-
-    client.current.on("message", (topic, message) => {
-      console.log(
-        `📨 Mensaje recibido en tema ${topic}: ${message.toString()}`
-      );
-
-      if (topic.includes("servo")) {
-        setLastCommands((prev) => ({ ...prev, servo: message.toString() }));
-        obtenerDatosSensores(); // Actualizar cuando cambia el estado del servo
-      } else if (topic.includes("riego")) {
-        setLastCommands((prev) => ({ ...prev, riego: message.toString() }));
-        obtenerDatosSensores(); // Actualizar cuando cambia el estado del riego
-      } else if (topic.includes("speed")) {
-        setLastCommands((prev) => ({ ...prev, velocidad: message.toString() }));
-        obtenerDatosSensores(); // Actualizar cuando cambia la velocidad
-      } else if (topic.includes("ventilador") && !topic.includes("speed")) {
-        setLastCommands((prev) => ({
-          ...prev,
-          ventilador: message.toString(),
-        }));
-        obtenerDatosSensores(); // Actualizar cuando cambia el estado del ventilador
-      } else if (topic.includes("database-updates")) {
-        // Actualizar cuando hay cambios en la base de datos
-        obtenerDatosSensores();
-      }
-    });
-
-    client.current.on("offline", () => {
-      console.log("❌ Cliente MQTT desconectado");
-      setMqttConnected(false);
-    });
-
-    client.current.on("reconnect", () => {
-      console.log("🔄 Intentando reconectar a MQTT...");
-    });
-
-    return () => {
-      if (client.current) {
-        console.log("🛑 Desconectando cliente MQTT");
-        client.current.end();
-      }
-    };
-  }, [macAddress]); // `macAddress` es necesario para MQTT
-
-  // Función para registrar acción en el historial
-  const registrarAccion = async (tipoAccion, estadoAnterior, estadoNuevo) => {
+  // Envía el comando por el API; el historial lo registra el servidor
+  const publicarMensaje = async (tipo, comando) => {
+    const comandoStr = String(comando);
+    setEnviando(true);
     try {
-      await instance.post("/historial-acciones", {
-        macAddress,
-        accion: tipoAccion,
-        estadoAnterior,
-        estadoNuevo,
-      });
-      console.log(`✅ Acción ${tipoAccion} registrada en el historial`);
-
-      // Actualizar datos de sensores después de registrar una acción
+      await enviarComandoRequest(macAddress, tipo, comandoStr);
+      setLastCommands((prev) => ({ ...prev, [tipo === "velocidad" ? "velocidad" : tipo]: comandoStr }));
       obtenerDatosSensores();
     } catch (error) {
-      console.error("❌ Error al registrar la acción:", error);
+      const data = error.response?.data;
+      const mensaje = Array.isArray(data) ? data[0] : data?.message;
+      toast.error(mensaje || "No se pudo enviar el comando");
+    } finally {
+      setEnviando(false);
     }
   };
 
-  // Función para publicar mensajes MQTT
-  const publicarMensaje = async (tipo, comando) => {
-    if (!client.current || !mqttConnected) {
-      console.error("❌ Cliente MQTT no conectado");
-      return;
+  const generarClave = async () => {
+    if (!dispositivo) return;
+    if (dispositivo.hasKey && !window.confirm("El dispositivo ya tiene una clave. Si generas otra, la anterior deja de funcionar. ¿Continuar?")) return;
+    try {
+      const { data } = await generarClaveDispositivoRequest(dispositivo._id);
+      setClaveNueva(data.clave);
+      setDispositivo((prev) => ({ ...prev, hasKey: true, keyPrefix: data.prefijo }));
+    } catch {
+      toast.error("No se pudo generar la clave");
     }
+  };
 
-    let topic1, topic2;
-    const comandoStr = String(comando);
-
-    // Obtener el estado actual del actuador
-    let estadoAnterior;
-    let tipoAccion;
-
-    switch (tipo) {
-      case "servo":
-        estadoAnterior = datosSensores.ventanaAbierta ? "Abierta" : "Cerrada";
-        tipoAccion = "ventana";
-        break;
-      case "riego":
-        estadoAnterior = datosSensores.riegoActivo ? "Activo" : "Inactivo";
-        tipoAccion = "riego";
-        break;
-      case "ventilador":
-        estadoAnterior = datosSensores.ventiladorActivo
-          ? "Encendido"
-          : "Apagado";
-        tipoAccion = "ventilador";
-        break;
-      case "velocidad":
-        estadoAnterior = datosSensores.ventiladorVelocidad.toString();
-        tipoAccion = "ventilador";
-        break;
-      default:
-        console.error("Tipo de comando no válido");
-        return;
-    }
-
-    // Publicar el mensaje MQTT para ambos ventiladores
-    if (tipo === "ventilador") {
-      topic1 = `mi/topico/ventilador1/${macAddress}`;
-      topic2 = `mi/topico/ventilador2/${macAddress}`;
-
-      // Enviar comando a ventilador 1
-      client.current.publish(
-        topic1,
-        comandoStr,
-        { qos: 1, retain: false },
-        async (error) => {
-          if (error) {
-            console.error(`❌ Error al publicar en ${topic1}:`, error);
-          } else {
-            console.log(`✅ Mensaje enviado a ${topic1}: ${comandoStr}`);
-            await registrarAccion(tipoAccion, estadoAnterior, comandoStr);
-            // Actualizar datos después de enviar el comando
-            obtenerDatosSensores();
-          }
-        }
-      );
-
-      // Enviar comando a ventilador 2
-      client.current.publish(
-        topic2,
-        comandoStr,
-        { qos: 1, retain: false },
-        async (error) => {
-          if (error) {
-            console.error(`❌ Error al publicar en ${topic2}:`, error);
-          } else {
-            console.log(`✅ Mensaje enviado a ${topic2}: ${comandoStr}`);
-            await registrarAccion(tipoAccion, estadoAnterior, comandoStr);
-            // Actualizar datos después de enviar el comando
-            obtenerDatosSensores();
-          }
-        }
-      );
-    } else {
-      // Lógica para otros tipos de comandos (servo, riego, etc.)
-      let topic;
-      switch (tipo) {
-        case "servo":
-          topic = `mi/topico/servo/${macAddress}`;
-          setLastCommands((prev) => ({ ...prev, servo: comandoStr }));
-          break;
-        case "riego":
-          topic = `mi/topico/riego/${macAddress}`;
-          setLastCommands((prev) => ({ ...prev, riego: comandoStr }));
-          break;
-        case "velocidad":
-          topic = `mi/topico/ventilador/speed/${macAddress}`;
-          setLastCommands((prev) => ({ ...prev, velocidad: comandoStr }));
-          break;
-        default:
-          console.error("Tipo de comando no válido");
-          return;
-      }
-
-      client.current.publish(
-        topic,
-        comandoStr,
-        { qos: 1, retain: false },
-        async (error) => {
-          if (error) {
-            console.error(`❌ Error al publicar en ${topic}:`, error);
-          } else {
-            console.log(`✅ Mensaje enviado a ${topic}: ${comandoStr}`);
-            await registrarAccion(tipoAccion, estadoAnterior, comandoStr);
-            // Actualizar datos después de enviar el comando
-            obtenerDatosSensores();
-          }
-        }
-      );
+  const copiarClave = async () => {
+    try {
+      await navigator.clipboard.writeText(claveNueva);
+      toast.success("Clave copiada");
+    } catch {
+      toast.error("No se pudo copiar; selecciónala y cópiala manualmente");
     }
   };
 
@@ -359,11 +169,11 @@ const UserDashboard = () => {
                 <div className="IoT-status-indicator-container">
                   <div
                     className={`IoT-status-indicator ${
-                      mqttConnected ? "IoT-connected" : "IoT-disconnected"
+                      enLinea ? "IoT-connected" : "IoT-disconnected"
                     }`}
                   ></div>
                   <span className="IoT-connection-text">
-                    {mqttConnected ? "Conectado" : "Desconectado"}
+                    {enLinea ? "En línea" : "Sin conexión"}
                   </span>
                 </div>
               </div>
@@ -371,6 +181,28 @@ const UserDashboard = () => {
                 <span className="IoT-connection-label">MAC Address:</span>
                 <span className="IoT-mac-address">{macAddress}</span>
               </div>
+              {dispositivo && (
+                <div className="IoT-connection-status-item IoT-device-key">
+                  <span className="IoT-connection-label">Clave del dispositivo:</span>
+                  <span className="IoT-mac-address">
+                    {dispositivo.hasKey ? `${dispositivo.keyPrefix}…` : "Sin clave"}
+                  </span>
+                  <button type="button" className="IoT-button IoT-button-secondary IoT-key-button" onClick={generarClave}>
+                    <span className="IoT-button-text">{dispositivo.hasKey ? "Generar otra clave" : "Generar clave"}</span>
+                  </button>
+                  {claveNueva && (
+                    <div className="IoT-key-reveal" role="status">
+                      <p>Copia la clave ahora: no se volverá a mostrar. Configúrala en el firmware como cabecera <code>X-Device-Key</code>.</p>
+                      <div className="IoT-key-row">
+                        <input readOnly value={claveNueva} aria-label="Clave del dispositivo" onFocus={(e) => e.target.select()} />
+                        <button type="button" className="IoT-button IoT-button-secondary" onClick={copiarClave}>
+                          <span className="IoT-button-text">Copiar</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -555,14 +387,14 @@ const UserDashboard = () => {
                 <button
                   className="IoT-button IoT-button-primary"
                   onClick={() => publicarMensaje("servo", "abrir")}
-                  disabled={!mqttConnected}
+                  disabled={enviando}
                 >
                   <span className="IoT-button-text">Abrir Ventana</span>
                 </button>
                 <button
                   className="IoT-button IoT-button-danger"
                   onClick={() => publicarMensaje("servo", "cerrar")}
-                  disabled={!mqttConnected}
+                  disabled={enviando}
                 >
                   <span className="IoT-button-text">Cerrar Ventana</span>
                 </button>
@@ -604,32 +436,34 @@ const UserDashboard = () => {
                 <button
                   className="IoT-button IoT-button-primary"
                   onClick={() => publicarMensaje("ventilador", "encender")}
-                  disabled={!mqttConnected}
+                  disabled={enviando}
                 >
                   <span className="IoT-button-text">Encender Ventiladores</span>
                 </button>
                 <button
                   className="IoT-button IoT-button-danger"
                   onClick={() => publicarMensaje("ventilador", "apagar")}
-                  disabled={!mqttConnected}
+                  disabled={enviando}
                 >
                   <span className="IoT-button-text">Apagar Ventiladores</span>
                 </button>
               </div>
               <div className="IoT-speed-control">
-                <label className="IoT-speed-label">
-                  Velocidad: {datosSensores.ventiladorVelocidad || 0}
+                <label className="IoT-speed-label" htmlFor="IoT-velocidad">
+                  Velocidad: {velocidad ?? datosSensores.ventiladorVelocidad ?? 0}
                 </label>
                 <div className="IoT-slider-container">
+                  {/* El comando se envía al soltar el control, no en cada movimiento */}
                   <input
+                    id="IoT-velocidad"
                     type="range"
                     min="0"
                     max="255"
-                    value={datosSensores.ventiladorVelocidad || 0}
-                    onChange={(e) =>
-                      publicarMensaje("velocidad", e.target.value)
-                    }
-                    disabled={!mqttConnected}
+                    value={velocidad ?? datosSensores.ventiladorVelocidad ?? 0}
+                    onChange={(e) => setVelocidad(Number(e.target.value))}
+                    onPointerUp={(e) => publicarMensaje("velocidad", e.currentTarget.value).then(() => setVelocidad(null))}
+                    onKeyUp={(e) => publicarMensaje("velocidad", e.currentTarget.value).then(() => setVelocidad(null))}
+                    disabled={enviando}
                     className="IoT-slider"
                   />
                 </div>
@@ -668,14 +502,14 @@ const UserDashboard = () => {
                 <button
                   className="IoT-button IoT-button-primary"
                   onClick={() => publicarMensaje("riego", "activar")}
-                  disabled={!mqttConnected}
+                  disabled={enviando}
                 >
                   <span className="IoT-button-text">Activar Riego</span>
                 </button>
                 <button
                   className="IoT-button IoT-button-danger"
                   onClick={() => publicarMensaje("riego", "desactivar")}
-                  disabled={!mqttConnected}
+                  disabled={enviando}
                 >
                   <span className="IoT-button-text">Desactivar Riego</span>
                 </button>

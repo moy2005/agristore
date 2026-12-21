@@ -971,3 +971,38 @@ body {
 .IoT-fan-blades {
   animation-duration: calc(3s - (var(--fan-speed, 0) * 0.01s));
 }
+
+/* Clave del dispositivo (X-Device-Key) */
+.IoT-device-key {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.IoT-key-button {
+  padding: 0.4rem 0.9rem;
+}
+
+.IoT-key-reveal {
+  flex-basis: 100%;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.IoT-key-reveal p {
+  margin: 0 0 0.5rem;
+}
+
+.IoT-key-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.IoT-key-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  border: 1px solid #c8d3cc;
+  border-radius: 6px;
+}
