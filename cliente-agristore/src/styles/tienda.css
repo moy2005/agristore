@@ -393,7 +393,17 @@
 .tienda-mensajes { list-style: none; padding: 0; margin: 0; }
 .tienda-mensajes header { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
 .tienda-mensajes header span { color: var(--t-texto-suave); font-size: 0.85rem; }
-.tienda-mensaje--nuevo { border-left: 4px solid var(--t-verde); }
+/* Sin leer: punto junto al asunto */
+.tienda-mensaje--nuevo header strong::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--t-verde);
+  vertical-align: middle;
+}
 .tienda-mensaje__texto { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 8px; }
 .tienda-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
 
