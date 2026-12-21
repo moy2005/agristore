@@ -117,3 +117,11 @@ export const updateUserSchema = z.object({
     newPassword: optionalText(passwordRule),
     role: z.enum(['admin', 'cliente']).optional(),
 });
+
+// GET /users (administradores)
+export const listUsersQuerySchema = z.object({
+    q: z.string().trim().max(100).optional(),
+    role: z.enum(['admin', 'cliente']).optional(),
+    page: z.coerce.number().int().min(1).optional(),
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+});

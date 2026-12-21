@@ -14,6 +14,7 @@ import { createAccessToken } from '../../libs/jwt.js'
 import { transporter } from '../../libs/mailer.js'
 import { CLIENT_URL } from '../../config/env.js'
 import { logger } from '../../libs/logger.js';
+import { resolverPaginacion, enviarPagina } from '../../libs/paginacion.js'
 
 // Controlador para registrar un nuevo usuario
 export const register = async (req, res) => {
@@ -150,20 +151,23 @@ export const profile = async (req, res) => {
     }
 }
 
+// Lista de usuarios (solo administradores): ?q= busca por nombre o correo, ?role=, paginación opcional
 export const getUsers = async (req, res) => {
-    try {
-        if (req.user.role !== 'admin') {
-            return res.status(403).json({ message: "Acción no permitida. Solo para administradores." });
-        }
-
-        const users = await User.find({});
-        res.json(users);
-    } catch (error) {
-        logger.error({ err: error }, "Error al obtener usuarios");
-        return res.status(500).json({ message: "Hubo un fallo al obtener los usuarios" });
+    const { q, role, page, limit } = req.validatedQuery;
+    const filtro = {};
+    if (role) filtro.role = role;
+    if (q) {
+        const texto = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+        filtro.$or = [{ email: texto }, { realName: texto }, { lastName: texto }];
     }
-};
 
+    const pag = resolverPaginacion({ page, limit });
+    const [users, total] = await Promise.all([
+        User.find(filtro).sort({ createdAt: -1 }).skip(pag.skip).limit(pag.limit),
+        User.countDocuments(filtro),
+    ]);
+    enviarPagina(res, users, total, pag);
+};
 
 export const createUser = async (req, res) => {
     try {
