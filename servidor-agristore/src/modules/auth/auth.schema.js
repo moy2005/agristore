@@ -6,9 +6,7 @@ import { z } from 'zod'; // Importar Zod para definir y validar esquemas de dato
 // Esquema de validación para el registro de un usuario
 export const registerSchema = z.object({
 
-    realName: z.string({
-        required_error: 'El nombre real es requerido',
-    }).min(2, {
+    realName: z.string({ error: 'El nombre real es requerido' }).min(2, {
         message: 'El nombre real debe tener al menos 2 caracteres',
     }).max(50, {
         message: 'El nombre real no debe superar los 50 caracteres',
@@ -16,9 +14,7 @@ export const registerSchema = z.object({
         message: 'El nombre real solo puede contener letras y espacios',
     }),
 
-    lastName: z.string({
-        required_error: 'El apellido es requerido',
-    }).min(2, {
+    lastName: z.string({ error: 'El apellido es requerido' }).min(2, {
         message: 'El apellido debe tener al menos 2 caracteres',
     }).max(50, {
         message: 'El apellido no debe superar los 50 caracteres',
@@ -26,22 +22,16 @@ export const registerSchema = z.object({
         message: 'El apellido solo puede contener letras y espacios',
     }),
 
-    phoneNumber: z.string({
-        required_error: 'El número de teléfono es requerido',
-    })
+    phoneNumber: z.string({ error: 'El número de teléfono es requerido' })
     .regex(/^\d{10}$/, {
         message: 'El número de teléfono debe contener exactamente 10 dígitos',
     }),
 
-    email: z.string({
-        required_error: 'El correo es requerido',
-    }).email({
+    email: z.string({ error: 'El correo es requerido' }).email({
         message: 'Correo inválido',
     }),
 
-    password: z.string({
-        required_error: 'La contraseña es requerida',
-    })
+    password: z.string({ error: 'La contraseña es requerida' })
     .min(8, {
         message: 'La contraseña debe tener al menos 8 caracteres',
     })
@@ -61,9 +51,7 @@ export const registerSchema = z.object({
         message: 'La contraseña debe contener al menos un carácter especial (@$!%*?&)',
     }),
 
-    secretWord: z.string({
-        required_error: 'La palabra secreta es requerida',
-    })
+    secretWord: z.string({ error: 'La palabra secreta es requerida' })
     .min(4, {
         message: 'La palabra secreta debe tener al menos 4 caracteres',
     })
@@ -79,13 +67,9 @@ export const registerSchema = z.object({
 
 // Esquema de validación para el inicio de sesión de un usuario
 export const loginSchema = z.object({
-    email: z.string({
-        required_error: 'El correo es requerido',
-    }).email({
+    email: z.string({ error: 'El correo es requerido' }).email({
         message: 'Correo inválido',
     }),
 
-    password: z.string({
-        required_error: 'La contraseña es requerida',
-    })
+    password: z.string({ error: 'La contraseña es requerida' })
 });

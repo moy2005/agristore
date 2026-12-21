@@ -3,14 +3,12 @@ import { z } from 'zod';
 // Esquema para la creación de una FAQ
 export const createFAQSchema = z.object({
     pregunta: z.string({
-        required_error: 'La pregunta es obligatoria',
-        invalid_type_error: 'La pregunta debe ser un texto',
+        error: (issue) => (issue.input === undefined ? 'La pregunta es obligatoria' : 'La pregunta debe ser un texto'),
     }).min(1, {
         message: 'La pregunta no puede estar vacía',
     }),
     respuesta: z.string({
-        required_error: 'La respuesta es obligatoria',
-        invalid_type_error: 'La respuesta debe ser un texto',
+        error: (issue) => (issue.input === undefined ? 'La respuesta es obligatoria' : 'La respuesta debe ser un texto'),
     }).min(1, {
         message: 'La respuesta no puede estar vacía',
     }),
@@ -18,17 +16,11 @@ export const createFAQSchema = z.object({
 
 // Esquema para la actualización de una FAQ
 export const updateFAQSchema = z.object({
-    pregunta: z.string({
-        invalid_type_error: 'La pregunta debe ser un texto',
-    }).min(1, {
+    pregunta: z.string({ error: 'La pregunta debe ser un texto' }).min(1, {
         message: 'La pregunta no puede estar vacía',
     }).optional(),
-    respuesta: z.string({
-        invalid_type_error: 'La respuesta debe ser un texto',
-    }).min(1, {
+    respuesta: z.string({ error: 'La respuesta debe ser un texto' }).min(1, {
         message: 'La respuesta no puede estar vacía',
     }).optional(),
-    estado: z.boolean({
-        invalid_type_error: 'El estado debe ser un valor booleano (true o false)',
-    }).optional(),
+    estado: z.boolean({ error: 'El estado debe ser un valor booleano (true o false)' }).optional(),
 });

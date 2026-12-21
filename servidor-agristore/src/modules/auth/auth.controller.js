@@ -2,7 +2,7 @@
 Los controladores permiten registrar usuarios, iniciar sesión, cerrar sesión, verificar tokens JWT y obtener información del perfil del usuario autenticado.
 Estos controladores interactúan con la base de datos y manejan las cookies para gestionar la autenticación y autorización. */
 
-import crypto from 'crypto'
+import crypto from 'node:crypto'
 import User from './user.model.js'
 import bcrypt from 'bcryptjs'
 import { createAccessToken } from '../../libs/jwt.js'

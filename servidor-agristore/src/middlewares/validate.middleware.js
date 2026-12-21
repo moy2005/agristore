@@ -5,13 +5,11 @@
 
 
 export const validateSchema = (schema) => (req, res, next) => {
-    try {
-        schema.parse(req.body);
-        next();
-    } catch (error) {
-        return res.status(400).json(
-            error.errors.map((error) => error.message) 
-        );
+    const result = schema.safeParse(req.body ?? {});
+    if (!result.success) {
+        // Se mantiene la respuesta como lista de mensajes, que es lo que espera el cliente
+        return res.status(400).json(result.error.issues.map((issue) => issue.message));
     }
+    next();
 };
 

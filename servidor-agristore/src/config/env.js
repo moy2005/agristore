@@ -1,6 +1,8 @@
 // Configuración central: todas las variables salen de process.env (archivo .env en local,
 // panel de Vercel en producción). Nunca escribir secretos en este archivo.
-import 'dotenv/config';
+import dotenv from 'dotenv';
+
+dotenv.config({ quiet: true });
 
 const required = ['MONGODB_URI', 'TOKEN_SECRET', 'GMAIL_USER', 'GMAIL_PASS', 'MQTT_URL', 'MQTT_USERNAME', 'SESSION_SECRET'];
 const missing = required.filter((key) => !process.env[key]);
