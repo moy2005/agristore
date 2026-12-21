@@ -2,7 +2,7 @@
 // panel de Vercel en producción). Nunca escribir secretos en este archivo.
 import 'dotenv/config';
 
-const required = ['MONGODB_URI', 'TOKEN_SECRET', 'GMAIL_USER', 'GMAIL_PASS', 'MQTT_URL', 'MQTT_USERNAME', 'MQTT_PASSWORD', 'SESSION_SECRET'];
+const required = ['MONGODB_URI', 'TOKEN_SECRET', 'GMAIL_USER', 'GMAIL_PASS', 'MQTT_URL', 'MQTT_USERNAME', 'SESSION_SECRET'];
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length) {
     throw new Error(`Faltan variables de entorno: ${missing.join(', ')} (ver .env.example)`);
@@ -24,4 +24,4 @@ export const CLIENT_URL = process.env.CLIENT_URL || FRONTEND_URL.split(',')[0].t
 // Broker MQTT
 export const MQTT_URL = process.env.MQTT_URL;
 export const MQTT_USERNAME = process.env.MQTT_USERNAME;
-export const MQTT_PASSWORD = process.env.MQTT_PASSWORD;
+export const MQTT_PASSWORD = process.env.MQTT_PASSWORD || ''; // vacío si el broker usa token como usuario
