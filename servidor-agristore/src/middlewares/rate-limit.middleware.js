@@ -33,3 +33,7 @@ export const emailLimiter = limiter(60, 5, 'Se alcanzó el límite de correos. I
 
 // Comandos a actuadores IoT
 export const iotCommandLimiter = limiter(1, 30, 'Demasiados comandos seguidos. Espera un momento.');
+
+// Creación de pedidos
+export const orderLimiter = limiter(15, 20, 'Demasiados pedidos seguidos. Espera unos minutos.');
+

@@ -1,4 +1,4 @@
-// Pruebas de catálogo, reseñas y ventas: precios del servidor, stock atómico y datos expuestos.
+// Pruebas de catálogo y reseñas: campos escribibles, filtros, paginación y datos expuestos.
 
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -120,6 +120,18 @@ describe('reseñas', () => {
         assert.equal(body.rating, 3);
     });
 
+    it('guarda la ficha técnica y acepta imágenes del propio sitio', async () => {
+        const { status, body } = await request('PUT', `/products/${ctx.sustrato._id}`, {
+            token: ctx.adminToken,
+            body: { images: ['/img/productos/sustratos.svg'], ficha: [{ etiqueta: 'Presentación', valor: 'Bloque de 5 kg' }] },
+        });
+        assert.equal(status, 200);
+        assert.deepEqual(body.ficha, [{ etiqueta: 'Presentación', valor: 'Bloque de 5 kg' }]);
+        for (const images of [['http://inseguro.com/a.png'], ['/img/../../etc/passwd'], ['javascript:alert(1)']]) {
+            assert.equal((await request('PUT', `/products/${ctx.sustrato._id}`, { token: ctx.adminToken, body: { images } })).status, 400, images[0]);
+        }
+    });
+
     it('las reseñas no exponen datos personales de quien las escribe', async () => {
         const { body } = await request('GET', `/products/${ctx.urea._id}`);
         const texto = JSON.stringify(body);
@@ -133,46 +145,6 @@ describe('reseñas', () => {
         assert.equal((await request('POST', url, { token: ctx.anaToken, body: { rating: 6, comment: 'demasiado' } })).status, 400);
         assert.equal((await request('POST', url, { token: ctx.anaToken, body: { rating: 3, comment: '' } })).status, 400);
         assert.equal((await request('POST', url, { token: ctx.adminToken, body: { rating: 3, comment: 'Soy admin' } })).status, 403);
-    });
-});
-
-describe('ventas', () => {
-    const comprar = (token, id, body) => request('POST', `/products/${id}/purchase`, { token, body });
-
-    it('el precio lo calcula el servidor aunque el cliente envíe otro', async () => {
-        const { status, body } = await comprar(ctx.anaToken, ctx.sustrato._id, { quantity: 2, totalPrice: 1 });
-        assert.equal(status, 201);
-        assert.equal(body.sale.unitPrice, 220);
-        assert.equal(body.sale.totalPrice, 440);
-    });
-
-    it('rechaza cantidades negativas, cero, decimales o excesivas', async () => {
-        for (const quantity of [-5, 0, 1.5, 101, 'muchos']) {
-            assert.equal((await comprar(ctx.anaToken, ctx.sustrato._id, { quantity })).status, 400, `cantidad ${quantity}`);
-        }
-        const { body } = await request('GET', `/products/${ctx.sustrato._id}`);
-        assert.equal(body.stock, 48);
-    });
-
-    it('sin stock responde 409 y un producto inexistente 404', async () => {
-        assert.equal((await comprar(ctx.anaToken, ctx.tomate._id, { quantity: 1 })).status, 409);
-        assert.equal((await comprar(ctx.anaToken, new mongoose.Types.ObjectId().toString(), { quantity: 1 })).status, 404);
-    });
-
-    it('compras simultáneas nunca dejan el stock negativo', async () => {
-        // Stock 3: de 6 compras de 1 unidad al mismo tiempo, solo 3 pueden completarse
-        const resultados = await Promise.all(Array.from({ length: 6 }, (_, i) => comprar(i % 2 ? ctx.anaToken : ctx.betoToken, ctx.urea._id, { quantity: 1 })));
-        const estados = resultados.map((r) => r.status).sort();
-        assert.deepEqual(estados, [201, 201, 201, 409, 409, 409]);
-
-        const { body } = await request('GET', `/products/${ctx.urea._id}`);
-        assert.equal(body.stock, 0);
-        const ventas = await mongoose.connection.db.collection('ventas').countDocuments({ product: new mongoose.Types.ObjectId(ctx.urea._id) });
-        assert.equal(ventas, 3);
-    });
-
-    it('comprar requiere sesión', async () => {
-        assert.equal((await comprar(undefined, ctx.sustrato._id, { quantity: 1 })).status, 401);
     });
 });
 

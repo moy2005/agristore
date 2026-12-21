@@ -19,7 +19,7 @@ import saludRoutes from "./modules/salud/salud.routes.js";
 import { FRONTEND_URL, SESSION_SECRET } from "./config/env.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import productRoutes from "./modules/catalogo/productos.routes.js";
-import ventasRoutes from "./modules/ventas/ventas.routes.js";
+import pedidosRoutes from "./modules/pedidos/pedidos.routes.js";
 import categoryRoutes from "./modules/catalogo/categorias.routes.js";
 import marcaRoutes from "./modules/catalogo/marcas.routes.js";
 import visionRoutes from "./modules/empresa/vision.routes.js";
@@ -127,7 +127,7 @@ app.use(
 // Montar las rutas
 app.use("/api", authRoutes);
 app.use("/api", productRoutes);
-app.use("/api", ventasRoutes);
+app.use("/api", pedidosRoutes);
 app.use("/api", categoryRoutes);
 app.use("/api", marcaRoutes);
 app.use("/api", visionRoutes);
