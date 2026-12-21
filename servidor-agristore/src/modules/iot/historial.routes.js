@@ -7,6 +7,7 @@ import {
     getHistorialByMacWithFilter
 } from './historial.controller.js';
 import { authRequired } from '../../middlewares/auth.middleware.js';
+import { requireDeviceByMacParam } from './acceso-dispositivo.middleware.js';
 
 const router = Router();
 
@@ -14,10 +15,10 @@ const router = Router();
 router.post('/historial-acciones', saveAccion);
 
 // Rutas para consultar el historial (requieren autenticación)
-router.get('/historial-acciones/:macAddress', authRequired, getHistorialByMac);
-router.get('/historial-acciones/:macAddress/:accion', authRequired, getHistorialByTipo);
-router.get('/historial-acciones/:macAddress/resumen/diario', authRequired, getResumenAcciones);
-router.get('/historial/:macAddress', authRequired, getHistorialByMacWithFilter);
+router.get('/historial-acciones/:macAddress', authRequired, requireDeviceByMacParam, getHistorialByMac);
+router.get('/historial-acciones/:macAddress/:accion', authRequired, requireDeviceByMacParam, getHistorialByTipo);
+router.get('/historial-acciones/:macAddress/resumen/diario', authRequired, requireDeviceByMacParam, getResumenAcciones);
+router.get('/historial/:macAddress', authRequired, requireDeviceByMacParam, getHistorialByMacWithFilter);
 
 export default router;
 

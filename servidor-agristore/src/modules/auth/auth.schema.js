@@ -63,9 +63,12 @@ export const registerSchema = z.object({
     })
     .regex(/^[a-zA-Z0-9\s]+$/, {
         message: 'La palabra secreta solo puede contener letras, números y espacios',
-    }),
+    })
+});
 
-    role: z.enum(["admin", "cliente"]).default("cliente")
+// Alta de usuarios desde el panel de administración: permite elegir el rol
+export const adminCreateUserSchema = registerSchema.extend({
+    role: z.enum(["admin", "cliente"]).default("cliente"),
 });
 
 // Esquema de validación para el inicio de sesión de un usuario

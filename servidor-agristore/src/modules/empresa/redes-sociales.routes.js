@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authRequired } from '../../middlewares/auth.middleware.js'; // Middleware para verificar autenticación
+import { requireAdmin } from '../../middlewares/role.middleware.js';
 import {
     getRedesSociales,       // Controlador para obtener todas las redes sociales
     getRedSocial,           // Controlador para obtener una red social específica
@@ -19,13 +20,13 @@ router.get('/redes-sociales', getRedesSociales);
 router.get('/redes-sociales/:id', getRedSocial);
 
 // Ruta para crear una nueva red social (requiere autenticación)
-router.post('/redes-sociales', authRequired, validateSchema(createRedSocialSchema), createRedSocial);
+router.post('/redes-sociales', authRequired, requireAdmin, validateSchema(createRedSocialSchema), createRedSocial);
 
 // Ruta para eliminar una red social por su ID (requiere autenticación)
-router.delete('/redes-sociales/:id', authRequired, deleteRedSocial);
+router.delete('/redes-sociales/:id', authRequired, requireAdmin, deleteRedSocial);
 
 // Ruta para actualizar una red social por su ID (requiere autenticación)
-router.put('/redes-sociales/:id', authRequired, updateRedSocial);
+router.put('/redes-sociales/:id', authRequired, requireAdmin, updateRedSocial);
 
 export default router;
 

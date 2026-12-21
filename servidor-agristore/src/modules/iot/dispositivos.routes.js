@@ -8,27 +8,29 @@ import {
     deleteDispositivo,
     getDispositivosByUserId  // Controlador para eliminar un dispositivo
 } from './dispositivos.controller.js';
+import { requireAdmin, requireSelfOrAdmin } from '../../middlewares/role.middleware.js';
+import { requireDeviceById } from './acceso-dispositivo.middleware.js';
 import { validateSchema } from '../../middlewares/validate.middleware.js'; // Middleware para validar los datos según un esquema
 import { createDispositivoSchema } from './dispositivos.schema.js'; // Esquema de validación para la creación de dispositivos
 
 const router = Router();
 
 // Ruta para obtener todos los dispositivos (pública)
-router.get('/dispositivos', getDispositivos);
+router.get('/dispositivos', authRequired, requireAdmin, getDispositivos);
 
 // Ruta para obtener un dispositivo específico por su ID (pública)
-router.get('/dispositivos/:id', getDispositivo);
+router.get('/dispositivos/:id', authRequired, requireDeviceById, getDispositivo);
 
 // Ruta para crear un nuevo dispositivo (requiere autenticación y validación de esquema)
 router.post('/dispositivos', authRequired, validateSchema(createDispositivoSchema), createDispositivo);
 
 // Ruta para eliminar un dispositivo por su ID (requiere autenticación)
-router.delete('/dispositivos/:id', authRequired, deleteDispositivo);
+router.delete('/dispositivos/:id', authRequired, requireDeviceById, deleteDispositivo);
 
 // Ruta para actualizar un dispositivo por su ID (requiere autenticación)
-router.put('/dispositivos/:id', authRequired, updateDispositivo);
+router.put('/dispositivos/:id', authRequired, requireDeviceById, updateDispositivo);
 
-router.get('/usuarios/:userId/dispositivos', getDispositivosByUserId);
+router.get('/usuarios/:userId/dispositivos', authRequired, requireSelfOrAdmin('userId'), getDispositivosByUserId);
 
 
 export default router;

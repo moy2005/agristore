@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authRequired } from '../../middlewares/auth.middleware.js'; // Middleware para verificar autenticación
+import { requireAdmin } from '../../middlewares/role.middleware.js';
 import {
     getMisiones,       // Controlador para obtener todas las misiones
     getMision,         // Controlador para obtener una misión específica
@@ -19,13 +20,13 @@ router.get('/misiones', getMisiones);
 router.get('/misiones/:id', getMision);
 
 // Ruta para crear una nueva misión (requiere autenticación)
-router.post('/misiones', authRequired, validateSchema(createMisionSchema), createMision);
+router.post('/misiones', authRequired, requireAdmin, validateSchema(createMisionSchema), createMision);
 
 // Ruta para eliminar una misión por su ID (requiere autenticación)
-router.delete('/misiones/:id', authRequired, deleteMision);
+router.delete('/misiones/:id', authRequired, requireAdmin, deleteMision);
 
 // Ruta para actualizar una misión por su ID (requiere autenticación)
-router.put('/misiones/:id', authRequired, updateMision);
+router.put('/misiones/:id', authRequired, requireAdmin, updateMision);
 
 export default router;
 

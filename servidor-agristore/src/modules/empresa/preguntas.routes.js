@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authRequired } from '../../middlewares/auth.middleware.js'; // Middleware para verificar autenticación
+import { requireAdmin } from '../../middlewares/role.middleware.js';
 import {
     getFAQs,          // Controlador para obtener todas las FAQs
     getFAQ,           // Controlador para obtener una FAQ específica
@@ -19,13 +20,13 @@ router.get('/faqs', getFAQs);
 router.get('/faqs/:id', getFAQ);
 
 // Ruta para crear una nueva FAQ (requiere autenticación y validación de esquema)
-router.post('/faqs', authRequired, validateSchema(createFAQSchema), createFAQ);
+router.post('/faqs', authRequired, requireAdmin, validateSchema(createFAQSchema), createFAQ);
 
 // Ruta para eliminar una FAQ por su ID (requiere autenticación)
-router.delete('/faqs/:id', authRequired, deleteFAQ);
+router.delete('/faqs/:id', authRequired, requireAdmin, deleteFAQ);
 
 // Ruta para actualizar una FAQ por su ID (requiere autenticación y validación de esquema)
-router.put('/faqs/:id', authRequired, validateSchema(updateFAQSchema), updateFAQ);
+router.put('/faqs/:id', authRequired, requireAdmin, validateSchema(updateFAQSchema), updateFAQ);
 
 export default router;
 

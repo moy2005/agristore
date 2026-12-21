@@ -12,7 +12,7 @@ import { TOKEN_SECRET, CLIENT_URL } from '../../config/env.js'
 
 // Controlador para registrar un nuevo usuario
 export const register = async (req, res) => {
-    const { email, password, realName, lastName, phoneNumber, secretWord, role } = req.body;
+    const { email, password, realName, lastName, phoneNumber, secretWord } = req.body;
 
     try {
         // Validación de campos requeridos
@@ -37,7 +37,7 @@ export const register = async (req, res) => {
             lastName,
             phoneNumber,
             secretWord,
-            role: role || "cliente",
+            role: "cliente", // el registro público nunca crea administradores
             verificationCode: null,
             verificationCodeExpires: null,
             isVerified: true
@@ -195,9 +195,6 @@ export const createUser = async (req, res) => {
 
 export const getUser = async (req, res) => {
     try {
-        //if (req.user.role !== 'admin') {
-           // return res.status(403).json({ message: "Acción no permitida. Solo para administradores." });
-        //}
 
         const user = await User.findById(req.params.id);
         if (!user) {
@@ -212,9 +209,10 @@ export const getUser = async (req, res) => {
 
 export const updateUser = async (req, res) => {
     try {
-        //if (req.user.role !== 'admin') {
-          //  return res.status(403).json({ message: "Acción no permitida. Solo para administradores." });
-        //}
+        // Solo un administrador puede cambiar roles
+        if (req.body.role !== undefined && req.user.role !== 'admin') {
+            return res.status(403).json({ message: "No puedes cambiar el rol de un usuario", code: "FORBIDDEN" });
+        }
 
         const { realName, lastName, email, phoneNumber, password, secretWord, role } = req.body;
 
@@ -245,6 +243,10 @@ export const deleteUser = async (req, res) => {
     try {
         if (req.user.role !== 'admin') {
             return res.status(403).json({ message: "Acción no permitida. Solo para administradores." });
+        }
+
+        if (req.params.id === req.user.id) {
+            return res.status(400).json({ message: "No puedes eliminar tu propia cuenta de administrador" });
         }
 
         const user = await User.findByIdAndDelete(req.params.id);

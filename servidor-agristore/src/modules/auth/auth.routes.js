@@ -16,7 +16,8 @@ import {
 import { loginLimiter, authLimiter, emailLimiter } from '../../middlewares/rate-limit.middleware.js';
 import { authRequired } from '../../middlewares/auth.middleware.js';
 import { validateSchema } from '../../middlewares/validate.middleware.js';
-import { registerSchema, loginSchema, emailSchema, verifyKeywordSchema, resetPasswordSchema, verifyCodeSchema } from './auth.schema.js';
+import { requireAdmin, requireSelfOrAdmin } from '../../middlewares/role.middleware.js';
+import { adminCreateUserSchema, registerSchema, loginSchema, emailSchema, verifyKeywordSchema, resetPasswordSchema, verifyCodeSchema } from './auth.schema.js';
 
 const router = Router();
 
@@ -49,11 +50,11 @@ router.post('/send-email', emailLimiter, validateSchema(emailSchema), forgot_pas
 router.get('/profile', authRequired, profile);
 
 // Rutas para usuarios
-router.get("/users",authRequired, getUsers); // Obtener todos los usuarios
-router.get("/users/:id", getUser); // Obtener un usuario por ID
-router.post("/users",authRequired, createUser); // Crear un nuevo usuario
-router.put("/users/:id", authRequired, updateUser); // Actualizar un usuario
-router.delete("/users/:id", authRequired, deleteUser); // Eliminar un usuario
+router.get("/users", authRequired, requireAdmin, getUsers); // Obtener todos los usuarios
+router.get("/users/:id", authRequired, requireSelfOrAdmin(), getUser); // Obtener un usuario por ID
+router.post("/users", authRequired, requireAdmin, validateSchema(adminCreateUserSchema), createUser); // Crear un nuevo usuario
+router.put("/users/:id", authRequired, requireSelfOrAdmin(), updateUser); // Actualizar un usuario
+router.delete("/users/:id", authRequired, requireAdmin, deleteUser); // Eliminar un usuario
 
 
 export default router;
