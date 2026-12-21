@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authRequired } from '../../middlewares/auth.middleware.js'; // Middleware para verificar autenticación
+import { requireAdmin } from '../../middlewares/role.middleware.js';
 import {
     getUbicaciones,       // Controlador para obtener todas las ubicaciones
     getUbicacion,         // Controlador para obtener una ubicación específica
@@ -19,13 +20,13 @@ router.get('/ubicaciones', getUbicaciones);
 router.get('/ubicaciones/:id', getUbicacion);
 
 // Ruta para crear una nueva ubicación (requiere autenticación y validación de esquema)
-router.post('/ubicaciones', authRequired, validateSchema(createUbicacionSchema), createUbicacion);
+router.post('/ubicaciones', authRequired, requireAdmin, validateSchema(createUbicacionSchema), createUbicacion);
 
 // Ruta para eliminar una ubicación por su ID (requiere autenticación)
-router.delete('/ubicaciones/:id', authRequired, deleteUbicacion);
+router.delete('/ubicaciones/:id', authRequired, requireAdmin, deleteUbicacion);
 
 // Ruta para actualizar una ubicación por su ID (requiere autenticación)
-router.put('/ubicaciones/:id', authRequired, updateUbicacion);
+router.put('/ubicaciones/:id', authRequired, requireAdmin, updateUbicacion);
 
 export default router;
 

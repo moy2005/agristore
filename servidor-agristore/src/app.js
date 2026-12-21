@@ -4,13 +4,17 @@
 
 // Importar módulos principales
 import express from "express";
-import morgan from "morgan";
+import { pinoHttp } from "pino-http";
+import { logger } from "./libs/logger.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import helmet from "helmet";
 import session from "express-session";
 import MongoStore from "connect-mongo";
 import { connectDB, ensureDB } from "./db/connection.js";
 import { notFound, errorHandler } from "./middlewares/error.middleware.js";
+import { apiLimiter } from "./middlewares/rate-limit.middleware.js";
+import { blockMongoOperators } from "./middlewares/sanitize.middleware.js";
 import saludRoutes from "./modules/salud/salud.routes.js";
 import { FRONTEND_URL, SESSION_SECRET } from "./config/env.js";
 import authRoutes from "./modules/auth/auth.routes.js";
@@ -32,6 +36,13 @@ import actuatorRoutes from "./modules/iot/actuadores.routes.js";
 
 
 const app = express();
+
+// Vercel y el proxy de Netlify están delante del servidor: se confía en el primer proxy
+// para obtener la IP real del cliente (necesaria para limitar intentos por IP).
+app.set("trust proxy", 1);
+
+// Cabeceras de seguridad (oculta X-Powered-By, nosniff, HSTS, CSP restrictiva para JSON, etc.)
+app.use(helmet());
 
 // CORS: orígenes permitidos desde FRONTEND_URL (separados por comas)
 const allowedOrigins = FRONTEND_URL.split(",").map((o) => o.trim()).filter(Boolean);
@@ -63,9 +74,27 @@ app.use(
   })
 );
 
-app.use(morgan("dev"));
-app.use(express.json());
+// Registro de peticiones (sin cabeceras de autenticación ni cookies); /api/health no se registra
+app.use(
+  pinoHttp({
+    logger,
+    autoLogging: { ignore: (req) => req.url === "/api/health" },
+    customLogLevel: (req, res, err) => (err || res.statusCode >= 500 ? "error" : res.statusCode >= 400 ? "warn" : "info"),
+    serializers: {
+      req: (req) => ({ method: req.method, url: req.url }),
+      res: (res) => ({ statusCode: res.statusCode }),
+    },
+  }),
+);
+// Límite del cuerpo: el API solo recibe JSON pequeño (las imágenes van a un servicio externo)
+app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
+
+// Rechaza operadores de MongoDB en la entrada (inyección NoSQL)
+app.use(blockMongoOperators);
+
+// Tope general de peticiones por IP
+app.use("/api", apiLimiter);
 
 // Salud del servicio (antes de exigir la base de datos, para poder reportar su estado)
 app.use("/api", saludRoutes);

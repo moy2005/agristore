@@ -1,4 +1,5 @@
 import HistorialAcciones from './historial-accion.model.js';
+import { logger } from '../../libs/logger.js';
 
 // Guardar acción en el historial
 export const saveAccion = async (req, res) => {
@@ -25,7 +26,7 @@ export const saveAccion = async (req, res) => {
             accion: nuevaAccion
         });
     } catch (error) {
-        console.error('Error al registrar acción:', error);
+        logger.error({ err: error }, 'Error al registrar acción');
         res.status(500).json({ message: "Error al registrar la acción", error: error.message });
     }
 };
@@ -57,7 +58,7 @@ export const getHistorialByMacWithFilter = async (req, res) => {
 
         res.json(acciones);
     } catch (error) {
-        console.error('Error al obtener historial de acciones:', error);
+        logger.error({ err: error }, 'Error al obtener historial de acciones');
         res.status(500).json({ message: "Error al obtener el historial de acciones", error: error.message });
     }
 };
@@ -78,7 +79,7 @@ export const getHistorialByMac = async (req, res) => {
         
         res.json(acciones);
     } catch (error) {
-        console.error('Error al obtener historial de acciones:', error);
+        logger.error({ err: error }, 'Error al obtener historial de acciones');
         res.status(500).json({ message: "Error al obtener el historial de acciones", error: error.message });
     }
 };
@@ -104,7 +105,7 @@ export const getHistorialByTipo = async (req, res) => {
         
         res.json(acciones);
     } catch (error) {
-        console.error('Error al obtener historial de acciones por tipo:', error);
+        logger.error({ err: error }, 'Error al obtener historial de acciones por tipo');
         res.status(500).json({ message: "Error al obtener el historial de acciones por tipo", error: error.message });
     }
 };
@@ -149,7 +150,7 @@ export const getResumenAcciones = async (req, res) => {
         
         res.json(resumenPorFecha);
     } catch (error) {
-        console.error('Error al obtener resumen de acciones:', error);
+        logger.error({ err: error }, 'Error al obtener resumen de acciones');
         res.status(500).json({ message: "Error al obtener el resumen de acciones", error: error.message });
     }
 };

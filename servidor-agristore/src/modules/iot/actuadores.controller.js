@@ -1,4 +1,5 @@
 import * as mqttService from '../../libs/mqtt.js';
+import { logger } from '../../libs/logger.js';
 
 // Controlar un actuador (encender/apagar)
 export const controlActuator = async (req, res) => {
@@ -15,7 +16,7 @@ export const controlActuator = async (req, res) => {
             message: `Comando ${command} enviado a ${actuatorType}`
         });
     } catch (error) {
-        console.error("❌ Error al controlar el actuador:", error);
+        logger.error({ err: error }, "Error al controlar el actuador");
         res.status(500).json({
             success: false,
             message: "Error al controlar el actuador"

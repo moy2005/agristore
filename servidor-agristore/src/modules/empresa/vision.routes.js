@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authRequired } from '../../middlewares/auth.middleware.js'; // Middleware para verificar autenticación
+import { requireAdmin } from '../../middlewares/role.middleware.js';
 import {
     getVisiones,       // Controlador para obtener todas las visiones
     getVision,         // Controlador para obtener una visión específica
@@ -19,12 +20,12 @@ router.get('/visiones', getVisiones);
 router.get('/visiones/:id', getVision);
 
 // Ruta para crear una nueva visión (requiere autenticación)
-router.post('/visiones', authRequired, validateSchema(createVisionSchema), createVision);
+router.post('/visiones', authRequired, requireAdmin, validateSchema(createVisionSchema), createVision);
 
 // Ruta para eliminar una visión por su ID (requiere autenticación)
-router.delete('/visiones/:id', authRequired, deleteVision);
+router.delete('/visiones/:id', authRequired, requireAdmin, deleteVision);
 
 // Ruta para actualizar una visión por su ID (requiere autenticación)
-router.put('/visiones/:id', authRequired, updateVision);
+router.put('/visiones/:id', authRequired, requireAdmin, updateVision);
 
 export default router;

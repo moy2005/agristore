@@ -2,7 +2,13 @@
 import express from "express";
 import { connectToBroker, subscribeToTopic, publishMessage, getSensorData } from "./mqtt.controller.js";
 
+import { authRequired } from "../../middlewares/auth.middleware.js";
+import { requireAdmin } from "../../middlewares/role.middleware.js";
+
 const router = express.Router();
+
+// Herramientas de diagnóstico del broker: solo administradores
+router.use(["/connect", "/subscribe", "/publish", "/sensor-data"], authRequired, requireAdmin);
 
 router.post("/connect", (req, res) => {
   connectToBroker();

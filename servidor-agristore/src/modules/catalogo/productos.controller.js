@@ -1,5 +1,6 @@
 import Product from './producto.model.js';
 import mongoose from 'mongoose';
+import { logger } from '../../libs/logger.js';
 
 export const getProducts = async (req, res) => {
     try {
@@ -46,7 +47,7 @@ export const createProduct = async (req, res) => {
         const savedProduct = await newProduct.save();
         res.status(201).json(savedProduct);
     } catch (error) {
-        console.error("Error al crear producto:", error.message);
+        logger.error({ err: error }, "Error al crear producto");
         return res.status(500).json({ message: "Hubo un fallo al crear el producto" });
     }
 };

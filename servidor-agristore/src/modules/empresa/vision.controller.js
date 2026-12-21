@@ -1,5 +1,6 @@
 import Vision from './vision.model.js';
 import mongoose from 'mongoose';
+import { logger } from '../../libs/logger.js';
 
 // Obtener todas las visiones activas
 export const getVisiones = async (req, res) => {
@@ -36,7 +37,7 @@ export const createVision = async (req, res) => {
         const savedVision = await newVision.save();
         res.status(201).json(savedVision);
     } catch (error) {
-        console.error(error);
+        logger.error({ err: error });
         return res.status(500).json({ message: "Hubo un fallo al crear la visión" });
     }
 };

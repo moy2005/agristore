@@ -1,4 +1,5 @@
 import Category from './categoria.model.js';
+import { logger } from '../../libs/logger.js';
 
 export const createCategory = async (req, res) => {
   try {
@@ -15,7 +16,7 @@ export const createCategory = async (req, res) => {
 
     res.status(201).json(newCategory); // Devuelve la categoría creada
   } catch (error) {
-    console.error(error);
+    logger.error({ err: error });
     res.status(500).json({ message: 'Error al crear la categoría' });
   }
 };
@@ -39,7 +40,7 @@ export const getCategoryById = async (req, res) => {
 
     res.json(category);
   } catch (error) {
-    console.error(error);
+    logger.error({ err: error });
     return res.status(500).json({ message: 'Error al obtener la categoría' });
   }
 };
@@ -61,7 +62,7 @@ export const updateCategory = async (req, res) => {
 
     res.json(category);
   } catch (error) {
-    console.error(error);
+    logger.error({ err: error });
     return res.status(500).json({ message: 'Error al actualizar la categoría' });
   }
 };
@@ -78,7 +79,7 @@ export const deleteCategory = async (req, res) => {
 
     res.json({ message: 'Categoría eliminada exitosamente' });
   } catch (error) {
-    console.error(error);
+    logger.error({ err: error });
     return res.status(500).json({ message: 'Error al eliminar la categoría' });
   }
 };

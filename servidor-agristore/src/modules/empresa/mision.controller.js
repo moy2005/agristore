@@ -1,5 +1,6 @@
 import Mision from './mision.model.js';
 import mongoose from 'mongoose';
+import { logger } from '../../libs/logger.js';
 
 // Obtener todas las misiones activas
 export const getMisiones = async (req, res) => {
@@ -36,7 +37,7 @@ export const createMision = async (req, res) => {
         const savedMision = await newMision.save();
         res.status(201).json(savedMision);
     } catch (error) {
-        console.error(error);
+        logger.error({ err: error });
         return res.status(500).json({ message: "Hubo un fallo al crear la misión" });
     }
 };

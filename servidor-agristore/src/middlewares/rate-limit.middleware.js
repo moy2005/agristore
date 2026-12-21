@@ -1,0 +1,35 @@
+// Límites de intentos por IP. Frenan fuerza bruta, enumeración y abuso del envío de correos.
+// Nota: en serverless el contador vive en la memoria de cada instancia; es una primera barrera.
+
+import { rateLimit } from 'express-rate-limit';
+
+const handler = (message) => (req, res, next, options) => {
+    res.status(options.statusCode).json({ message, code: 'RATE_LIMITED' });
+};
+
+const limiter = (windowMinutes, limit, message, extra = {}) =>
+    rateLimit({
+        windowMs: windowMinutes * 60 * 1000,
+        limit,
+        standardHeaders: 'draft-8',
+        legacyHeaders: false,
+        handler: handler(message),
+        ...extra,
+    });
+
+// Todo el API: tope amplio contra abuso general
+export const apiLimiter = limiter(1, 300, 'Demasiadas peticiones. Intenta de nuevo en un minuto.');
+
+// Inicio de sesión: solo cuentan los intentos fallidos
+export const loginLimiter = limiter(15, 10, 'Demasiados intentos de inicio de sesión. Espera 15 minutos.', {
+    skipSuccessfulRequests: true,
+});
+
+// Registro, códigos de verificación y palabra secreta
+export const authLimiter = limiter(15, 20, 'Demasiados intentos. Espera 15 minutos.');
+
+// Envío de correos (recuperación y verificación)
+export const emailLimiter = limiter(60, 5, 'Se alcanzó el límite de correos. Intenta de nuevo en una hora.');
+
+// Comandos a actuadores IoT
+export const iotCommandLimiter = limiter(1, 30, 'Demasiados comandos seguidos. Espera un momento.');

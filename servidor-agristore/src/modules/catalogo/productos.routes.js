@@ -1,5 +1,6 @@
 import { Router } from 'express';  // Importar Router de Express para definir rutas
 import { authRequired } from '../../middlewares/auth.middleware.js';  // Middleware para verificar autenticación
+import { requireAdmin } from '../../middlewares/role.middleware.js';
 import {
     getProducts,       // Controlador para obtener todos los productos del usuario
     getProduct,        // Controlador para obtener un producto específico
@@ -23,15 +24,15 @@ router.get('/products/:id', getProduct);
 
 // Ruta para crear un nuevo producto
 // Requiere autenticación para crear productos
-router.post('/products', authRequired, validateSchema(createProductSchema), createProduct);
+router.post('/products', authRequired, requireAdmin, validateSchema(createProductSchema), createProduct);
 
 // Ruta para eliminar un producto por su ID
 // Requiere autenticación para eliminar productos
-router.delete('/products/:id', authRequired, deleteProduct);
+router.delete('/products/:id', authRequired, requireAdmin, deleteProduct);
 
 // Ruta para actualizar un producto por su ID
 // Requiere autenticación para actualizar productos
-router.put('/products/:id', authRequired, updateProduct);
+router.put('/products/:id', authRequired, requireAdmin, updateProduct);
 
 router.post('/products/:id/reviews', authRequired, addReview);
 

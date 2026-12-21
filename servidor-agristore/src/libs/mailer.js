@@ -1,13 +1,14 @@
 import nodemailer from 'nodemailer';
-import { GMAIL_USER, GMAIL_PASS } from '../config/env.js';
+import { GMAIL_USER, GMAIL_PASS, NODE_ENV } from '../config/env.js';
 
-
-export const transporter = nodemailer.createTransport({
-
-    service: 'gmail',
-    auth: {
-        user: GMAIL_USER,
-        pass: GMAIL_PASS,
-    },
-});
-
+// En pruebas los correos no se envían: jsonTransport solo los serializa.
+export const transporter =
+    NODE_ENV === 'test'
+        ? nodemailer.createTransport({ jsonTransport: true })
+        : nodemailer.createTransport({
+              service: 'gmail',
+              auth: {
+                  user: GMAIL_USER,
+                  pass: GMAIL_PASS,
+              },
+          });

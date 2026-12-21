@@ -1,5 +1,6 @@
 import RedesSociales from './red-social.model.js';
 import mongoose from 'mongoose';
+import { logger } from '../../libs/logger.js';
 
 // Obtener todas las redes sociales
 export const getRedesSociales = async (req, res) => {
@@ -35,7 +36,7 @@ export const createRedSocial = async (req, res) => {
         const savedRedSocial = await newRedSocial.save();
         res.status(201).json(savedRedSocial);
     } catch (error) {
-        console.error(error);
+        logger.error({ err: error });
         return res.status(500).json({ message: "Hubo un fallo al crear la red social" });
     }
 };

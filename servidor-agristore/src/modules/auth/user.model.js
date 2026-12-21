@@ -13,24 +13,28 @@ const userSchema = new mongoose.Schema(
             trim: true,
         },
         email: {
-            type: String, 
+            type: String,
             required: true,
-            trim: true, 
-            unique: true, 
+            trim: true,
+            lowercase: true,
+            unique: true,
         },
         phoneNumber: {
             type: String, 
             required: true, 
             trim: true, 
         },
+        // Hash bcrypt; nunca se devuelve salvo que se pida con .select('+password')
         password: {
-            type: String, 
+            type: String,
             required: true,
+            select: false,
         },
+        // Hash bcrypt de la palabra secreta de recuperación
         secretWord: {
-            type: String, 
-            required: true, 
-            trim: true, 
+            type: String,
+            required: true,
+            select: false,
         },
         isVerified: {
             type: Boolean,
@@ -38,7 +42,8 @@ const userSchema = new mongoose.Schema(
         },
         verificationCode: {
             type: String,
-            default: null
+            default: null,
+            select: false,
         },
         verificationCodeExpires: {
             type: Date,
@@ -56,6 +61,18 @@ const userSchema = new mongoose.Schema(
     }
 );
 
+
+// Ningún campo sensible sale en las respuestas JSON (incluido populate('user'))
+userSchema.set('toJSON', {
+    transform: (doc, ret) => {
+        delete ret.password;
+        delete ret.secretWord;
+        delete ret.verificationCode;
+        delete ret.verificationCodeExpires;
+        delete ret.__v;
+        return ret;
+    },
+});
 
 export default mongoose.model('User', userSchema);
 

@@ -1,5 +1,6 @@
 import Dispositivo from './dispositivo.model.js';
 import mongoose from 'mongoose';
+import { logger } from '../../libs/logger.js';
 
 // Obtener todos los dispositivos
 export const getDispositivos = async (req, res) => {
@@ -45,7 +46,7 @@ export const createDispositivo = async (req, res) => {
         const savedDispositivo = await newDispositivo.save();
         res.status(201).json(savedDispositivo);
     } catch (error) {
-        console.error(error);
+        logger.error({ err: error });
         return res.status(500).json({ message: "Hubo un fallo al crear el dispositivo" });
     }
 };
@@ -61,12 +62,9 @@ export const getDispositivo = async (req, res) => {
     }
 };
 
-// Eliminar un dispositivo (solo para clientes)
+// Eliminar un dispositivo (dueño o administrador, validado en la ruta)
 export const deleteDispositivo = async (req, res) => {
     try {
-        if (req.user.role !== 'cliente') {
-            return res.status(403).json({ message: "Acción no permitida. Solo para clientes." });
-        }
 
         const dispositivo = await Dispositivo.findByIdAndDelete(req.params.id);
         if (!dispositivo) return res.status(404).json({ message: 'Dispositivo no encontrado' });
@@ -76,17 +74,17 @@ export const deleteDispositivo = async (req, res) => {
     }
 };
 
-// Actualizar un dispositivo (solo para clientes)
+// Actualizar un dispositivo (dueño o administrador, validado en la ruta)
 export const updateDispositivo = async (req, res) => {
     try {
-        if (req.user.role !== 'cliente') {
-            return res.status(403).json({ message: "Acción no permitida. Solo para clientes." });
-        }
 
         const { id } = req.params;
         const { user, ...updateData } = req.body;
 
-        // Validar si el usuario existe
+        // Solo un administrador puede reasignar el dispositivo a otro usuario
+        if (user && req.user.role !== 'admin') {
+            return res.status(403).json({ message: "No puedes reasignar el dispositivo", code: "FORBIDDEN" });
+        }
         if (user) {
             const existingUser = await mongoose.model('User').findById(user);
             if (!existingUser) {

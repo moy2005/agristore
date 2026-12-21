@@ -1,5 +1,6 @@
 import EstadoDispositivo from './estado-dispositivo.model.js';
 import Dispositivo from './dispositivo.model.js';
+import { logger } from '../../libs/logger.js';
 
 // Guardar estado del dispositivo enviado desde ESP32
 // Guardar o actualizar estado del dispositivo enviado desde ESP32
@@ -21,7 +22,7 @@ export const saveEstadoDispositivo = async (req, res) => {
         const dispositivoExistente = await Dispositivo.findOne({ macAddress });
         
         if (!dispositivoExistente) {
-            console.log(`Dispositivo con MAC ${macAddress} no registrado pero se guardará su estado`);
+            logger.info(`Dispositivo con MAC ${macAddress} no registrado pero se guardará su estado`);
         }
 
         // Buscar y actualizar el estado del dispositivo si ya existe
@@ -49,7 +50,7 @@ export const saveEstadoDispositivo = async (req, res) => {
             estado: estadoActualizado
         });
     } catch (error) {
-        console.error('Error al guardar/actualizar estado del dispositivo:', error);
+        logger.error({ err: error }, 'Error al guardar/actualizar estado del dispositivo');
         res.status(500).json({ message: "Error al guardar/actualizar el estado del dispositivo", error: error.message });
     }
 };
@@ -71,7 +72,7 @@ export const getEstadosByMac = async (req, res) => {
         
         res.json(estados);
     } catch (error) {
-        console.error('Error al obtener estados del dispositivo:', error);
+        logger.error({ err: error }, 'Error al obtener estados del dispositivo');
         res.status(500).json({ message: "Error al obtener los estados del dispositivo", error: error.message });
     }
 };
@@ -91,7 +92,7 @@ export const getUltimoEstadoByMac = async (req, res) => {
         
         res.json(ultimoEstado);
     } catch (error) {
-        console.error('Error al obtener último estado del dispositivo:', error);
+        logger.error({ err: error }, 'Error al obtener último estado del dispositivo');
         res.status(500).json({ message: "Error al obtener el último estado del dispositivo", error: error.message });
     }
 };
@@ -129,7 +130,7 @@ export const getEstadisticasByMac = async (req, res) => {
         
         res.json(estadisticas);
     } catch (error) {
-        console.error('Error al obtener estadísticas del dispositivo:', error);
+        logger.error({ err: error }, 'Error al obtener estadísticas del dispositivo');
         res.status(500).json({ message: "Error al obtener estadísticas del dispositivo", error: error.message });
     }
 };

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authRequired } from '../../middlewares/auth.middleware.js'; // Middleware para verificar autenticación
+import { requireAdmin } from '../../middlewares/role.middleware.js';
 import {
     getPoliticas,       // Controlador para obtener todas las políticas
     getPolitica,         // Controlador para obtener una política específica
@@ -19,13 +20,13 @@ router.get('/politicas', getPoliticas);
 router.get('/politicas/:id', getPolitica);
 
 // Ruta para crear una nueva política (requiere autenticación)
-router.post('/politicas', authRequired, validateSchema(createPoliticaSchema), createPolitica);
+router.post('/politicas', authRequired, requireAdmin, validateSchema(createPoliticaSchema), createPolitica);
 
 // Ruta para eliminar una política por su ID (requiere autenticación)
-router.delete('/politicas/:id', authRequired, deletePolitica);
+router.delete('/politicas/:id', authRequired, requireAdmin, deletePolitica);
 
 // Ruta para actualizar una política por su ID (requiere autenticación)
-router.put('/politicas/:id', authRequired, updatePolitica);
+router.put('/politicas/:id', authRequired, requireAdmin, updatePolitica);
 
 export default router;
 
