@@ -1,23 +1,12 @@
 import axios from './axios'
 
-export const registerRequest = async (user) => {
-    try {
-        const response = await axios.post('/register', user);
-        return response;
-    } catch (error) {
-        throw error;
-    }
-};
+// El token de Cloudflare Turnstile viaja en una cabecera para no mezclarse con los datos del formulario
+const captchaHeaders = (captchaToken) => (captchaToken ? { headers: { 'cf-turnstile-response': captchaToken } } : {});
+
+export const registerRequest = (user, captchaToken) => axios.post('/register', user, captchaHeaders(captchaToken));
 
 // Función para el inicio de sesión
-export const loginRequest = async (user) => {
-    try {
-        const response = await axios.post('/login', user);
-        return response;
-    } catch (error) {
-        throw error;
-    }
-};
+export const loginRequest = (user, captchaToken) => axios.post('/login', user, captchaHeaders(captchaToken));
 
 // Función para verificar el token
 export const verifyTokenRequest = async () => {

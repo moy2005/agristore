@@ -29,18 +29,18 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   // Función para registrar un nuevo usuario
-  const signup = async (user) => {
+  const signup = async (user, captchaToken) => {
     try {
-      const res = await registerRequest(user);
+      const res = await registerRequest(user, captchaToken);
       if (res.data.success) {
         setUser(null);
         return { success: true };
       }
     } catch (error) {
-      if (Array.isArray(error.response.data)) {
+      if (Array.isArray(error.response?.data)) {
         setErrors(error.response.data);
       } else {
-        setErrors([error.response.data.message]);
+        setErrors([error.response?.data?.message || "Error al registrar"]);
       }
     }
   };
@@ -127,10 +127,10 @@ export const AuthProvider = ({ children }) => {
   };
 
   // Función para iniciar sesión
-  const signin = async (data) => {
+  const signin = async (data, captchaToken) => {
     try {
       setLoading(true);
-      const response = await loginRequest(data);
+      const response = await loginRequest(data, captchaToken);
       console.log("Respuesta de login:", response.data);
 
       if (response.data.token) {

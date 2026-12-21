@@ -1,28 +1,39 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import './../../styles/forgotPassword.css';
-import { toast } from 'react-toastify'; // Importar toast
-import 'react-toastify/dist/ReactToastify.css'; // Importar estilos
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import { API_URL } from '../../config/env.js';
+import Turnstile from '../../components/seguridad/Turnstile';
 
 const ForgotPassword = () => {
     const [email, setEmail] = useState('');
+    const [captchaToken, setCaptchaToken] = useState(null);
+    const [sending, setSending] = useState(false);
+    const captchaRef = useRef(null);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        const response = await fetch(`${API_URL}/forgot-password`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email }),
-        });
+        setSending(true);
+        try {
+            const response = await fetch(`${API_URL}/forgot-password`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'cf-turnstile-response': captchaToken },
+                body: JSON.stringify({ email }),
+            });
+            const data = await response.json().catch(() => ({}));
+            const message = Array.isArray(data) ? data[0] : data.message;
 
-        const data = await response.json();
-        console.log(data);
-        
-        // Usar toast en lugar de alert
-        if (data.success) {
-            toast.success(data.message); // Mensaje de éxito
-        } else {
-            toast.error(data.message); // Mensaje de error
+            // El servidor responde lo mismo exista o no la cuenta
+            if (response.ok) {
+                toast.success(message);
+            } else {
+                toast.error(message || 'No se pudo enviar el correo, inténtalo de nuevo');
+            }
+        } catch {
+            toast.error('No se pudo conectar con el servidor');
+        } finally {
+            setSending(false);
+            captchaRef.current?.reset();
         }
     };
 
@@ -30,21 +41,21 @@ const ForgotPassword = () => {
         <div className="forgot-password-container fondo">
             <div className="forgot-password-box fondo">
                 <h1 className="forgot-password-title">Recuperación de contraseña</h1>
-                
+
                 <form onSubmit={handleSubmit}>
                     <input
                         type="email"
+                        required
                         placeholder="Ingresa tu correo"
                         value={email}
                         className="input-field"
                         onChange={(e) => setEmail(e.target.value)}
                     />
-                    
-                    <button
-                        type="submit"
-                        className="submit-button"
-                    >
-                        Enviar
+
+                    <Turnstile ref={captchaRef} action="recover" onToken={setCaptchaToken} />
+
+                    <button type="submit" className="submit-button" disabled={!captchaToken || sending}>
+                        {sending ? 'Enviando…' : 'Enviar'}
                     </button>
                 </form>
 

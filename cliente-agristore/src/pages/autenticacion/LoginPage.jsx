@@ -1,18 +1,23 @@
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../../context/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import '../../styles/login.css';
+import Turnstile from '../../components/seguridad/Turnstile';
 
 function LoginPage() {
   const { register, handleSubmit, formState: { errors } } = useForm();
   const { signin, errors: signinErrors, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
+  const [captchaToken, setCaptchaToken] = useState(null);
+  const captchaRef = useRef(null);
 
   const onSubmit = handleSubmit(async (data) => {
-    await signin(data);
+    await signin(data, captchaToken);
+    // El token ya se usó: se pide uno nuevo por si hay que reintentar
+    captchaRef.current?.reset();
   });
 
   useEffect(() => {
@@ -65,7 +70,9 @@ function LoginPage() {
               {errors.password && <p className="error-message">{errors.password.message}</p>}
             </div>
 
-            <button type="submit" className="submit-button h1-form">Iniciar Sesión</button>
+            <Turnstile ref={captchaRef} action="login" onToken={setCaptchaToken} />
+
+            <button type="submit" className="submit-button h1-form" disabled={!captchaToken}>Iniciar Sesión</button>
           </form>
 
           <p className="login-footer txt">

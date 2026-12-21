@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { useAuth } from "../../context/AuthContext";
 import { useNavigate, Link } from "react-router-dom";
@@ -6,6 +6,7 @@ import { FaUser, FaEnvelope, FaLock, FaPhone, FaEye, FaEyeSlash, FaKey } from "r
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "../../styles/register.css";
+import Turnstile from "../../components/seguridad/Turnstile";
 
 function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -20,6 +21,8 @@ function RegisterPage() {
 
   const { signup, isAuthenticated, errors: registerErrors } = useAuth();
   const navigate = useNavigate();
+  const [captchaToken, setCaptchaToken] = useState(null);
+  const captchaRef = useRef(null);
 
   // Mostrar errores del servidor usando toastify
   useEffect(() => {
@@ -53,7 +56,8 @@ function RegisterPage() {
   // Modificar el onSubmit para el nuevo flujo sin verificación
   const onSubmit = async (values) => {
     try {
-      const result = await signup(values);
+      const result = await signup(values, captchaToken);
+      captchaRef.current?.reset();
       if (result?.success) {
         toast.success("¡Registro exitoso! Ahora puedes iniciar sesión.");
         navigate("/login");
@@ -287,7 +291,9 @@ function RegisterPage() {
               )}
             </div>
 
-            <button type="submit" className="submit-button">Registrar</button>
+            <Turnstile ref={captchaRef} action="register" onToken={setCaptchaToken} />
+
+            <button type="submit" className="submit-button" disabled={!captchaToken}>Registrar</button>
           </form>
 
           <p className="register-footer">
