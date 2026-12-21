@@ -29,3 +29,6 @@ export const CLIENT_URL = process.env.CLIENT_URL || FRONTEND_URL.split(',')[0].t
 export const MQTT_URL = process.env.MQTT_URL;
 export const MQTT_USERNAME = process.env.MQTT_USERNAME;
 export const MQTT_PASSWORD = process.env.MQTT_PASSWORD || ''; // vacío si el broker usa token como usuario
+
+// Cloudflare Turnstile (anti-bots en formularios públicos). Obligatoria en producción.
+export const TURNSTILE_SECRET_KEY = process.env.TURNSTILE_SECRET_KEY || '';

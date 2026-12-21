@@ -12,10 +12,11 @@
 | 0 Contención | ✅ | Infraestructura nueva (Atlas, flespi, Gmail) verificada |
 | 1 Monorepo y .env | ✅ | |
 | 2 Backend: arquitectura | ✅ | PR #1. OpenAPI pasa a después de la fase 4 (las fases 3 y 4 cambian endpoints) |
-| 3 Backend: seguridad | 🟡 | Hecho: helmet, límite de body, rate limit, bloqueo de operadores NoSQL, Zod en auth, roles y propiedad, hashes y campos ocultos, restablecimiento de un solo uso, script de admin, logs con pino, 55 pruebas. **Pendiente:** cookies httpOnly + refresh token (requiere cambios en el cliente y el proxy de Netlify, fase 7) y Cloudflare Turnstile (requiere una cuenta de Cloudflare) |
+| 3 Backend: seguridad | 🟡 | Hecho: helmet, límite de body, rate limit, bloqueo de operadores NoSQL, Zod en auth, roles y propiedad, hashes y campos ocultos, restablecimiento de un solo uso, script de admin, logs con pino, Cloudflare Turnstile en registro, login y recuperación, 65 pruebas. **Pendiente:** cookies httpOnly + refresh token (requiere cambios en el cliente y el proxy de Netlify, fase 7) |
 | 4 IoT | ⏳ | Incluye la clave por dispositivo para `/estado-dispositivo` e `/historial-acciones`, que el ESP32 aún envía sin autenticación |
 
 Notas técnicas:
+- Cuando se agregue la CSP del cliente en Netlify (fase 12), debe permitir `https://challenges.cloudflare.com` en `script-src` y `frame-src`, o el widget de Turnstile no carga.
 - El rate limit usa memoria por instancia; en Vercel cada instancia cuenta por separado. Si hiciera falta un límite global, se puede pasar a un store en MongoDB.
 - Las respuestas antiguas de los controladores mantienen su forma por compatibilidad con el cliente; los errores nuevos usan `{ message, code }`. Se unifican en la fase 7.
 
