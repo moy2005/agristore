@@ -76,6 +76,10 @@ export const cleanup = async () => {
     const ids = (await db.collection('users').find(users).project({ _id: 1 }).toArray()).map((u) => u._id);
     await db.collection('passwordresets').deleteMany({ user: { $in: ids } });
     await db.collection('users').deleteMany(users);
-    await db.collection('dispositivos').deleteMany({ macAddress: new RegExp(`^TEST-${RUN}-`) });
+    const macs = new RegExp(`^TEST-${RUN}-`);
+    await db.collection('dispositivos').deleteMany({ macAddress: macs });
+    await db.collection('estadodispositivos').deleteMany({ macAddress: macs });
+    await db.collection('historialacciones').deleteMany({ macAddress: macs });
+    await db.collection('lecturas').deleteMany({ mac: macs });
     await db.collection('categories').deleteMany({ name: new RegExp(`^TEST-${RUN}-`) });
 };
