@@ -74,7 +74,7 @@ export const deleteCategory = async (req, res) => {
       return res.status(404).json({ message: 'Categoría no encontrada' });
     }
 
-    await category.remove();
+    await category.deleteOne();
 
     res.json({ message: 'Categoría eliminada exitosamente' });
   } catch (error) {
