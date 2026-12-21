@@ -10,24 +10,24 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import session from "express-session";
 import MongoStore from "connect-mongo";
-import { connectDB } from "./db.js";
-import { FRONTEND_URL, SESSION_SECRET } from "./config.js";
-import authRoutes from "./routes/auth.routes.js";
-import productRoutes from "./routes/products.routes.js";
-import ventasRoutes from "./routes/ventas.routes.js";
-import categoryRoutes from "./routes/category.routes.js";
-import marcaRoutes from "./routes/marca.routes.js";
-import visionRoutes from "./routes/vision.routes.js";
-import misionRoutes from "./routes/mision.routes.js";
-import politicasRoutes from "./routes/politicas.routes.js";
-import preguntasFre from "./routes/preguntas.routes.js";
-import dispositivo from "./routes/dispositivos.routes.js";
-import ubicacion from "./routes/ubicacion.routes.js";
-import redesSociales from "./routes/redes.sociales.routes.js";
-import estadoDispositivo from "./routes/estadoDispositivo.routes.js"
-import historialAcciones from "./routes/historial.acciones.routes.js"
-import mqttRoutes from "./routes/mqtt.routes.js"
-import actuatorRoutes from "./routes/dispositivos.routes.js";
+import { connectDB } from "./db/connection.js";
+import { FRONTEND_URL, SESSION_SECRET } from "./config/env.js";
+import authRoutes from "./modules/auth/auth.routes.js";
+import productRoutes from "./modules/catalogo/productos.routes.js";
+import ventasRoutes from "./modules/ventas/ventas.routes.js";
+import categoryRoutes from "./modules/catalogo/categorias.routes.js";
+import marcaRoutes from "./modules/catalogo/marcas.routes.js";
+import visionRoutes from "./modules/empresa/vision.routes.js";
+import misionRoutes from "./modules/empresa/mision.routes.js";
+import politicasRoutes from "./modules/empresa/politicas.routes.js";
+import preguntasFre from "./modules/empresa/preguntas.routes.js";
+import dispositivo from "./modules/iot/dispositivos.routes.js";
+import ubicacion from "./modules/empresa/ubicacion.routes.js";
+import redesSociales from "./modules/empresa/redes-sociales.routes.js";
+import estadoDispositivo from "./modules/iot/estados.routes.js"
+import historialAcciones from "./modules/iot/historial.routes.js"
+import mqttRoutes from "./modules/iot/mqtt.routes.js"
+import actuatorRoutes from "./modules/iot/dispositivos.routes.js";
 
 
 const app = express();
