@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../../context/AuthContext';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -11,6 +11,7 @@ function LoginPage() {
   const { register, handleSubmit, formState: { errors } } = useForm();
   const { signin, errors: signinErrors, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [captchaToken, setCaptchaToken] = useState(null);
   const captchaRef = useRef(null);
 
@@ -29,6 +30,12 @@ function LoginPage() {
   useEffect(() => {
     if (isAuthenticated && user) {
       toast.success("Inicio de sesión exitoso!", { position: "top-right" });
+      // Vuelve a la página protegida que se intentó abrir (p. ej. el pago)
+      const destino = location.state?.from?.pathname;
+      if (destino && destino !== '/login') {
+        navigate(destino + (location.state.from.search || ''), { replace: true });
+        return;
+      }
       switch (user.role) {
         case 'admin':
           navigate("/admin/profile-admin");
@@ -40,7 +47,7 @@ function LoginPage() {
           navigate("/");
       }
     }
-  }, [isAuthenticated, user, navigate]);
+  }, [isAuthenticated, user, navigate, location.state]);
 
   return (
     <div className="fondo">

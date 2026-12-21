@@ -4,7 +4,9 @@ import { ProductProvider } from './context/ProductContext.jsx';
 import { CategoryProvider } from './context/CategoryContext.jsx'; // Añadido correctamente
 import { MarcaProvider } from './context/MarcaContext.jsx'; // Añadido correctamente
 import ProtectedRoute from './ProtectedRoute.jsx';
+import { CartProvider } from './context/CartContext.jsx';
 import Navbar from './components/Navbar.jsx';
+import ScrollAlInicio from './components/ScrollAlInicio.jsx';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -27,10 +29,14 @@ import VerificationPage from './pages/autenticacion/VerificationPage.jsx';
 // Páginas privadas - Cliente
 import ProfilePage from './pages/client/ProfilePage.jsx';
 import OrdersPage from './pages/client/OrdersPage.jsx';
+import OrderDetailPage from './pages/client/OrderDetailPage.jsx';
+import CheckoutPage from './pages/client/CheckoutPage.jsx';
+import CartPage from './pages/publica/CartPage.jsx';
 import IoTDevicePage from './pages/client/IoTDevicePage.jsx';
 
 // Páginas privadas - Administrador
 import ManageOrdersPage from './pages/admin/ManageOrdersPage.jsx';
+import ReportsPage from './pages/admin/ReportsPage.jsx';
 import ManageProductsPage from './pages/admin/ManageProductsPage.jsx';
 import UsersManagementPage from './pages/admin/UsersManagementPage.jsx';
 import ProfilePageAdmin from './pages/admin/ProfilePageAdmin.jsx';
@@ -75,7 +81,9 @@ function App() {
                   <FAQProvider>
                   <UbicacionProvider>
                   <RedesSocialesProvider>
+                    <CartProvider>
                     <BrowserRouter>
+                      <ScrollAlInicio />
                       <main>
                         <Navbar /> {/* Barra de navegación */}
                        
@@ -90,6 +98,7 @@ function App() {
                           <Route path="/location" element={<LocationPage />} />
                           <Route path="/catalog" element={<CatalogPage />} />
                           <Route path="/products/:id" element={<ProductDetailPage />} />
+                          <Route path="/cart" element={<CartPage />} />
                           <Route path="/offers" element={<OffersPage />} />
                           <Route path="/nosotros" element={<Nosotros />} />
                           <Route path="/public/preguntasFre" element={<PreguntasFrecuentes />} />
@@ -107,6 +116,7 @@ function App() {
                           <Route element={<ProtectedRoute allowedRoles={['cliente']} />}>
                             <Route path="/cliente/profile" element={<ProfilePage />} />
                             <Route path="/orders" element={<OrdersPage />} />
+                            <Route path="/checkout" element={<CheckoutPage />} />
                             <Route path="/iot-device" element={<IoTDevicePage />} />
                              {/*    <Route path="/dispositivos" element={<DispositivoList />} /> */}
                          
@@ -117,7 +127,11 @@ function App() {
 
                           
 
+                          <Route element={<ProtectedRoute allowedRoles={['cliente', 'admin']} />}>
+                            <Route path="/orders/:id" element={<OrderDetailPage />} />
+                          </Route>
                           <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+                            <Route path="/reports" element={<ReportsPage />} />
 
                             <Route path="/admin/profile-admin" element={<ProfilePageAdmin />} />
                             <Route path="/manage-orders" element={<ManageOrdersPage />} />
@@ -142,6 +156,7 @@ function App() {
                         <Footer /> {/* Footer */}
                       </main>
                     </BrowserRouter>
+                    </CartProvider>
                     </RedesSocialesProvider>
                     </UbicacionProvider>
                   </FAQProvider>

@@ -1,124 +1,133 @@
-import React, { useEffect, useState } from "react";
-import { useProducts } from "../../context/ProductContext";
-import ProductsGrid from "./ProductsGrid";
-import "../../styles/products.css";
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { getProductsRequest } from '../../api/products';
+import { useCategories } from '../../context/CategoryContext';
+import { useMarcas } from '../../context/MarcaContext';
+import { mensajeDeError, totalDe } from '../../lib/formato';
+import ProductsGrid from './ProductsGrid';
+import Paginacion from '../../components/tienda/Paginacion';
+import '../../styles/products.css';
+import '../../styles/tienda.css';
 
+const POR_PAGINA = 12;
+const ORDENES = [
+    ['', 'Más relevantes'],
+    ['recientes', 'Más recientes'],
+    ['precio_asc', 'Precio: menor a mayor'],
+    ['precio_desc', 'Precio: mayor a menor'],
+    ['mejor_valorados', 'Mejor valorados'],
+    ['nombre', 'Nombre (A-Z)'],
+];
+
+// Los filtros viven en la URL: se pueden compartir y el botón Atrás funciona
 function CatalogPage() {
-  const { getProducts, products, loading } = useProducts();
-  const [currentPage, setCurrentPage] = useState(1); // Estado para la página actual
-  const productsPerPage = 8; // Número de productos por página
+    const [params, setParams] = useSearchParams();
+    const { categories, getCategories } = useCategories();
+    const { marcas, getMarcas } = useMarcas();
+    const [datos, setDatos] = useState({ cargando: true, productos: [], total: 0, error: null });
+    const [busqueda, setBusqueda] = useState(params.get('q') || '');
 
-  useEffect(() => {
-    getProducts();
-  }, []);
+    const filtros = Object.fromEntries(['q', 'category', 'marca', 'sort', 'inStock', 'minPrice', 'maxPrice'].map((k) => [k, params.get(k) || '']));
+    const pagina = Number(params.get('page')) || 1;
+    const clave = params.toString();
 
-  // Calcular los productos que se deben mostrar en la página actual
-  const indexOfLastProduct = currentPage * productsPerPage;
-  const indexOfFirstProduct = indexOfLastProduct - productsPerPage;
-  const currentProducts = products.slice(indexOfFirstProduct, indexOfLastProduct);
+    useEffect(() => {
+        getCategories();
+        getMarcas();
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al entrar
+    }, []);
 
-  // Cambiar de página
-  const paginate = (pageNumber) => setCurrentPage(pageNumber);
+    useEffect(() => setBusqueda(params.get('q') || ''), [params]);
 
-  // Navegar a la página anterior
-  const goToPreviousPage = () => {
-    if (currentPage > 1) {
-      setCurrentPage(currentPage - 1);
-    }
-  };
+    useEffect(() => {
+        let activo = true;
+        setDatos((d) => ({ ...d, cargando: true }));
+        const consulta = Object.fromEntries(Object.entries(filtros).filter(([, v]) => v));
+        getProductsRequest({ ...consulta, page: pagina, limit: POR_PAGINA })
+            .then((res) => activo && setDatos({ cargando: false, productos: res.data, total: totalDe(res), error: null }))
+            .catch((err) => activo && setDatos({ cargando: false, productos: [], total: 0, error: mensajeDeError(err, 'No se pudo cargar el catálogo') }));
+        return () => { activo = false; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- la URL resume todos los filtros
+    }, [clave]);
 
-  // Navegar a la página siguiente
-  const goToNextPage = () => {
-    if (currentPage < Math.ceil(products.length / productsPerPage)) {
-      setCurrentPage(currentPage + 1);
-    }
-  };
+    const actualizar = (cambios) => {
+        const siguiente = new URLSearchParams(params);
+        for (const [k, v] of Object.entries(cambios)) {
+            if (v) siguiente.set(k, v);
+            else siguiente.delete(k);
+        }
+        if (!('page' in cambios)) siguiente.delete('page');
+        setParams(siguiente);
+    };
 
-  // Generar los números de página que se mostrarán
-  const getPageNumbers = () => {
-    const totalPages = Math.ceil(products.length / productsPerPage);
-    const maxPagesToShow = 5; // Número máximo de botones de página a mostrar
-    let startPage, endPage;
+    const cambiarPagina = (n) => {
+        actualizar({ page: n > 1 ? String(n) : '' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
 
-    if (totalPages <= maxPagesToShow) {
-      // Si hay pocas páginas, mostrar todas
-      startPage = 1;
-      endPage = totalPages;
-    } else {
-      // Si hay muchas páginas, mostrar un subconjunto alrededor de la página actual
-      const halfMaxPages = Math.floor(maxPagesToShow / 2);
-      if (currentPage <= halfMaxPages) {
-        startPage = 1;
-        endPage = maxPagesToShow;
-      } else if (currentPage + halfMaxPages >= totalPages) {
-        startPage = totalPages - maxPagesToShow + 1;
-        endPage = totalPages;
-      } else {
-        startPage = currentPage - halfMaxPages;
-        endPage = currentPage + halfMaxPages;
-      }
-    }
+    const hayFiltros = Object.values(filtros).some(Boolean);
+    const categoria = categories.find((c) => c._id === filtros.category);
+    const { cargando, productos, total, error } = datos;
 
-    return Array.from({ length: endPage - startPage + 1 }, (_, i) => startPage + i);
-  };
-
-  if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center p-6">
-        <h1 className="catalog-title h1-form">Productos</h1>
-        <div className="loading">Cargando productos...</div>
-      </div>
+        <main className="tienda-pagina tienda-pagina--ancha">
+            <header className="tienda-cabecera">
+                <div>
+                    <h1 className="tienda-titulo">{categoria ? categoria.name : 'Catálogo'}</h1>
+                    <p className="tienda-nota" aria-live="polite">
+                        {cargando ? 'Buscando…' : `${total} ${total === 1 ? 'producto' : 'productos'}${filtros.q ? ` para "${filtros.q}"` : ''}`}
+                    </p>
+                </div>
+            </header>
+
+            <form className="tienda-filtros" role="search" onSubmit={(e) => { e.preventDefault(); actualizar({ q: busqueda.trim() }); }}>
+                <label className="tienda-campo tienda-campo--busqueda">
+                    <span>Buscar</span>
+                    <input type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Fertilizante, semilla, cintilla…" maxLength={100} />
+                </label>
+                <label className="tienda-campo">
+                    <span>Categoría</span>
+                    <select value={filtros.category} onChange={(e) => actualizar({ category: e.target.value })}>
+                        <option value="">Todas</option>
+                        {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+                    </select>
+                </label>
+                <label className="tienda-campo">
+                    <span>Marca</span>
+                    <select value={filtros.marca} onChange={(e) => actualizar({ marca: e.target.value })}>
+                        <option value="">Todas</option>
+                        {marcas.map((m) => <option key={m._id} value={m._id}>{m.name}</option>)}
+                    </select>
+                </label>
+                <label className="tienda-campo">
+                    <span>Ordenar por</span>
+                    <select value={filtros.sort} onChange={(e) => actualizar({ sort: e.target.value })}>
+                        {ORDENES.map(([valor, texto]) => <option key={valor} value={valor}>{texto}</option>)}
+                    </select>
+                </label>
+                <label className="tienda-check">
+                    <input type="checkbox" checked={filtros.inStock === 'true'} onChange={(e) => actualizar({ inStock: e.target.checked ? 'true' : '' })} />
+                    <span>Solo disponibles</span>
+                </label>
+                {hayFiltros && (
+                    <button type="button" className="tienda-enlace" onClick={() => { setBusqueda(''); setParams({}); }}>Quitar filtros</button>
+                )}
+            </form>
+
+            {error && <p className="tienda-error" role="alert">{error}</p>}
+            {cargando ? (
+                <p className="tienda-cargando">Cargando productos…</p>
+            ) : productos.length === 0 && !error ? (
+                <div className="tienda-vacio">
+                    <h2>No encontramos productos</h2>
+                    <p>Prueba con otra búsqueda o quita algunos filtros.</p>
+                </div>
+            ) : (
+                <ProductsGrid products={productos} />
+            )}
+            <Paginacion pagina={pagina} total={total} porPagina={POR_PAGINA} onCambiar={cambiarPagina} />
+        </main>
     );
-  }
-
-  // Si no hay productos
-  if (!products || products.length === 0) {
-    return (
-      <div className="min-h-screen flex flex-col items-center p-6">
-        <h1 className="catalog-title h1-form">Productos</h1>
-        <h2 className="tasks text-red-400">No hay productos disponibles</h2>
-      </div>
-    );
-  }
-
-  return (
-    <div className="min-h-screen flex flex-col items-center p-6">
-      <h1 className="catalog-title h1-form">Productos</h1>
-      <ProductsGrid products={currentProducts} /> {/* Mostrar solo los productos de la página actual */}
-
-      {/* Paginación */}
-      <div className="pagination flex justify-center items-center mt-6">
-        <button
-          onClick={goToPreviousPage}
-          disabled={currentPage === 1}
-          className="pagination-button px-4 py-2 mx-1 rounded bg-gray-200 disabled:opacity-50"
-        >
-          Anterior
-        </button>
-
-        {getPageNumbers().map((pageNumber) => (
-          <button
-            key={pageNumber}
-            onClick={() => paginate(pageNumber)}
-            className={`pagination-button ${
-              currentPage === pageNumber ? "bg-blue-500 text-white" : "bg-gray-200"
-            } px-4 py-2 mx-1 rounded`}
-          >
-            {pageNumber}
-          </button>
-        ))}
-
-        <button
-          onClick={goToNextPage}
-          disabled={currentPage === Math.ceil(products.length / productsPerPage)}
-          className="pagination-button px-4 py-2 mx-1 rounded bg-gray-200 disabled:opacity-50"
-        >
-          Siguiente
-        </button>
-      </div>
-    </div>
-  );
 }
 
 export default CatalogPage;
-

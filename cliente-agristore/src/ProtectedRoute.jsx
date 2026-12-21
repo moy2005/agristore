@@ -1,11 +1,13 @@
+/* eslint-disable react/prop-types -- los tipos de props llegan con TypeScript (fase 13) */
 // Este componente es una ruta protegida en React, utilizada para restringir el acceso a ciertas rutas según la autenticación del usuario.
 // Si el usuario no está autenticado, será redirigido a la página de inicio de sesión.
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import Spinner from './components/Spinner';
 
 function ProtectedRoute({ allowedRoles }) {
   const { user, isAuthenticated, loading } = useAuth();
+  const location = useLocation();
 
 
   if (loading) {
@@ -13,12 +15,11 @@ function ProtectedRoute({ allowedRoles }) {
   }
 
   if (!isAuthenticated) {
-    console.warn("⚠️ No autenticado, redirigiendo a /login...");
-    return <Navigate to="/login" />;
+    // Después de iniciar sesión se vuelve a la página que se pidió
+    return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
   if (!user || !user.role || !allowedRoles.includes(user.role)) {
-    console.warn("🚫 Rol no permitido, redirigiendo a /access-denied...");
     return <Navigate to="/access-denied" />;
   }
 

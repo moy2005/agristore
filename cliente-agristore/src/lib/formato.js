@@ -1,0 +1,34 @@
+// Formatos compartidos de la tienda
+
+const moneda = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
+export const formatoPrecio = (n) => moneda.format(Number(n) || 0);
+
+export const formatoFecha = (fecha, conHora = false) =>
+    new Date(fecha).toLocaleDateString('es-MX', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        ...(conHora && { hour: '2-digit', minute: '2-digit' }),
+    });
+
+// Mismas reglas que el servidor: el total definitivo siempre lo calcula el API
+export const ENVIO_GRATIS_DESDE = 1500;
+export const COSTO_ENVIO = 150;
+export const calcularEnvio = (subtotal) => (subtotal >= ENVIO_GRATIS_DESDE || subtotal === 0 ? 0 : COSTO_ENVIO);
+
+export const ESTADOS_PEDIDO = {
+    pagado: { etiqueta: 'Pagado', descripcion: 'Recibimos tu pago y estamos preparando el envío' },
+    enviado: { etiqueta: 'Enviado', descripcion: 'Tu pedido va en camino' },
+    entregado: { etiqueta: 'Entregado', descripcion: 'El pedido llegó a su destino' },
+    cancelado: { etiqueta: 'Cancelado', descripcion: 'El pedido se canceló y no se realizará el cobro' },
+};
+
+// Mensaje legible de un error del API
+export const mensajeDeError = (error, porDefecto = 'Ocurrió un error. Intenta de nuevo') => {
+    const data = error?.response?.data;
+    if (Array.isArray(data)) return data.join('. ');
+    return data?.message || porDefecto;
+};
+
+// Lee el total de una respuesta paginada (cabecera X-Total-Count)
+export const totalDe = (res) => Number(res.headers?.['x-total-count'] ?? res.data?.length ?? 0);
