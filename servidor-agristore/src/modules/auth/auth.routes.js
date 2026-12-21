@@ -18,22 +18,23 @@ import { authRequired } from '../../middlewares/auth.middleware.js';
 import { validateSchema } from '../../middlewares/validate.middleware.js';
 import { requireAdmin, requireSelfOrAdmin } from '../../middlewares/role.middleware.js';
 import { adminCreateUserSchema, updateUserSchema, registerSchema, loginSchema, emailSchema, verifyKeywordSchema, resetPasswordSchema, verifyCodeSchema } from './auth.schema.js';
+import { verifyTurnstile } from '../../middlewares/turnstile.middleware.js';
 
 const router = Router();
 
 // Rutas de registro y verificación
-router.post('/register', authLimiter, validateSchema(registerSchema), register);
+router.post('/register', authLimiter, verifyTurnstile('register'), validateSchema(registerSchema), register);
 
 
 router.post('/verify-email/:token', verifyToken);
 router.post('/verifyCode', authLimiter, validateSchema(verifyCodeSchema), verifyCode);
 
 // Nuevas rutas para el sistema de verificación por código
-router.post('/send-verification-code', emailLimiter, validateSchema(registerSchema), sendVerificationCode);  // Envía el código de verificación
+router.post('/send-verification-code', emailLimiter, verifyTurnstile('register'), validateSchema(registerSchema), sendVerificationCode);  // Envía el código de verificación
 router.post('/verify-email-code', authLimiter, validateSchema(verifyCodeSchema), verifyEmailCode);           // Verifica el código enviado
 
 // Rutas de autenticación
-router.post('/login', loginLimiter, validateSchema(loginSchema), login);
+router.post('/login', loginLimiter, verifyTurnstile('login'), validateSchema(loginSchema), login);
 router.post('/logout', logout);
 router.get('/verify', authRequired, verifyToken);
 
@@ -41,10 +42,10 @@ router.get('/verify', authRequired, verifyToken);
 router.get('/verifyToken/:token', verifyTokenReset);
 
 
-router.post('/forgot-password', emailLimiter, validateSchema(emailSchema), forgot_password);
-router.post('/verify-keyword', authLimiter, validateSchema(verifyKeywordSchema), verifyKeyword);
+router.post('/forgot-password', emailLimiter, verifyTurnstile('recover'), validateSchema(emailSchema), forgot_password);
+router.post('/verify-keyword', authLimiter, verifyTurnstile('recover'), validateSchema(verifyKeywordSchema), verifyKeyword);
 router.post('/reset-password', authLimiter, validateSchema(resetPasswordSchema), reset_password);
-router.post('/send-email', emailLimiter, validateSchema(emailSchema), forgot_password); // alias histórico de /forgot-password
+router.post('/send-email', emailLimiter, verifyTurnstile('recover'), validateSchema(emailSchema), forgot_password); // alias histórico de /forgot-password
 
 // Ruta de perfil
 router.get('/profile', authRequired, profile);
