@@ -37,6 +37,7 @@ import IoTDevicePage from './pages/client/IoTDevicePage.jsx';
 // Páginas privadas - Administrador
 import ManageOrdersPage from './pages/admin/ManageOrdersPage.jsx';
 import ReportsPage from './pages/admin/ReportsPage.jsx';
+import MensajesPage from './pages/admin/MensajesPage.jsx';
 import ManageProductsPage from './pages/admin/ManageProductsPage.jsx';
 import UsersManagementPage from './pages/admin/UsersManagementPage.jsx';
 import ProfilePageAdmin from './pages/admin/ProfilePageAdmin.jsx';
@@ -132,6 +133,7 @@ function App() {
                           </Route>
                           <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
                             <Route path="/reports" element={<ReportsPage />} />
+                            <Route path="/mensajes" element={<MensajesPage />} />
 
                             <Route path="/admin/profile-admin" element={<ProfilePageAdmin />} />
                             <Route path="/manage-orders" element={<ManageOrdersPage />} />

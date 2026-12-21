@@ -275,6 +275,9 @@ function Navbar() {
                       <Link to="/reports">
                         <i className="fas fa-chart-bar"></i> Reportes
                       </Link>
+                      <Link to="/mensajes">
+                        <i className="fas fa-envelope"></i> Mensajes
+                      </Link>
                       <Link to="/empresa-manage">
                         <i className="fas fa-building"></i> Empresa
                       </Link>
@@ -405,6 +408,11 @@ function Navbar() {
                   <li>
                     <Link to="/reports" onClick={() => setIsMenuOpen(false)}>
                       <i className="fas fa-chart-bar"></i> Reportes
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/mensajes" onClick={() => setIsMenuOpen(false)}>
+                      <i className="fas fa-envelope"></i> Mensajes
                     </Link>
                   </li>
                   <li>
