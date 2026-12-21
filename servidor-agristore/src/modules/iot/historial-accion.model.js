@@ -4,7 +4,6 @@ const historialAccionesSchema = new mongoose.Schema({
     macAddress: {
         type: String,
         required: true,
-        index: true,
     },
     accion: {
         type: String,
@@ -35,6 +34,9 @@ const historialAccionesSchema = new mongoose.Schema({
         default: Date.now,
     },
 });
+
+// Consultas del panel: acciones de un dispositivo, de la más reciente a la más antigua
+historialAccionesSchema.index({ macAddress: 1, createdAt: -1 });
 
 const HistorialAcciones = mongoose.model('HistorialAcciones', historialAccionesSchema);
 
