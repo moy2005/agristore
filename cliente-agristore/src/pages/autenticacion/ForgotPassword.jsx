@@ -2,13 +2,14 @@ import { useState } from 'react';
 import './../../styles/forgotPassword.css';
 import { toast } from 'react-toastify'; // Importar toast
 import 'react-toastify/dist/ReactToastify.css'; // Importar estilos
+import { API_URL } from '../../config/env.js';
 
 const ForgotPassword = () => {
     const [email, setEmail] = useState('');
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        const response = await fetch('http://localhost:4000/api/forgot-password', {
+        const response = await fetch(`${API_URL}/forgot-password`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email }),
