@@ -101,3 +101,19 @@ export const verifyCodeSchema = z.object({
     email: z.string({ error: 'El correo es requerido' }).email({ message: 'Correo inválido' }),
     code: z.string({ error: 'El código es requerido' }).min(4).max(12),
 });
+
+// Actualización de perfil o de usuario. Todos los campos son opcionales;
+// los textos vacíos se tratan como "sin cambios" (así los envía el formulario de perfil).
+const optionalText = (schema) =>
+    z.preprocess((value) => (value === '' || value === null ? undefined : value), schema.optional());
+
+export const updateUserSchema = z.object({
+    realName: optionalText(z.string().trim().min(2).max(50)),
+    lastName: optionalText(z.string().trim().min(2).max(50)),
+    email: optionalText(z.string().trim().email({ message: 'Correo inválido' })),
+    phoneNumber: optionalText(z.string().regex(/^\d{10}$/, { message: 'El número de teléfono debe contener exactamente 10 dígitos' })),
+    secretWord: optionalText(z.string().trim().min(4).max(50)),
+    currentPassword: optionalText(z.string().max(100)),
+    newPassword: optionalText(passwordRule),
+    role: z.enum(['admin', 'cliente']).optional(),
+});

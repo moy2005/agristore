@@ -5,6 +5,10 @@ Estos controladores interactúan con la base de datos y manejan las cookies para
 import crypto from 'node:crypto'
 import User from './user.model.js'
 import bcrypt from 'bcryptjs'
+
+const BCRYPT_ROUNDS = 12
+const sha256 = (value) => crypto.createHash('sha256').update(String(value)).digest('hex')
+const normalizeSecret = (value) => String(value).trim().toLowerCase()
 import { createAccessToken } from '../../libs/jwt.js'
 import { transporter } from '../../libs/mailer.js'
 import jwt from 'jsonwebtoken'
@@ -27,7 +31,8 @@ export const register = async (req, res) => {
         }
 
         // Encriptar contraseña
-        const passwordHash = await bcrypt.hash(password, 10);
+        const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+        const secretWordHash = await bcrypt.hash(normalizeSecret(secretWord), BCRYPT_ROUNDS);
 
         // Crear nuevo usuario con los campos de verificación como null y isVerified en true
         const newUser = new User({
@@ -36,7 +41,7 @@ export const register = async (req, res) => {
             realName,
             lastName,
             phoneNumber,
-            secretWord,
+            secretWord: secretWordHash,
             role: "cliente", // el registro público nunca crea administradores
             verificationCode: null,
             verificationCodeExpires: null,
@@ -68,7 +73,7 @@ export const login = async (req, res) => {
 
     try {
         // Buscar al usuario en la base de datos por su email
-        const userFound = await User.findOne({ email })
+        const userFound = await User.findOne({ email }).select('+password')
 
 
 
@@ -97,7 +102,6 @@ export const login = async (req, res) => {
             lastName: userFound.lastName,
             email: userFound.email,
             phoneNumber: userFound.phoneNumber,
-            secretWord: userFound.secretWord,
             role: userFound.role || 'cliente',
             createdAt: userFound.createdAt,
             updatedAt: userFound.updatedAt,
@@ -135,7 +139,6 @@ export const profile = async (req, res) => {
             lastName: userFound.lastName,
             email: userFound.email,
             phoneNumber: userFound.phoneNumber,
-            secretWord: userFound.secretWord,
             role: userFound.role || 'cliente',
             createdAt: userFound.createdAt,
             updatedAt: userFound.updatedAt,
@@ -179,8 +182,8 @@ export const createUser = async (req, res) => {
             lastName,
             email,
             phoneNumber,
-            password,
-            secretWord,
+            password: await bcrypt.hash(password, BCRYPT_ROUNDS),
+            secretWord: await bcrypt.hash(normalizeSecret(secretWord), BCRYPT_ROUNDS),
             role,
         });
 
@@ -208,34 +211,47 @@ export const getUser = async (req, res) => {
 
 
 export const updateUser = async (req, res) => {
-    try {
-        // Solo un administrador puede cambiar roles
-        if (req.body.role !== undefined && req.user.role !== 'admin') {
-            return res.status(403).json({ message: "No puedes cambiar el rol de un usuario", code: "FORBIDDEN" });
+    const isAdmin = req.user.role === 'admin';
+    const isSelf = req.user.id === req.params.id;
+    const { realName, lastName, email, phoneNumber, secretWord, currentPassword, newPassword, role } = req.body;
+
+    // Solo un administrador puede cambiar roles
+    if (role !== undefined && !isAdmin) {
+        return res.status(403).json({ message: "No puedes cambiar el rol de un usuario", code: "FORBIDDEN" });
+    }
+
+    const user = await User.findById(req.params.id).select('+password');
+    if (!user) {
+        return res.status(404).json({ message: 'Usuario no encontrado' });
+    }
+
+    if (email && email.toLowerCase() !== user.email) {
+        const taken = await User.exists({ email: email.toLowerCase(), _id: { $ne: user._id } });
+        if (taken) {
+            return res.status(400).json({ message: "El correo electrónico ya está en uso." });
         }
+        user.email = email;
+    }
 
-        const { realName, lastName, email, phoneNumber, password, secretWord, role } = req.body;
+    if (realName) user.realName = realName;
+    if (lastName) user.lastName = lastName;
+    if (phoneNumber) user.phoneNumber = phoneNumber;
+    if (role !== undefined) user.role = role;
+    if (secretWord) user.secretWord = await bcrypt.hash(normalizeSecret(secretWord), BCRYPT_ROUNDS);
 
-        if (email) {
-            const existingUser = await User.findOne({ email, _id: { $ne: req.params.id } });
-            if (existingUser) {
-                return res.status(400).json({ message: "El correo electrónico ya está en uso." });
+    if (newPassword) {
+        // El propio usuario confirma su contraseña actual; un administrador puede restablecer la de otro
+        if (isSelf || !isAdmin) {
+            const valid = currentPassword && (await bcrypt.compare(currentPassword, user.password));
+            if (!valid) {
+                return res.status(400).json({ message: "La contraseña actual no es correcta", code: "INVALID_PASSWORD" });
             }
         }
-
-        const updatedUser = await User.findByIdAndUpdate(
-            req.params.id,
-            { realName, lastName, email, phoneNumber, password, secretWord, role },
-            { new: true }
-        );
-
-        if (!updatedUser) {
-            return res.status(404).json({ message: 'Usuario no encontrado' });
-        }
-        res.json(updatedUser);
-    } catch (error) {
-        return res.status(404).json({ message: "Usuario no encontrado" });
+        user.password = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
     }
+
+    await user.save();
+    res.json(user);
 };
 
 
@@ -271,7 +287,6 @@ export const verifyToken = async (req, res) => {
             realName: user.realName,
             lastName: user.lastName,
             phoneNumber: user.phoneNumber,
-            secretWord: user.secretWord,
             email: user.email,
             role: user.role,
             createdAt: user.createdAt,
@@ -370,7 +385,7 @@ export const verifyCode = async (req, res) => {
     try {
         const { email, code } = req.body;
 
-        const user = await User.findOne({ email });
+        const user = await User.findOne({ email }).select('+verificationCode');
 
         if (!user) return res.status(404).json({ message: 'Usuario no encontrado.' });
         if (user.isVerified) return res.status(400).json({ message: 'Cuenta ya verificada.' });
@@ -402,11 +417,12 @@ export const verifyKeyword = async (req, res) => {
 
     try {
         // Buscar al usuario en la base de datos
-        const user = await User.findOne({ email });
+        const user = await User.findOne({ email }).select('+secretWord');
         if (!user) return res.status(404).json({ message: 'El usuario no existe' });
 
         // Verificar la palabra clave
-        if (user.secretWord !== secretWord) {
+        const secretOk = await bcrypt.compare(normalizeSecret(secretWord), user.secretWord);
+        if (!secretOk) {
 
             return res.status(401).json({ message: 'Palabra clave incorrecta' });
         }
@@ -446,9 +462,9 @@ export const sendVerificationCode = async (req, res) => {
             realName,
             lastName,
             phoneNumber,
-            password,
-            secretWord,
-            verificationCode,
+            password: await bcrypt.hash(password, BCRYPT_ROUNDS),
+            secretWord: await bcrypt.hash(normalizeSecret(secretWord), BCRYPT_ROUNDS),
+            verificationCode: sha256(verificationCode),
             verificationCodeExpires
         };
 
@@ -492,7 +508,7 @@ export const verifyEmailCode = async (req, res) => {
         return res.status(400).json({ message: "El email no coincide con la sesión actual" });
     }
 
-    if (code !== pendingUser.verificationCode) {
+    if (sha256(code) !== pendingUser.verificationCode) {
         return res.status(400).json({ message: "Código de verificación incorrecto" });
     }
 
@@ -503,7 +519,7 @@ export const verifyEmailCode = async (req, res) => {
     try {
         const newUser = new User({
             email,
-            password: pendingUser.password,  // Use the original hashed password
+            password: pendingUser.password, // ya viene con hash
             realName: pendingUser.realName,
             lastName: pendingUser.lastName,
             phoneNumber: pendingUser.phoneNumber,
