@@ -57,7 +57,7 @@ export const updateMarca = async (req, res) => {
         const updatedMarca = await Marca.findByIdAndUpdate(
             id,
             { name, description },
-            { new: true } // Devuelve la marca actualizada
+            { returnDocument: 'after' } // Devuelve la marca actualizada
         );
 
         if (!updatedMarca) {

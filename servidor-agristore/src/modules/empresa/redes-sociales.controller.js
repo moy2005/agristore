@@ -86,7 +86,7 @@ export const updateRedSocial = async (req, res) => {
             updateData.user = existingUser._id;
         }
 
-        const redSocial = await RedesSociales.findByIdAndUpdate(id, updateData, { new: true })
+        const redSocial = await RedesSociales.findByIdAndUpdate(id, updateData, { returnDocument: 'after' })
             .populate('user', 'name email');
 
         if (!redSocial) {

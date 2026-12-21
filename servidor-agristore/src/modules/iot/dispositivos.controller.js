@@ -95,7 +95,7 @@ export const updateDispositivo = async (req, res) => {
             updateData.user = existingUser._id;
         }
 
-        const dispositivo = await Dispositivo.findByIdAndUpdate(id, updateData, { new: true })
+        const dispositivo = await Dispositivo.findByIdAndUpdate(id, updateData, { returnDocument: 'after' })
             .populate('user');
 
         if (!dispositivo) {
@@ -114,7 +114,7 @@ export const createDeviceKey = async (req, res) => {
     const dispositivo = await Dispositivo.findByIdAndUpdate(
         req.params.id,
         { keyHash: hashDeviceKey(key), keyPrefix: key.slice(0, 8), keyCreatedAt: new Date() },
-        { new: true },
+        { returnDocument: 'after' },
     );
     if (!dispositivo) return res.status(404).json({ message: 'Dispositivo no encontrado', code: 'DEVICE_NOT_FOUND' });
 
@@ -130,7 +130,7 @@ export const deleteDeviceKey = async (req, res) => {
     const dispositivo = await Dispositivo.findByIdAndUpdate(
         req.params.id,
         { $unset: { keyHash: 1 }, keyPrefix: null, keyCreatedAt: null },
-        { new: true },
+        { returnDocument: 'after' },
     );
     if (!dispositivo) return res.status(404).json({ message: 'Dispositivo no encontrado', code: 'DEVICE_NOT_FOUND' });
     res.json(dispositivo);

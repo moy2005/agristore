@@ -87,7 +87,7 @@ export const updateMision = async (req, res) => {
             updateData.user = existingUser._id;
         }
 
-        const mision = await Mision.findByIdAndUpdate(id, updateData, { new: true })
+        const mision = await Mision.findByIdAndUpdate(id, updateData, { returnDocument: 'after' })
             .populate('user', 'name email');
 
         if (!mision) {
@@ -110,7 +110,7 @@ export const updateMision = async (req, res) => {
         const { id } = req.params;
         const { estado } = req.body; // true o false
 
-        const mision = await Mision.findByIdAndUpdate(id, { estado }, { new: true });
+        const mision = await Mision.findByIdAndUpdate(id, { estado }, { returnDocument: 'after' });
 
         if (!mision) {
             return res.status(404).json({ message: "Misión no encontrada" });

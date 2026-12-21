@@ -73,7 +73,7 @@ export const updateFAQ = async (req, res) => {
 
         const updateData = { pregunta, respuesta, estado };
 
-        const faq = await FAQ.findByIdAndUpdate(id, updateData, { new: true });
+        const faq = await FAQ.findByIdAndUpdate(id, updateData, { returnDocument: 'after' });
 
         if (!faq) {
             return res.status(404).json({ message: 'FAQ no encontrada' });
@@ -95,7 +95,7 @@ export const updateEstadoFAQ = async (req, res) => {
         const { id } = req.params;
         const { estado } = req.body; // true o false
 
-        const faq = await FAQ.findByIdAndUpdate(id, { estado }, { new: true });
+        const faq = await FAQ.findByIdAndUpdate(id, { estado }, { returnDocument: 'after' });
 
         if (!faq) {
             return res.status(404).json({ message: "FAQ no encontrada" });

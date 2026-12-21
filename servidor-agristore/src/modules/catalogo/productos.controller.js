@@ -67,7 +67,7 @@ export const updateProduct = async (req, res) => {
     const error = await validarReferencias(req.body);
     if (error) return res.status(404).json({ message: error });
 
-    const product = await Product.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true }).populate(POPULATE);
+    const product = await Product.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after', runValidators: true }).populate(POPULATE);
     if (!product) return notFound(res);
     res.json(product);
 };
