@@ -15,3 +15,17 @@ export const validateSchema = (schema) => (req, res, next) => {
     next();
 };
 
+
+// Valida los parámetros de la URL (?page=…). En Express 5 req.query es de solo lectura,
+// así que el resultado validado queda en req.validatedQuery.
+export const validateQuery = (schema) => (req, res, next) => {
+    const result = schema.safeParse(req.query ?? {});
+    if (!result.success) {
+        return res.status(400).json({
+            message: result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`).join('; '),
+            code: 'INVALID_QUERY',
+        });
+    }
+    req.validatedQuery = result.data;
+    next();
+};

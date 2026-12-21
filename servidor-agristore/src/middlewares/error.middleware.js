@@ -27,6 +27,10 @@ export const errorHandler = (err, req, res, next) => {
         status = 400; code = 'INVALID_ID'; message = 'Identificador no válido';
     } else if (err.name === 'ValidationError') {
         status = 400; code = 'VALIDATION_ERROR';
+    } else if (err.code === 11000) {
+        // Índice único: el valor ya existe (correo, MAC, nombre de categoría…)
+        status = 409; code = 'DUPLICATE';
+        message = `Ya existe un registro con ese valor${err.keyValue ? ` (${Object.keys(err.keyValue).join(', ')})` : ''}`;
     } else if (err.name === 'CorsError') {
         status = 403; code = 'CORS_NOT_ALLOWED';
     } else if (err.name === 'MongooseServerSelectionError' || err.name === 'MongoServerSelectionError') {

@@ -81,5 +81,9 @@ export const cleanup = async () => {
     await db.collection('estadodispositivos').deleteMany({ macAddress: macs });
     await db.collection('historialacciones').deleteMany({ macAddress: macs });
     await db.collection('lecturas').deleteMany({ mac: macs });
-    await db.collection('categories').deleteMany({ name: new RegExp(`^TEST-${RUN}-`) });
+    const nombres = new RegExp(`^TEST-${RUN}-`);
+    await db.collection('ventas').deleteMany({ user: { $in: ids } });
+    await db.collection('products').deleteMany({ name: nombres });
+    await db.collection('marcas').deleteMany({ name: nombres });
+    await db.collection('categories').deleteMany({ name: nombres });
 };

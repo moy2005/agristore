@@ -1,203 +1,106 @@
-import Product from './producto.model.js';
 import mongoose from 'mongoose';
-import { logger } from '../../libs/logger.js';
+import Product from './producto.model.js';
+import { ORDENES } from './productos.schema.js';
+import { resolverPaginacion, enviarPagina } from '../../libs/paginacion.js';
 
-export const getProducts = async (req, res) => {
-    try {
-        const products = await Product.find({})
-            .populate('category') // Poblamos la categoría
-            .populate('marca'); // Poblamos la marca
-        res.json(products);
-    } catch (error) {
-        return res.status(500).json({ message: "Hubo un fallo al obtener productos" });
-    }
+const POPULATE = [
+    { path: 'category', select: 'name description' },
+    { path: 'marca', select: 'name description' },
+];
+
+const notFound = (res) => res.status(404).json({ message: 'Producto no encontrado', code: 'PRODUCT_NOT_FOUND' });
+
+// Verifica que existan la categoría y la marca indicadas (si vienen en el cuerpo)
+const validarReferencias = async ({ category, marca }) => {
+    if (category && !(await mongoose.model('Category').exists({ _id: category }))) return 'Categoría no encontrada';
+    if (marca && !(await mongoose.model('Marca').exists({ _id: marca }))) return 'Marca no encontrada';
+    return null;
 };
 
-export const createProduct = async (req, res) => {
-    try {
-        if (req.user.role !== 'admin') {
-            return res.status(403).json({ message: "Acción no permitida. Solo para administradores." });
-        }
+// Catálogo público con búsqueda, filtros, orden y paginación opcional
+export const getProducts = async (req, res) => {
+    const { q, category, marca, minPrice, maxPrice, inStock, sort, page, limit } = req.validatedQuery;
 
-        const { name, description, price, stock, images, category, marca } = req.body;
-
-        // Validar categoría
-        const existingCategory = await mongoose.model('Category').findById(category);
-        if (!existingCategory) {
-            return res.status(404).json({ message: "Categoría no encontrada" });
-        }
-
-        // Validar marca
-        const existingMarca = await mongoose.model('Marca').findById(marca);
-        if (!existingMarca) {
-            return res.status(404).json({ message: "Marca no encontrada" });
-        }
-
-        const newProduct = new Product({
-            name,
-            description,
-            price,
-            stock,
-            images, 
-            user: req.user.id,
-            category: existingCategory._id,
-            marca: existingMarca._id, // Relación con la marca
-        });
-
-        const savedProduct = await newProduct.save();
-        res.status(201).json(savedProduct);
-    } catch (error) {
-        logger.error({ err: error }, "Error al crear producto");
-        return res.status(500).json({ message: "Hubo un fallo al crear el producto" });
+    const filtro = {};
+    if (q) filtro.$text = { $search: q };
+    if (category) filtro.category = category;
+    if (marca) filtro.marca = marca;
+    if (minPrice !== undefined || maxPrice !== undefined) {
+        filtro.price = {};
+        if (minPrice !== undefined) filtro.price.$gte = minPrice;
+        if (maxPrice !== undefined) filtro.price.$lte = maxPrice;
     }
+    if (inStock === 'true') filtro.stock = { $gt: 0 };
+
+    // Con búsqueda de texto, por defecto se ordena por relevancia
+    const orden = sort ? ORDENES[sort] : q ? { score: { $meta: 'textScore' }, _id: 1 } : ORDENES.recientes;
+    const pag = resolverPaginacion({ page, limit });
+
+    const [items, total] = await Promise.all([
+        Product.find(filtro, q ? { score: { $meta: 'textScore' } } : {})
+            .sort(orden)
+            .skip(pag.skip)
+            .limit(pag.limit)
+            .populate(POPULATE)
+            .lean(),
+        Product.countDocuments(filtro),
+    ]);
+
+    enviarPagina(res, items, total, pag);
 };
 
 export const getProduct = async (req, res) => {
-    try {
-        const product = await Product.findById(req.params.id)
-            .populate('category')
-            .populate('marca');
-        if (!product) return res.status(404).json({ message: 'Producto no encontrado' });
-        res.json(product);
-    } catch (error) {
-        return res.status(404).json({ message: "Producto no encontrado" });
-    }
+    const product = await Product.findById(req.params.id).populate(POPULATE).lean();
+    if (!product) return notFound(res);
+    res.json(product);
+};
+
+export const createProduct = async (req, res) => {
+    const error = await validarReferencias(req.body);
+    if (error) return res.status(404).json({ message: error });
+
+    const product = await Product.create({ ...req.body, user: req.user.id });
+    res.status(201).json(product);
+};
+
+export const updateProduct = async (req, res) => {
+    const error = await validarReferencias(req.body);
+    if (error) return res.status(404).json({ message: error });
+
+    const product = await Product.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true }).populate(POPULATE);
+    if (!product) return notFound(res);
+    res.json(product);
 };
 
 export const deleteProduct = async (req, res) => {
-    try {
-        if (req.user.role !== 'admin') {
-            return res.status(403).json({ message: "Acción no permitida. Solo para administradores." });
-        }
-
-        const product = await Product.findByIdAndDelete(req.params.id);
-        if (!product) return res.status(404).json({ message: 'Producto no encontrado' });
-        return res.sendStatus(204);
-    } catch (error) {
-        return res.status(401).json({ message: "Producto no encontrado" });
-    }
+    const product = await Product.findByIdAndDelete(req.params.id);
+    if (!product) return notFound(res);
+    res.sendStatus(204);
 };
 
-/*
-export const updateProduct = async (req, res) => {
-    try {
-        if (req.user.role !== 'admin') {
-            return res.status(403).json({ message: "Acción no permitida. Solo para administradores." });
-        }
-
-        const { category, marca } = req.body;
-
-        // Validar si la nueva categoría existe
-        if (category) {
-            const existingCategory = await mongoose.model('Category').findById(category);
-            if (!existingCategory) {
-                return res.status(404).json({ message: "Categoría no encontrada" });
-            }
-        }
-
-        // Validar si la nueva marca existe
-        if (marca) {
-            const existingMarca = await mongoose.model('Marca').findById(marca);
-            if (!existingMarca) {
-                return res.status(404).json({ message: "Marca no encontrada" });
-            }
-        }
-
-        const product = await Product.findByIdAndUpdate(req.params.id, req.body, { new: true })
-            .populate('category')
-            .populate('marca');
-        if (!product) return res.status(404).json({ message: 'Producto no encontrado' });
-        res.json(product);
-    } catch (error) {
-        return res.status(404).json({ message: "Producto no encontrado" });
-    }
-};
-*/
-
-export const updateProduct = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const { category, marca, ...updateData } = req.body;
-
-        // Verificar si el usuario es administrador
-        if (req.user.role !== 'admin') {
-            return res.status(403).json({ message: "Acción no permitida. Solo para administradores." });
-        }
-
-        // Validar si la nueva categoría existe
-        if (category) {
-            const existingCategory = await mongoose.model('Category').findById(category);
-            if (!existingCategory) {
-                return res.status(404).json({ message: "Categoría no encontrada" });
-            }
-        }
-
-        // Validar si la nueva marca existe
-        if (marca) {
-            const existingMarca = await mongoose.model('Marca').findById(marca);
-            if (!existingMarca) {
-                return res.status(404).json({ message: "Marca no encontrada" });
-            }
-        }
-
-        // Actualizar el producto
-        const product = await Product.findByIdAndUpdate(id, updateData, { new: true })
-            .populate('category')
-            .populate('marca');
-
-        if (!product) {
-            return res.status(404).json({ message: 'Producto no encontrado' });
-        }
-
-        res.json(product);
-    } catch (error) {
-        return res.status(500).json({ message: error.message });
-    }
-};
-
+// Una reseña por cliente y producto: si ya existe, se actualiza. El promedio lo calcula el servidor.
 export const addReview = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const { rating, comment } = req.body;
-
-        // Verificar si el usuario es un cliente
-        if (req.user.role !== 'cliente') {
-            return res.status(403).json({ message: "Acción no permitida. Solo para clientes." });
-        }
-
-        // Crear la nueva reseña
-        const newReview = {
-            user: req.user.id, // El ID del usuario que hace la reseña
-            rating,
-            comment,
-            createdAt: new Date()
-        };
-
-        // Obtener el producto actual
-        const product = await Product.findById(id);
-
-        if (!product) {
-            return res.status(404).json({ message: 'Producto no encontrado' });
-        }
-
-        // Agregar la nueva reseña al producto
-        product.reviews.push(newReview);
-
-        // Calcular el nuevo rating promedio
-        const totalRatings = product.reviews.reduce((sum, review) => sum + review.rating, 0);
-        const averageRating = totalRatings / product.reviews.length;
-
-        // Actualizar el rating promedio del producto
-        product.rating = averageRating;
-
-        // Guardar el producto actualizado
-        await product.save();
-
-        // Opcional: Populate para obtener detalles del usuario
-        const updatedProduct = await Product.findById(id).populate('reviews.user');
-
-        res.json(updatedProduct);
-    } catch (error) {
-        return res.status(500).json({ message: error.message });
+    if (req.user.role !== 'cliente') {
+        return res.status(403).json({ message: 'Solo los clientes pueden escribir reseñas', code: 'FORBIDDEN' });
     }
+
+    const { rating, comment } = req.body;
+    const product = await Product.findById(req.params.id);
+    if (!product) return notFound(res);
+
+    const autor = await mongoose.model('User').findById(req.user.id).select('realName lastName').lean();
+    const userName = autor ? `${autor.realName} ${autor.lastName?.charAt(0) ?? ''}.`.trim() : 'Cliente';
+
+    const existente = product.reviews.find((review) => String(review.user) === req.user.id);
+    if (existente) {
+        Object.assign(existente, { rating, comment, userName, createdAt: new Date() });
+    } else {
+        product.reviews.push({ user: req.user.id, userName, rating, comment });
+    }
+
+    const suma = product.reviews.reduce((total, review) => total + review.rating, 0);
+    product.rating = Math.round((suma / product.reviews.length) * 10) / 10;
+    await product.save();
+
+    res.status(existente ? 200 : 201).json(product);
 };

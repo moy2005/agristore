@@ -1,19 +1,52 @@
-import { z } from 'zod'; 
+import { z } from 'zod';
+import { objectIdRule, paginacionSchema } from '../../libs/paginacion.js';
 
+const precio = z.coerce.number({ error: 'El precio es requerido' }).finite().min(0, { message: 'El precio no puede ser negativo' }).max(10_000_000);
+const stock = z.coerce.number({ error: 'El stock es requerido' }).int({ message: 'El stock debe ser entero' }).min(0, { message: 'El stock no puede ser negativo' }).max(1_000_000);
+// El formulario del panel envía casillas de imagen vacías: se descartan antes de validar
+const imagenes = z.preprocess(
+    (value) => (Array.isArray(value) ? value.filter((url) => !(typeof url === 'string' && url.trim() === '')) : value),
+    z.array(z.string().trim().url({ message: 'Cada imagen debe ser una URL' }).max(500)).max(10),
+);
+
+// El formulario de edición reenvía la categoría y la marca pobladas ({ _id, name }): se toma el _id
+const referencia = (campo) =>
+    z.preprocess((value) => (value && typeof value === 'object' && '_id' in value ? String(value._id) : value), objectIdRule(campo));
+
+// Solo estos campos se pueden escribir: rating y reseñas los calcula el servidor
 export const createProductSchema = z.object({
-    name: z.string({ error: 'El nombre es requerido' }),
-    description: z.string({ error: 'La descripción debe ser String' }),
-    category: z.string({ error: 'La categoría es requerida' }),
-    price: z.number({ error: 'El precio es requerido' }),
-    stock: z.number({ error: 'El stock es requerido' }),
-    images: z.array(z.string()).optional(),
-    marca: z.string({ error: 'La marca es requerida' }),
-    rating: z.number().default(0),
-    reviews: z.array(z.object({
-        user: z.string({ error: 'El usuario es requerido' }),
-        rating: z.number({ error: 'La calificación es requerida' }),
-        comment: z.string({ error: 'El comentario es requerido' }),
-        createdAt: z.date().default(new Date()),
-    })).optional(),
+    name: z.string({ error: 'El nombre es requerido' }).trim().min(2).max(120),
+    description: z.string({ error: 'La descripción es requerida' }).trim().min(2).max(5000),
+    category: referencia('La categoría'),
+    marca: referencia('La marca'),
+    price: precio,
+    stock,
+    images: imagenes.optional(),
 });
 
+export const updateProductSchema = createProductSchema.partial();
+
+export const reviewSchema = z.object({
+    rating: z.coerce.number({ error: 'La calificación es requerida' }).int().min(1, { message: 'La calificación va de 1 a 5' }).max(5, { message: 'La calificación va de 1 a 5' }),
+    comment: z.string({ error: 'El comentario es requerido' }).trim().min(3, { message: 'El comentario es muy corto' }).max(1000),
+});
+
+export const ORDENES = {
+    recientes: { createdAt: -1 },
+    precio_asc: { price: 1, _id: 1 },
+    precio_desc: { price: -1, _id: 1 },
+    mejor_valorados: { rating: -1, _id: 1 },
+    nombre: { name: 1, _id: 1 },
+};
+
+// GET /products?q=&category=&marca=&minPrice=&maxPrice=&inStock=true&sort=&page=&limit=
+export const listProductsQuerySchema = z.object({
+    q: z.string().trim().max(100).optional(),
+    category: objectIdRule('La categoría').optional(),
+    marca: objectIdRule('La marca').optional(),
+    minPrice: z.coerce.number().min(0).optional(),
+    maxPrice: z.coerce.number().min(0).optional(),
+    inStock: z.enum(['true', 'false']).optional(),
+    sort: z.enum(Object.keys(ORDENES)).optional(),
+    ...paginacionSchema,
+});

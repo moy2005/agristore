@@ -1,12 +1,30 @@
 import mongoose from "mongoose";
 
+// Reseña de un cliente. Se guarda el nombre visible (nombre + inicial del apellido)
+// para mostrarla sin exponer los datos personales del usuario.
+const reviewSchema = new mongoose.Schema(
+    {
+        user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+        userName: { type: String, trim: true, maxlength: 60 },
+        rating: { type: Number, required: true, min: 1, max: 5 },
+        comment: { type: String, required: true, trim: true, maxlength: 1000 },
+        createdAt: { type: Date, default: Date.now },
+    },
+    { _id: true },
+);
+
 const productSchema = new mongoose.Schema(
     {
-        name: { type: String, required: true },
-        description: { type: String, required: true },
-        price: { type: Number, required: true },
-        stock: { type: Number, required: true },
-        images: { type: [String], optional: true },
+        name: { type: String, required: true, trim: true, maxlength: 120 },
+        description: { type: String, required: true, trim: true, maxlength: 5000 },
+        price: { type: Number, required: true, min: 0 },
+        stock: {
+            type: Number,
+            required: true,
+            min: 0,
+            validate: { validator: Number.isInteger, message: 'El stock debe ser un número entero' },
+        },
+        images: { type: [String], default: [] },
         user: {
             type: mongoose.Schema.Types.ObjectId,
             ref: 'User',
@@ -22,22 +40,26 @@ const productSchema = new mongoose.Schema(
             ref: 'Marca',
             required: true,
         },
-        rating: { type: Number, default: 0 }, // Calificación promedio
-        reviews: [
-            {
-                user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-                rating: { type: Number, required: true },
-                comment: { type: String, required: true },
-                createdAt: { type: Date, default: Date.now }
-            }
-        ]
+        // Promedio de las reseñas, lo calcula el servidor
+        rating: { type: Number, default: 0, min: 0, max: 5 },
+        reviews: { type: [reviewSchema], default: [] },
     },
-    
     {
         timestamps: true,
+        toJSON: {
+            transform: (doc, ret) => {
+                delete ret.__v;
+                return ret;
+            },
+        },
     }
 );
 
+// Búsqueda por texto (nombre pesa más que la descripción) y filtros del catálogo
+productSchema.index({ name: 'text', description: 'text' }, { weights: { name: 5, description: 1 }, default_language: 'spanish', name: 'productos_texto' });
+productSchema.index({ category: 1, price: 1 });
+productSchema.index({ marca: 1 });
+productSchema.index({ price: 1 });
+productSchema.index({ createdAt: -1 });
 
 export default mongoose.model('Product', productSchema);
-
