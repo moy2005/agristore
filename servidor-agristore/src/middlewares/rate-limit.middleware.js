@@ -25,6 +25,9 @@ export const loginLimiter = limiter(15, 10, 'Demasiados intentos de inicio de se
     skipSuccessfulRequests: true,
 });
 
+// Renovación de la sesión (una cada 15 minutos por pestaña en uso normal)
+export const sessionLimiter = limiter(15, 60, 'Demasiadas renovaciones de sesión. Espera unos minutos.');
+
 // Registro, códigos de verificación y palabra secreta
 export const authLimiter = limiter(15, 20, 'Demasiados intentos. Espera 15 minutos.');
 

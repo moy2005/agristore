@@ -94,7 +94,7 @@ describe('validación y autenticación', () => {
 
     it('un token alterado responde 401', async () => {
         const { status, body } = await request('GET', '/profile', {
-            headers: { Authorization: 'Bearer eyJhbGciOiJIUzI1NiJ9.eyJpZCI6IjEifQ.firma-falsa' },
+            headers: { Cookie: 'access=eyJhbGciOiJIUzI1NiJ9.eyJpZCI6IjEifQ.firma-falsa' },
         });
         assert.equal(status, 401);
         assert.equal(body.code, 'INVALID_TOKEN');

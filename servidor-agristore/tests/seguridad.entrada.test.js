@@ -55,7 +55,7 @@ describe('límite de intentos', () => {
     it('bloquea el inicio de sesión tras 10 intentos fallidos', async () => {
         const body = { email: testEmail('fuerza-bruta'), password: 'Incorrecta@1' };
         for (let i = 0; i < 10; i++) {
-            assert.equal((await request('POST', '/login', { body })).status, 400);
+            assert.equal((await request('POST', '/login', { body })).status, 401);
         }
         const bloqueado = await request('POST', '/login', { body });
         assert.equal(bloqueado.status, 429);

@@ -16,7 +16,8 @@ import mongoose from 'mongoose';
 import { connectDB } from '../src/db/connection.js';
 
 const { EJSON } = mongoose.mongo.BSON;
-const OMITIR = new Set(['sessions']);
+// Sesiones: datos temporales que no tiene sentido restaurar
+const OMITIR = new Set(['sessions', 'sesiones']);
 
 const { values } = parseArgs({ options: { salida: { type: 'string', default: 'respaldos' } } });
 

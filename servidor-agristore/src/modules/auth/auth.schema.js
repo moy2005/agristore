@@ -96,12 +96,6 @@ export const resetPasswordSchema = z.object({
     newPassword: passwordRule,
 });
 
-// Código de verificación enviado por correo
-export const verifyCodeSchema = z.object({
-    email: z.string({ error: 'El correo es requerido' }).email({ message: 'Correo inválido' }),
-    code: z.string({ error: 'El código es requerido' }).min(4).max(12),
-});
-
 // Actualización de perfil o de usuario. Todos los campos son opcionales;
 // los textos vacíos se tratan como "sin cambios" (así los envía el formulario de perfil).
 const optionalText = (schema) =>

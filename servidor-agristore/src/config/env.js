@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 
 dotenv.config({ quiet: true });
 
-const required = ['MONGODB_URI', 'TOKEN_SECRET', 'GMAIL_USER', 'GMAIL_PASS', 'MQTT_URL', 'MQTT_USERNAME', 'SESSION_SECRET'];
+const required = ['MONGODB_URI', 'TOKEN_SECRET', 'GMAIL_USER', 'GMAIL_PASS', 'MQTT_URL', 'MQTT_USERNAME'];
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length) {
     throw new Error(`Faltan variables de entorno: ${missing.join(', ')} (ver .env.example)`);
@@ -14,7 +14,6 @@ export const NODE_ENV = process.env.NODE_ENV || 'development';
 
 export const MONGODB_URI = process.env.MONGODB_URI;
 export const TOKEN_SECRET = process.env.TOKEN_SECRET;
-export const SESSION_SECRET = process.env.SESSION_SECRET;
 
 // Cuenta de Gmail para enviar correos (contraseña de aplicación)
 export const GMAIL_USER = process.env.GMAIL_USER;
