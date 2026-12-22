@@ -1,7 +1,36 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
+// Genera dist/_redirects para Netlify: /api/* se reenvía al servidor (mismo origen para las
+// cookies de sesión) y el resto de rutas sirve index.html. API_ORIGIN no empieza por VITE_,
+// así que no entra en el bundle; se configura en las variables de entorno de Netlify.
+function redireccionesNetlify(apiOrigin) {
+  return {
+    name: 'redirecciones-netlify',
+    apply: 'build',
+    generateBundle() {
+      const lineas = []
+      if (apiOrigin) {
+        lineas.push(`/api/*  ${apiOrigin.replace(/\/+$/, '')}/api/:splat  200`)
+      } else {
+        this.warn('API_ORIGIN no está definido: el build no reenviará /api al servidor')
+      }
+      lineas.push('/*  /index.html  200')
+      this.emitFile({ type: 'asset', fileName: '_redirects', source: lineas.join('\n') + '\n' })
+    },
+  }
+}
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  return {
+    plugins: [react(), redireccionesNetlify(env.API_ORIGIN)],
+    server: {
+      // En desarrollo /api va al servidor local: el navegador ve un solo origen,
+      // igual que en producción, y las cookies httpOnly con SameSite=Lax funcionan.
+      proxy: {
+        '/api': { target: 'http://localhost:4000', changeOrigin: true },
+      },
+    },
+  }
 })

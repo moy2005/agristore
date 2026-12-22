@@ -25,9 +25,8 @@ export const ESTADOS_PEDIDO = {
 
 // Mensaje legible de un error del API
 export const mensajeDeError = (error, porDefecto = 'Ocurrió un error. Intenta de nuevo') => {
-    const data = error?.response?.data;
-    if (Array.isArray(data)) return data.join('. ');
-    return data?.message || porDefecto;
+    // El API responde siempre { message, code } (y errors[] en las validaciones)
+    return error?.response?.data?.message || porDefecto;
 };
 
 // Lee el total de una respuesta paginada (cabecera X-Total-Count)

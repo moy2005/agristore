@@ -1,235 +1,118 @@
-import { createContext, useState, useContext, useEffect } from "react";
+/* eslint-disable react-refresh/only-export-components -- el hook vive junto a su proveedor */
+// Estado de la sesión en pantalla. La sesión real está en cookies httpOnly del servidor:
+// aquí solo se guardan los datos públicos del usuario para mostrar la interfaz.
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
-  registerRequest,
-  loginRequest,
-  verifyTokenRequest,
-  verifyEmailRequest,
-  getUsersRequest,
-  getUserRequest,
-  updateUserRequest,
-  deleteUserRequest,
-} from "../api/auth.js";
+    registerRequest,
+    loginRequest,
+    logoutRequest,
+    verifyTokenRequest,
+    getUsersRequest,
+    getUserRequest,
+    updateUserRequest,
+    deleteUserRequest,
+} from '../api/auth.js';
+import { mensajeDeError } from '../lib/formato.js';
 
-
-export const AuthContext = createContext();
+export const AuthContext = createContext(null);
 
 export const useAuth = () => {
-  const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-  return context;
+    const context = useContext(AuthContext);
+    if (!context) throw new Error('useAuth debe usarse dentro de AuthProvider');
+    return context;
 };
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [errors, setErrors] = useState([]);
-  const [loading, setLoading] = useState(true);
+    const [user, setUser] = useState(null);
+    const [errors, setErrors] = useState([]);
+    const [loading, setLoading] = useState(true);
 
-  // Función para registrar un nuevo usuario
-  const signup = async (user, captchaToken) => {
-    try {
-      const res = await registerRequest(user, captchaToken);
-      if (res.data.success) {
+    const verifyToken = useCallback(async () => {
+        try {
+            const res = await verifyTokenRequest();
+            setUser(res.data?.id ? res.data : null);
+        } catch {
+            setUser(null);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    const signup = useCallback(async (datos, captchaToken) => {
+        try {
+            const res = await registerRequest(datos, captchaToken);
+            return { success: Boolean(res.data?.success) };
+        } catch (error) {
+            setErrors([mensajeDeError(error, 'No se pudo completar el registro')]);
+            return { success: false };
+        }
+    }, []);
+
+    const signin = useCallback(async (datos, captchaToken) => {
+        try {
+            setLoading(true);
+            const res = await loginRequest(datos, captchaToken);
+            setUser(res.data);
+        } catch (error) {
+            setErrors([mensajeDeError(error, 'No se pudo iniciar sesión')]);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    const logout = useCallback(async () => {
         setUser(null);
-        return { success: true };
-      }
-    } catch (error) {
-      if (Array.isArray(error.response?.data)) {
-        setErrors(error.response.data);
-      } else {
-        setErrors([error.response?.data?.message || "Error al registrar"]);
-      }
-    }
-  };
+        try {
+            await logoutRequest();
+        } catch {
+            // Aunque falle la red, en pantalla la sesión ya se cerró; las cookies expiran solas
+        }
+    }, []);
 
-  // Función para verificar el correo electrónico
-  const verifyEmail = async (email, code) => {
-    try {
-      if (!email || !code) {
-        return {
-          success: false,
-          message: "Email y código son requeridos",
-        };
-      }
+    const getUsers = useCallback(() => getUsersRequest(), []);
+    const getUser = useCallback(async (id) => (await getUserRequest(id)).data, []);
+    const deleteUser = useCallback(async (id) => (await deleteUserRequest(id)).data, []);
+    const updateUser = useCallback(async (id, datos) => {
+        const res = await updateUserRequest(id, datos);
+        // Si el usuario editó su propio perfil, se refleja de inmediato
+        setUser((actual) => (actual && String(actual.id) === String(id) ? { ...actual, ...res.data, id: actual.id } : actual));
+        return res.data;
+    }, []);
 
-      const res = await verifyEmailRequest(email, code);
-      console.log("Respuesta del servidor en verifyEmail:", res?.data);
+    useEffect(() => {
+        // Versiones anteriores guardaban el JWT en localStorage: se borra si quedó alguno
+        localStorage.removeItem('token');
+        verifyToken();
+        // El cliente HTTP avisa cuando ya no puede renovar la sesión
+        const alExpirar = () => setUser(null);
+        window.addEventListener('sesion:expirada', alExpirar);
+        return () => window.removeEventListener('sesion:expirada', alExpirar);
+    }, [verifyToken]);
 
-      if (res?.data?.success) {
-        return {
-          success: true,
-          message: res.data.message || "Email verificado exitosamente",
-        };
-      }
+    useEffect(() => {
+        if (errors.length === 0) return undefined;
+        const timer = setTimeout(() => setErrors([]), 5000);
+        return () => clearTimeout(timer);
+    }, [errors]);
 
-      return {
-        success: false,
-        message: res?.data?.message || "Código incorrecto o expirado",
-      };
-    } catch (error) {
-      console.error("Error en verifyEmail:", {
-        responseData: error.response?.data,
-        message: error.message,
-        status: error.response?.status,
-      });
+    const value = useMemo(
+        () => ({
+            user,
+            isAuthenticated: Boolean(user),
+            loading,
+            errors,
+            signup,
+            signin,
+            logout,
+            verifyToken,
+            getUsers,
+            getUser,
+            updateUser,
+            deleteUser,
+        }),
+        [user, loading, errors, signup, signin, logout, verifyToken, getUsers, getUser, updateUser, deleteUser],
+    );
 
-      if (error.response?.status === 400) {
-        return {
-          success: false,
-          message: "Código inválido o sesión expirada",
-        };
-      }
-
-      return {
-        success: false,
-        message: error.response?.data?.message || "Error al verificar el código",
-      };
-    }
-  };
-
-  // Función para verificar el token de autenticación
-  const verifyToken = async () => {
-    const token = localStorage.getItem("token");
-    console.log("Iniciando verificación de token:", !!token);
-
-    if (!token) {
-      setLoading(false);
-      setIsAuthenticated(false);
-      setUser(null);
-      return;
-    }
-
-    try {
-      const res = await verifyTokenRequest();
-      console.log("Respuesta de verificación:", res.data);
-
-      if (res.data && res.data.id) {
-        setUser(res.data);
-        setIsAuthenticated(true);
-        console.log("Usuario autenticado:", res.data);
-      } else {
-        console.warn("Respuesta sin datos de usuario:", res.data);
-        localStorage.removeItem("token");
-        setIsAuthenticated(false);
-        setUser(null);
-      }
-    } catch (error) {
-      console.error("Error en verificación:", error);
-      localStorage.removeItem("token");
-      setIsAuthenticated(false);
-      setUser(null);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Función para iniciar sesión
-  const signin = async (data, captchaToken) => {
-    try {
-      setLoading(true);
-      const response = await loginRequest(data, captchaToken);
-      console.log("Respuesta de login:", response.data);
-
-      if (response.data.token) {
-        localStorage.setItem("token", response.data.token);
-        setUser(response.data.user || response.data);
-        setIsAuthenticated(true);
-      }
-    } catch (error) {
-      console.error("Error en signin:", error);
-      setErrors([error.response?.data?.message || "Error al iniciar sesión"]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Función para cerrar sesión
-  const logout = () => {
-    localStorage.removeItem("token");
-    setIsAuthenticated(false);
-    setUser(null);
-  };
-
-  // Función para obtener todos los usuarios
-  const getUsers = async () => {
-    try {
-      return await getUsersRequest(); 
-    } catch (error) {
-      console.error("Error al obtener usuarios:", error);
-      throw error;
-    }
-  };
-
-  // Función para obtener un usuario por su ID
-  const getUser = async (id) => {
-    try {
-      const res = await getUserRequest(id);
-      return res.data;
-    } catch (error) {
-      console.error("Error al obtener el usuario:", error);
-      throw error;
-    }
-  };
-
-  // Función para actualizar un usuario
-  const updateUser = async (id, userData) => {
-    try {
-      const res = await updateUserRequest(id, userData);
-      return res.data;
-    } catch (error) {
-      console.error("Error al actualizar el usuario:", error);
-      throw error;
-    }
-  };
-
-  // Función para eliminar un usuario
-  const deleteUser = async (id) => {
-    try {
-      const res = await deleteUserRequest(id);
-      return res.data;
-    } catch (error) {
-      console.error("Error al eliminar el usuario:", error);
-      throw error;
-    }
-  };
-
-  useEffect(() => {
-    console.log("AuthProvider montado - verificando token");
-    verifyToken();
-  }, []);
-
-  useEffect(() => {
-    if (errors.length > 0) {
-      const timer = setTimeout(() => {
-        setErrors([]);
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [errors]);
-
-  return (
-    <AuthContext.Provider
-      value={{
-        signup,
-        signin,
-        logout,
-        loading,
-        user,
-        verifyEmail,
-        isAuthenticated,
-        errors,
-        verifyToken,
-        getUsers,
-        getUser,
-        updateUser,
-        deleteUser,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
+    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
-
