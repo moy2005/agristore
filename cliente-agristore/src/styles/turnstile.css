@@ -13,3 +13,25 @@
     color: #b42318;
     text-align: center;
 }
+
+.turnstile-aviso {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+/* Acceso, registro y recuperación tienen fondo oscuro */
+.fondo .turnstile-aviso {
+    color: #fff;
+}
+
+.turnstile-aviso:empty {
+    display: none;
+}
+
+/* Mientras se verifica o se envía, el botón se ve ocupado */
+.submit-button:disabled {
+    opacity: 0.75;
+    cursor: progress;
+    transform: none;
+}

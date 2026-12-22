@@ -210,7 +210,7 @@
 }
 
 .login-box {
-    animation: fadeIn 0.8s ease-in-out;
+    animation: fadeIn 0.25s ease-out;
 }
 
 /* Diseño Responsivo */

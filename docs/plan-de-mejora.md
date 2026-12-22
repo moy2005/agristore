@@ -18,9 +18,22 @@
 | 6 Tienda | ✅ | `npm run seed` (8 categorías, 8 marcas y 35 productos con ficha técnica), carrito persistente, pago simulado, pedidos en transacción (precio y envío del servidor), Mis pedidos, gestión de pedidos con estados e historial, cancelación que devuelve el stock, reportes (ingresos por mes, más vendidos, stock bajo), contacto propio con Turnstile y campo trampa, y bandeja de mensajes. Los pedidos reemplazan la compra individual. **Imágenes:** ilustraciones propias por categoría en `/img/productos` en lugar de Cloudinary (sin cuenta extra y servidas por la CDN de Netlify); las fotos reales se cargan desde el panel |
 | 7 Frontend | ✅ | Sesión en cookies httpOnly con renovación rotativa y revocación (sin `localStorage` ni `express-session`), errores `{ message, code }` en todo el API, React 19 y Vite 8, rutas `/cuenta/*` y `/admin/*` con carga diferida, páginas 404, de error y sin acceso, un solo cliente HTTP, contextos CRUD con una fábrica común, 9 dependencias menos, sin CDN y lint en cero. **Pasa a la fase 8:** TanStack Query, formularios con esquemas zod compartidos y carpetas por *feature* (cada página se rehace ahí, así no se reescribe dos veces); alta de usuarios desde el panel; quitar `react-toastify` y unificar los iconos con el sistema de diseño |
 
+### Rendimiento: se revisa en cada fase
+
+La velocidad no se deja para el final. Cada fase que toca el cliente mide antes de integrarse:
+
+| Qué | Límite | Hoy |
+|---|---|---|
+| JavaScript inicial (gzip) | 160 kB; meta de la fase 8: 120 kB | 156 kB |
+| Respuesta al pulsar un botón | Inmediata: el botón dice qué está haciendo | Acceso, registro, recuperación y contacto |
+| Datos por página | Solo lo que se muestra | Portada y menú corregidos |
+
+Hecho: carga diferida por página, sin CDN, verificación de Cloudflare por adelantado y menú sin descargar el catálogo. **Pasa a la fase 8**, junto con el rediseño: fuentes en woff2 (hoy hay 11 declaradas y varias sin uso), imágenes en WebP/AVIF con tamaño fijo, iconos de la portada que apuntan a `/images/*.svg` inexistentes y caché de peticiones con TanStack Query. **Queda en la fase 11:** Lighthouse en CI, caché de `assets/*` y revisión final en móvil.
+
 Notas técnicas:
 - Cuando se agregue la CSP del cliente en Netlify (fase 12), debe permitir `https://challenges.cloudflare.com` en `script-src` y `frame-src`, o el widget de Turnstile no carga.
 - El rate limit usa memoria por instancia; en Vercel cada instancia cuenta por separado. Si hiciera falta un límite global, se puede pasar a un store en MongoDB.
+- Turnstile usa claves de prueba en desarrollo (`.env.development.local` en el cliente y `TURNSTILE_SECRET_KEY` en el servidor). En Vercel va la clave real; el servidor rechaza las de prueba en producción.
 - Al publicar en Netlify (fase 12) hay que definir `API_ORIGIN` con la URL del servidor: el build genera `dist/_redirects` con el reenvío de `/api/*`. Sin esa variable el sitio carga, pero no llega al API.
 
 ## 0. Diagnóstico (lo que se encontró)

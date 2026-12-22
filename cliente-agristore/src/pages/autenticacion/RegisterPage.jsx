@@ -1,12 +1,16 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useAuth } from "../../context/AuthContext";
 import { useNavigate, Link } from "react-router-dom";
 import { FaUser, FaEnvelope, FaLock, FaPhone, FaEye, FaEyeSlash, FaKey } from "react-icons/fa";
-import { ToastContainer, toast } from "react-toastify";
+import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "../../styles/register.css";
 import Turnstile from "../../components/seguridad/Turnstile";
+import { useCaptcha } from "../../hooks/useCaptcha";
+import { mensajeDeError } from "../../lib/formato";
+
+const TEXTO_BOTON = { listo: "Registrar", verificando: "Verificando…", enviando: "Creando tu cuenta…" };
 
 function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -21,8 +25,7 @@ function RegisterPage() {
 
   const { signup, isAuthenticated, errors: registerErrors } = useAuth();
   const navigate = useNavigate();
-  const [captchaToken, setCaptchaToken] = useState(null);
-  const captchaRef = useRef(null);
+  const { captchaRef, estado, enviar } = useCaptcha();
 
   // Mostrar errores del servidor usando toastify
   useEffect(() => {
@@ -56,14 +59,13 @@ function RegisterPage() {
   // Modificar el onSubmit para el nuevo flujo sin verificación
   const onSubmit = async (values) => {
     try {
-      const result = await signup(values, captchaToken);
-      captchaRef.current?.reset();
+      const result = await enviar((token) => signup(values, token));
       if (result?.success) {
         toast.success("¡Registro exitoso! Ahora puedes iniciar sesión.");
         navigate("/login");
       }
     } catch (error) {
-      toast.error("Ocurrió un error durante el registro. Inténtalo de nuevo.");
+      toast.error(mensajeDeError(error, "Ocurrió un error durante el registro. Inténtalo de nuevo."));
     }
   };
 
@@ -290,9 +292,9 @@ function RegisterPage() {
               )}
             </div>
 
-            <Turnstile ref={captchaRef} action="register" onToken={setCaptchaToken} />
+            <Turnstile ref={captchaRef} action="register" />
 
-            <button type="submit" className="submit-button" disabled={!captchaToken}>Registrar</button>
+            <button type="submit" className="submit-button" disabled={estado !== "listo"} aria-live="polite">{TEXTO_BOTON[estado]}</button>
           </form>
 
           <p className="register-footer">
@@ -301,20 +303,6 @@ function RegisterPage() {
           </p>
         </div>
       </div>
-      
-      {/* ToastContainer para mostrar notificaciones */}
-      <ToastContainer 
-        position="top-right"
-        autoClose={5000}
-        hideProgressBar={false}
-        newestOnTop
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-        theme="colored"
-      />
     </div>
   );
 }

@@ -26,6 +26,8 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), redireccionesNetlify(env.API_ORIGIN)],
     server: {
+      // Compila la aplicación al arrancar para que la primera visita no espere
+      warmup: { clientFiles: ['./src/main.jsx', './src/components/*.jsx', './src/pages/**/*.jsx'] },
       // En desarrollo /api va al servidor local: el navegador ve un solo origen,
       // igual que en producción, y las cookies httpOnly con SameSite=Lax funcionan.
       proxy: {
