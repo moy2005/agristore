@@ -6,6 +6,20 @@ import mongoose from "mongoose";
 import { MONGODB_URI, NODE_ENV } from "../config/env.js";
 import { logger } from '../libs/logger.js';
 
+// En Vercel conviene fallar pronto; en local y en las pruebas, una red lenta necesita más margen
+const ESPERA_MS = NODE_ENV === "production" ? 10_000 : 40_000;
+
+export const esErrorDeRed = (error) => error?.name === "MongooseServerSelectionError";
+
+// El error de selección trae la topología completa (cientos de líneas): basta el estado de cada nodo
+const resumir = (error) => {
+    if (!esErrorDeRed(error)) return { err: error };
+    const nodos = [...(error.reason?.servers?.values() ?? [])].map(
+        ({ address, type, error: causa }) => `${address}: ${causa?.message ?? type}`,
+    );
+    return { motivo: error.message, nodos };
+};
+
 const cache = globalThis.__agristoreMongo ?? (globalThis.__agristoreMongo = { promise: null });
 
 export const connectDB = () => {
@@ -14,8 +28,7 @@ export const connectDB = () => {
     if (!cache.promise) {
         cache.promise = mongoose
             .connect(MONGODB_URI, {
-                // Las pruebas abren una conexión por archivo a la vez: con red lenta 10 s no alcanzan
-                serverSelectionTimeoutMS: NODE_ENV === "test" ? 40_000 : 10_000,
+                serverSelectionTimeoutMS: ESPERA_MS,
                 maxPoolSize: 10,
             })
             .then((instance) => {
@@ -25,7 +38,7 @@ export const connectDB = () => {
             .catch((error) => {
                 // Se limpia la caché para que la siguiente petición vuelva a intentarlo
                 cache.promise = null;
-                logger.error({ err: error }, "Error al conectar MongoDB");
+                logger.error(resumir(error), "Error al conectar MongoDB");
                 throw error;
             });
     }
