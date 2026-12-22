@@ -3,7 +3,7 @@
 // se guarda en globalThis para no abrir una conexión nueva por petición.
 
 import mongoose from "mongoose";
-import { MONGODB_URI } from "../config/env.js";
+import { MONGODB_URI, NODE_ENV } from "../config/env.js";
 import { logger } from '../libs/logger.js';
 
 const cache = globalThis.__agristoreMongo ?? (globalThis.__agristoreMongo = { promise: null });
@@ -14,7 +14,8 @@ export const connectDB = () => {
     if (!cache.promise) {
         cache.promise = mongoose
             .connect(MONGODB_URI, {
-                serverSelectionTimeoutMS: 10_000,
+                // Las pruebas abren una conexión por archivo a la vez: con red lenta 10 s no alcanzan
+                serverSelectionTimeoutMS: NODE_ENV === "test" ? 40_000 : 10_000,
                 maxPoolSize: 10,
             })
             .then((instance) => {
