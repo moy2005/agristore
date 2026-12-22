@@ -3,28 +3,23 @@ import Product from './producto.model.js';
 import { ORDENES } from './productos.schema.js';
 import { resolverPaginacion, enviarPagina } from '../../libs/paginacion.js';
 
-const POPULATE = [
-    { path: 'category', select: 'name description' },
-    { path: 'marca', select: 'name description' },
-];
+const POPULATE = { path: 'category', select: 'name description' };
 
 const notFound = (res) => res.status(404).json({ message: 'Producto no encontrado', code: 'PRODUCT_NOT_FOUND' });
 
-// Verifica que existan la categoría y la marca indicadas (si vienen en el cuerpo)
-const validarReferencias = async ({ category, marca }) => {
+// Verifica que exista la categoría indicada (si viene en el cuerpo)
+const validarReferencias = async ({ category }) => {
     if (category && !(await mongoose.model('Category').exists({ _id: category }))) return 'Categoría no encontrada';
-    if (marca && !(await mongoose.model('Marca').exists({ _id: marca }))) return 'Marca no encontrada';
     return null;
 };
 
 // Catálogo público con búsqueda, filtros, orden y paginación opcional
 export const getProducts = async (req, res) => {
-    const { q, category, marca, minPrice, maxPrice, inStock, sort, page, limit } = req.validatedQuery;
+    const { q, category, minPrice, maxPrice, inStock, sort, page, limit } = req.validatedQuery;
 
     const filtro = {};
     if (q) filtro.$text = { $search: q };
     if (category) filtro.category = category;
-    if (marca) filtro.marca = marca;
     if (minPrice !== undefined || maxPrice !== undefined) {
         filtro.price = {};
         if (minPrice !== undefined) filtro.price.$gte = minPrice;

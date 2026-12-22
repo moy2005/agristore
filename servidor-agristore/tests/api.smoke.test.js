@@ -69,7 +69,7 @@ describe('manejo de errores', () => {
 });
 
 describe('rutas públicas', () => {
-    for (const path of ['/products', '/categories', '/marcas', '/faqs', '/misiones', '/visiones', '/politicas']) {
+    for (const path of ['/products', '/categories', '/faqs', '/misiones', '/visiones', '/politicas']) {
         it(`GET ${path} responde una lista`, async () => {
             const { status, body } = await request('GET', path);
             assert.equal(status, 200);

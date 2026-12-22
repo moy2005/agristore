@@ -5,7 +5,6 @@ import '../modules/auth/user.model.js';
 import '../modules/auth/password-reset.model.js';
 import '../modules/auth/sesion.model.js';
 import '../modules/catalogo/categoria.model.js';
-import '../modules/catalogo/marca.model.js';
 import '../modules/catalogo/producto.model.js';
 import '../modules/empresa/mision.model.js';
 import '../modules/empresa/politica.model.js';

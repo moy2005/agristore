@@ -2,10 +2,9 @@ import React, { useEffect, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { useProducts } from "../../context/ProductContext";
 import { useCategories } from "../../context/CategoryContext";
-import { useMarcas } from "../../context/MarcaContext";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { FaBox, FaFileAlt, FaTag, FaWarehouse, FaLayerGroup, FaTrademark, FaImage, FaTrash } from "react-icons/fa";
+import { FaBox, FaFileAlt, FaTag, FaWarehouse, FaLayerGroup, FaImage, FaTrash } from "react-icons/fa";
 import "../../styles/productForm.css"; 
 
 function UpdateProductForm() {
@@ -13,7 +12,6 @@ function UpdateProductForm() {
     const navigate = useNavigate();
     const { getProduct, updateProduct, deleteProduct } = useProducts();
     const { categories, getCategories } = useCategories();
-    const { marcas, getMarcas } = useMarcas();
     
     const [product, setProduct] = useState({
         name: "",
@@ -21,7 +19,6 @@ function UpdateProductForm() {
         price: "",
         stock: "",
         category: "",
-        marca: "",
         images: ["", "", "", ""],
     });
 
@@ -43,12 +40,11 @@ function UpdateProductForm() {
         }
     }, [id, getProduct]);
 
-    // Cargar categorías y marcas desde el contexto
+    // Cargar categorías desde el contexto
     useEffect(() => {
         // Carga de apoyo: si falla, la lista queda vacía y la página sigue funcionando
         getCategories().catch(() => {});
-        getMarcas().catch(() => {});
-    }, [getCategories, getMarcas]);
+    }, [getCategories]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -190,29 +186,6 @@ function UpdateProductForm() {
                                 {categories && categories.map((category) => (
                                     <option key={category._id} value={category._id}>
                                         {category.name}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                    </div>
-                    
-                    <div className="input-group">
-                        <label className="input-label">Marca</label>
-                        <div className="input-with-icon">
-                            <div className="input-icon">
-                                <FaTrademark />
-                            </div>
-                            <select
-                                name="marca"
-                                value={product.marca}
-                                onChange={handleChange}
-                                className="input-field"
-                                required
-                            >
-                                <option value="">Seleccionar Marca</option>
-                                {marcas && marcas.map((marca) => (
-                                    <option key={marca._id} value={marca._id}>
-                                        {marca.name}
                                     </option>
                                 ))}
                             </select>

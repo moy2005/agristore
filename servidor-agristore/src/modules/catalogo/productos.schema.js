@@ -20,7 +20,7 @@ const imagenes = z.preprocess(
         .max(10),
 );
 
-// El formulario de edición reenvía la categoría y la marca pobladas ({ _id, name }): se toma el _id
+// El formulario de edición reenvía la categoría poblada ({ _id, name }): se toma el _id
 const referencia = (campo) =>
     z.preprocess((value) => (value && typeof value === 'object' && '_id' in value ? String(value._id) : value), objectIdRule(campo));
 
@@ -29,7 +29,6 @@ export const createProductSchema = z.object({
     name: z.string({ error: 'El nombre es requerido' }).trim().min(2).max(120),
     description: z.string({ error: 'La descripción es requerida' }).trim().min(2).max(5000),
     category: referencia('La categoría'),
-    marca: referencia('La marca'),
     price: precio,
     stock,
     images: imagenes.optional(),
@@ -54,11 +53,10 @@ export const ORDENES = {
     nombre: { name: 1, _id: 1 },
 };
 
-// GET /products?q=&category=&marca=&minPrice=&maxPrice=&inStock=true&sort=&page=&limit=
+// GET /products?q=&category=&minPrice=&maxPrice=&inStock=true&sort=&page=&limit=
 export const listProductsQuerySchema = z.object({
     q: z.string().trim().max(100).optional(),
     category: objectIdRule('La categoría').optional(),
-    marca: objectIdRule('La marca').optional(),
     minPrice: z.coerce.number().min(0).optional(),
     maxPrice: z.coerce.number().min(0).optional(),
     inStock: z.enum(['true', 'false']).optional(),

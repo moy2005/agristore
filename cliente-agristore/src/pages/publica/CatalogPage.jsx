@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { getProductsRequest } from '../../api/products';
 import { useCategories } from '../../context/CategoryContext';
-import { useMarcas } from '../../context/MarcaContext';
 import { mensajeDeError, totalDe } from '../../lib/formato';
 import ProductsGrid from './ProductsGrid';
 import Paginacion from '../../components/tienda/Paginacion';
@@ -23,18 +22,16 @@ const ORDENES = [
 function CatalogPage() {
     const [params, setParams] = useSearchParams();
     const { categories, getCategories } = useCategories();
-    const { marcas, getMarcas } = useMarcas();
     const [datos, setDatos] = useState({ cargando: true, productos: [], total: 0, error: null });
     const [busqueda, setBusqueda] = useState(params.get('q') || '');
 
-    const filtros = Object.fromEntries(['q', 'category', 'marca', 'sort', 'inStock', 'minPrice', 'maxPrice'].map((k) => [k, params.get(k) || '']));
+    const filtros = Object.fromEntries(['q', 'category', 'sort', 'inStock', 'minPrice', 'maxPrice'].map((k) => [k, params.get(k) || '']));
     const pagina = Number(params.get('page')) || 1;
     const clave = params.toString();
 
     useEffect(() => {
         // Carga de apoyo: si falla, la lista queda vacía y la página sigue funcionando
         getCategories().catch(() => {});
-        getMarcas().catch(() => {});
         // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al entrar
     }, []);
 
@@ -91,13 +88,6 @@ function CatalogPage() {
                     <select value={filtros.category} onChange={(e) => actualizar({ category: e.target.value })}>
                         <option value="">Todas</option>
                         {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
-                    </select>
-                </label>
-                <label className="tienda-campo">
-                    <span>Marca</span>
-                    <select value={filtros.marca} onChange={(e) => actualizar({ marca: e.target.value })}>
-                        <option value="">Todas</option>
-                        {marcas.map((m) => <option key={m._id} value={m._id}>{m.name}</option>)}
                     </select>
                 </label>
                 <label className="tienda-campo">

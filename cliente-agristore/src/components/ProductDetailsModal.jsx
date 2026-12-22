@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FaTimes, FaStar, FaBox, FaTags, FaTrademark, FaCalendarAlt, FaInfoCircle, FaUser, FaImages } from 'react-icons/fa';
+import { FaTimes, FaStar, FaBox, FaTags, FaCalendarAlt, FaInfoCircle, FaUser, FaImages } from 'react-icons/fa';
 import { MdAttachMoney, MdOutlineRateReview } from 'react-icons/md';
 import '../styles/productDetailsModal.css';
 
@@ -89,17 +89,6 @@ function ProductDetailsModal({ product, onClose }) {
                   {product.category
                     ? (typeof product.category === "object" && product.category.name
                       ? product.category.name
-                      : "No especificada")
-                    : "No especificada"}
-                </div>
-              </div>
-              
-              <div className="detail-item">
-                <div className="detail-label"><FaTrademark /> Marca:</div>
-                <div className="detail-value">
-                  {product.marca
-                    ? (typeof product.marca === "object" && product.marca.name
-                      ? product.marca.name
                       : "No especificada")
                     : "No especificada"}
                 </div>
