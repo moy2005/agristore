@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import Product from './producto.model.js';
 import { ORDENES } from './productos.schema.js';
 import { resolverPaginacion, enviarPagina } from '../../libs/paginacion.js';
+import { palabrasSinAcentos } from '../../libs/busqueda.js';
 
 const POPULATE = { path: 'category', select: 'name description' };
 
@@ -13,12 +14,23 @@ const validarReferencias = async ({ category }) => {
     return null;
 };
 
+// Todas las palabras deben aparecer en el nombre, la descripción o la categoría
+const filtroSinAcentos = async (q) => {
+    const palabras = palabrasSinAcentos(q);
+    if (!palabras.length) return null;
+    const categorias = await mongoose.model('Category').find({}).select('name').lean();
+    return {
+        $and: palabras.map((palabra) => ({
+            $or: [{ name: palabra }, { description: palabra }, { category: { $in: categorias.filter((c) => palabra.test(c.name)).map((c) => c._id) } }],
+        })),
+    };
+};
+
 // Catálogo público con búsqueda, filtros, orden y paginación opcional
 export const getProducts = async (req, res) => {
     const { q, category, minPrice, maxPrice, inStock, sort, page, limit } = req.validatedQuery;
 
     const filtro = {};
-    if (q) filtro.$text = { $search: q };
     if (category) filtro.category = category;
     if (minPrice !== undefined || maxPrice !== undefined) {
         filtro.price = {};
@@ -27,19 +39,23 @@ export const getProducts = async (req, res) => {
     }
     if (inStock === 'true') filtro.stock = { $gt: 0 };
 
-    // Con búsqueda de texto, por defecto se ordena por relevancia
-    const orden = sort ? ORDENES[sort] : q ? { score: { $meta: 'textScore' }, _id: 1 } : ORDENES.recientes;
     const pag = resolverPaginacion({ page, limit });
+    const buscar = (condiciones, proyeccion, orden) =>
+        Promise.all([
+            Product.find(condiciones, proyeccion).sort(orden).skip(pag.skip).limit(pag.limit).populate(POPULATE).lean(),
+            Product.countDocuments(condiciones),
+        ]);
 
-    const [items, total] = await Promise.all([
-        Product.find(filtro, q ? { score: { $meta: 'textScore' } } : {})
-            .sort(orden)
-            .skip(pag.skip)
-            .limit(pag.limit)
-            .populate(POPULATE)
-            .lean(),
-        Product.countDocuments(filtro),
-    ]);
+    let items, total;
+    if (q) {
+        // Con búsqueda de texto, por defecto se ordena por relevancia
+        const relevancia = { score: { $meta: 'textScore' } };
+        [items, total] = await buscar({ ...filtro, $text: { $search: q } }, relevancia, sort ? ORDENES[sort] : { ...relevancia, _id: 1 });
+        const tolerante = total === 0 ? await filtroSinAcentos(q) : null;
+        if (tolerante) [items, total] = await buscar({ ...filtro, ...tolerante }, {}, ORDENES[sort || 'nombre']);
+    } else {
+        [items, total] = await buscar(filtro, {}, ORDENES[sort || 'recientes']);
+    }
 
     enviarPagina(res, items, total, pag);
 };

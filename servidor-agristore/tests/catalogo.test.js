@@ -92,6 +92,20 @@ describe('productos', () => {
         assert.equal(body[0].name, ctx.urea.name);
     });
 
+    it('la búsqueda ignora acentos, acepta palabras incompletas y encuentra por categoría', async () => {
+        const buscar = async (q, extra = '') => (await request('GET', `/products?q=${encodeURIComponent(q)}${extra}`)).body.map((p) => p._id);
+        const riego = await crearProducto({ name: testName('Válvula xilópalo'), description: 'Producción automática', category: ctx.categoria2 });
+        assert.deepEqual(await buscar('xilopalo'), [riego._id]);
+        assert.deepEqual(await buscar('XILÓP valvu'), [riego._id]);
+        assert.deepEqual(await buscar('xilopalo', `&category=${ctx.categoria}`), []);
+        // Los símbolos se buscan tal cual: no se interpretan como expresión regular
+        for (const q of ['.*', '(a+)+$', '[x', 'xilop.lo', '\\']) {
+            const { status, body } = await request('GET', `/products?q=${encodeURIComponent(q)}`);
+            assert.equal(status, 200, q);
+            assert.ok(!body.some((p) => p._id === riego._id), q);
+        }
+    });
+
     it('pagina con page y limit e informa el total en X-Total-Count', async () => {
         const { body, headers } = await request('GET', `/products?category=${ctx.categoria}&sort=nombre&page=2&limit=1`);
         assert.equal(headers.get('x-total-count'), '2');
