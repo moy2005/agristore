@@ -32,7 +32,7 @@ erDiagram
 | `lecturas` | Lectura | **Time series**: una lectura por minuto como máximo, se borra sola a los 90 días |
 | `historialacciones` | HistorialAcciones | Comandos del panel (con usuario) y acciones reportadas por el dispositivo |
 | `misions`, `visions`, `politicas`, `faqs`, `ubicacions`, `redessociales` | módulo `empresa` | Contenido institucional |
-| `sessions` | connect-mongo | Sesiones del registro con código (temporales) |
+| `sesiones` | Sesion | Una por token de renovación: solo el hash, la familia (dispositivo), si ya se usó o se revocó, IP y navegador |
 
 ## Índices
 
@@ -40,6 +40,7 @@ erDiagram
 |---|---|---|
 | `users` | `email` único | Inicio de sesión. El correo se guarda en minúsculas |
 | `passwordresets` | `tokenHash` único, `user`, `expiresAt` TTL | Validar el enlace y borrarlo al expirar |
+| `sesiones` | `tokenHash` único, `user`, `familia`, `expiresAt` TTL | Renovar, revocar y borrar al expirar |
 | `products` | texto `name` (peso 5) + `description`, en español | `GET /products?q=` |
 | `products` | `{ category, price }`, `marca`, `price`, `createdAt` | Filtros y orden del catálogo |
 | `pedidos` | `numero` único, `{ user, createdAt }`, `{ estado, createdAt }`, `items.product` | Mis pedidos, panel por estado y reportes |
@@ -98,5 +99,5 @@ Atlas M0 no hace respaldos automáticos: conviene ejecutar `db:respaldo` contra 
 | Enlaces de restablecimiento | 30 minutos (TTL) |
 | Mensajes de contacto | 1 año (TTL) |
 | Pedidos | Indefinida (registro de ventas) |
-| Sesiones del registro | según connect-mongo |
+| Sesiones | 7 días sin renovarse (TTL) |
 | Resto | Indefinida |
