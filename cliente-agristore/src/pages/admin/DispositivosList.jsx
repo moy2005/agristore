@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import '../../styles/tableProducts.css';
 import instance from '../../api/axios'; // Ajusta la ruta según la ubicación de tu archivo axios.js
 
 function DispositivosList() {
@@ -10,11 +11,9 @@ function DispositivosList() {
         const fetchDispositivos = async () => {
           try {
             const response = await instance.get('/dispositivos'); // Usa la ruta correcta
-            console.log("Respuesta de la API:", response.data); // Verifica la estructura de la respuesta
             setDispositivos(response.data);
             setLoading(false);
           } catch (error) {
-            console.error("Error al obtener dispositivos:", error);
             setError(error.message);
             setLoading(false);
           }

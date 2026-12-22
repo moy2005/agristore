@@ -9,14 +9,13 @@ import { logger } from "./libs/logger.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import helmet from "helmet";
-import session from "express-session";
-import MongoStore from "connect-mongo";
 import { connectDB, ensureDB } from "./db/connection.js";
 import { notFound, errorHandler } from "./middlewares/error.middleware.js";
+import { normalizarErrores } from "./middlewares/formato-error.middleware.js";
 import { apiLimiter } from "./middlewares/rate-limit.middleware.js";
 import { blockMongoOperators } from "./middlewares/sanitize.middleware.js";
 import saludRoutes from "./modules/salud/salud.routes.js";
-import { FRONTEND_URL, SESSION_SECRET } from "./config/env.js";
+import { FRONTEND_URL } from "./config/env.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import productRoutes from "./modules/catalogo/productos.routes.js";
 import pedidosRoutes from "./modules/pedidos/pedidos.routes.js";
@@ -43,6 +42,9 @@ app.set("trust proxy", 1);
 
 // Cabeceras de seguridad (oculta X-Powered-By, nosniff, HSTS, CSP restrictiva para JSON, etc.)
 app.use(helmet());
+
+// Toda respuesta de error sale como { message, code }
+app.use(normalizarErrores);
 
 // CORS: orígenes permitidos desde FRONTEND_URL (separados por comas)
 const allowedOrigins = FRONTEND_URL.split(",").map((o) => o.trim()).filter(Boolean);
@@ -103,27 +105,6 @@ app.use("/api", saludRoutes);
 
 // Conexión a la base de datos antes de cualquier ruta (necesario en serverless)
 app.use(ensureDB);
-
-// Configuración de la sesión
-app.use(
-  session({
-    secret: SESSION_SECRET,
-    resave: false,
-    saveUninitialized: false,
-    store: MongoStore.create({
-      // Reutiliza la conexión de Mongoose cuando esté lista
-      clientPromise: connectDB().then((m) => m.connection.getClient()),
-      collectionName: "sessions",
-      ttl: 10 * 60, // 10 minutos
-      autoRemove: "native",
-    }),
-    cookie: {
-      secure: process.env.NODE_ENV === "production",
-      httpOnly: true,
-      maxAge: 10 * 60 * 1000, // 10 minutos
-    },
-  })
-);
 
 // Montar las rutas
 app.use("/api", authRoutes);

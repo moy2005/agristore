@@ -1,7 +1,10 @@
+import { FaEdit, FaTrash } from 'react-icons/fa';
 import { useEffect, useState } from "react";
 import { useVisiones } from "../../context/visionContext"; // Ajusta la ruta según tu estructura
 import { toast, ToastContainer } from "react-toastify";
+import { mensajeDeError } from "../../lib/formato";
 import "react-toastify/dist/ReactToastify.css";
+import "../../styles/misionesList.css";
 //import "../../styles/mision.css"; // Reutiliza el mismo archivo CSS
 
 export default function VisionesList() {
@@ -19,14 +22,13 @@ export default function VisionesList() {
         setError(null);
       } catch (err) {
         setError("Error al cargar las visiones");
-        console.error(err);
       } finally {
         setLoading(false);
       }
     };
 
     fetchVisiones();
-  }, []);
+  }, [getVisiones]);
 
   const handleDelete = async (id) => {
     try {
@@ -35,8 +37,7 @@ export default function VisionesList() {
         className: "vet-mission-toast-notification"
       });
     } catch (err) {
-      toast.error("Error al eliminar la visión");
-      console.error(err);
+      toast.error(mensajeDeError(err, "Error al eliminar la visión"));
     }
   };
 
@@ -57,7 +58,6 @@ export default function VisionesList() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Datos enviados:", visionEdit);
 
     try {
       if (visionEdit._id) {
@@ -81,8 +81,7 @@ export default function VisionesList() {
       }
       closeModal();
     } catch (err) {
-      toast.error("Error al guardar la visión");
-      console.error(err);
+      toast.error(mensajeDeError(err, "Error al guardar la visión"));
     }
   };
 
@@ -181,14 +180,14 @@ export default function VisionesList() {
                         className="vet-mission-edit-btn"
                         aria-label="Editar visión"
                       >
-                        <i className="fas fa-edit"></i>
+                        <FaEdit aria-hidden="true" />
                       </button>
                       <button
                         onClick={() => handleDelete(vision._id)}
                         className="vet-mission-delete-btn"
                         aria-label="Eliminar visión"
                       >
-                        <i className="fas fa-trash"></i>
+                        <FaTrash aria-hidden="true" />
                       </button>
                     </div>
                   </td>

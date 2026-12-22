@@ -38,10 +38,10 @@ function ManageOrdersPage() {
     const { cargando, pedidos, total, error } = datos;
 
     return (
-        <main className="tienda-pagina tienda-pagina--ancha">
+        <section className="tienda-pagina tienda-pagina--ancha">
             <header className="tienda-cabecera">
                 <h1 className="tienda-titulo">Pedidos</h1>
-                <Link to="/reports" className="tienda-enlace">Ver reportes</Link>
+                <Link to="/admin/reportes" className="tienda-enlace">Ver reportes</Link>
             </header>
 
             <div className="tienda-filtros">
@@ -75,7 +75,7 @@ function ManageOrdersPage() {
                         <tbody>
                             {pedidos.map((p) => (
                                 <tr key={p._id}>
-                                    <td><Link to={`/orders/${p._id}`}>{p.numero}</Link></td>
+                                    <td><Link to={`/admin/pedidos/${p._id}`}>{p.numero}</Link></td>
                                     <td>{formatoFecha(p.createdAt)}</td>
                                     <td>{p.user ? `${p.user.realName} ${p.user.lastName}` : '—'}</td>
                                     <td>{p.items.reduce((s, i) => s + i.quantity, 0)}</td>
@@ -88,7 +88,7 @@ function ManageOrdersPage() {
                 </div>
             )}
             <Paginacion pagina={pagina} total={total} porPagina={POR_PAGINA} onCambiar={(n) => actualizar({ page: String(n) })} />
-        </main>
+        </section>
     );
 }
 

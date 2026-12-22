@@ -1,6 +1,8 @@
+import { FaEdit, FaTrash } from 'react-icons/fa';
 import { useEffect, useState } from "react";
 import { useMisiones } from "../../context/misionContext";
 import { toast, ToastContainer } from "react-toastify";
+import { mensajeDeError } from "../../lib/formato";
 import "react-toastify/dist/ReactToastify.css";
 import "../../styles/misionesList.css";
 
@@ -19,14 +21,13 @@ export default function MisionesList() {
         setError(null);
       } catch (err) {
         setError("Error al cargar las misiones");
-        console.error(err);
       } finally {
         setLoading(false);
       }
     };
 
     fetchMisiones();
-  }, []);
+  }, [getMisiones]);
 
   const handleDelete = async (id) => {
     try {
@@ -35,8 +36,7 @@ export default function MisionesList() {
         className: "vet-mission-toast-notification"
       });
     } catch (err) {
-      toast.error("Error al eliminar la misión");
-      console.error(err);
+      toast.error(mensajeDeError(err, "Error al eliminar la misión"));
     }
   };
 
@@ -57,7 +57,6 @@ export default function MisionesList() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Datos enviados:", misionEdit);
 
     try {
       if (misionEdit._id) {
@@ -81,8 +80,7 @@ export default function MisionesList() {
       }
       closeModal();
     } catch (err) {
-      toast.error("Error al guardar la misión");
-      console.error(err);
+      toast.error(mensajeDeError(err, "Error al guardar la misión"));
     }
   };
 
@@ -182,14 +180,14 @@ export default function MisionesList() {
                         className="vet-mission-edit-btn"
                         aria-label="Editar misión"
                       >
-                        <i className="fas fa-edit"></i>
+                        <FaEdit aria-hidden="true" />
                       </button>
                       <button
                         onClick={() => handleDelete(mision._id)}
                         className="vet-mission-delete-btn"
                         aria-label="Eliminar misión"
                       >
-                        <i className="fas fa-trash"></i>
+                        <FaTrash aria-hidden="true" />
                       </button>
                     </div>
                   </td>

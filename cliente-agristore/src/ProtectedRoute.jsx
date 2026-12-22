@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types -- los tipos de props llegan con TypeScript (fase 13) */
 // Este componente es una ruta protegida en React, utilizada para restringir el acceso a ciertas rutas según la autenticación del usuario.
 // Si el usuario no está autenticado, será redirigido a la página de inicio de sesión.
 import { Navigate, Outlet, useLocation } from 'react-router-dom';

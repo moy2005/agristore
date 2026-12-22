@@ -14,12 +14,13 @@ export const startServer = async () => {
     await new Promise((resolve) => server.listen(0, resolve));
     const base = `http://127.0.0.1:${server.address().port}/api`;
 
+    // `token` es la cabecera Cookie con la sesión que devuelve login() (access y refresh)
     const request = async (method, path, { body, token, headers } = {}) => {
         const res = await fetch(base + path, {
             method,
             headers: {
                 'Content-Type': 'application/json',
-                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                ...(token ? { Cookie: token } : {}),
                 ...headers,
             },
             body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
@@ -64,9 +65,17 @@ export const createUserInDb = async ({ role = 'cliente', email = testEmail(role)
     return { id: insertedId.toString(), email };
 };
 
+// Convierte las Set-Cookie de una respuesta en una cabecera Cookie ("access=…; refresh=…")
+export const cookiesDe = (headers) =>
+    headers
+        .getSetCookie()
+        .map((c) => c.split(';')[0])
+        .filter((c) => !c.endsWith('='))
+        .join('; ');
+
 export const login = async (request, email, password = PASSWORD) => {
-    const { body } = await request('POST', '/login', { body: { email, password } });
-    return body?.token;
+    const { status, headers } = await request('POST', '/login', { body: { email, password } });
+    return status === 200 ? cookiesDe(headers) : undefined;
 };
 
 export const cleanup = async () => {
@@ -75,6 +84,7 @@ export const cleanup = async () => {
     const users = { email: new RegExp(`\\.${RUN}\\..*@agristore\\.test$`) };
     const ids = (await db.collection('users').find(users).project({ _id: 1 }).toArray()).map((u) => u._id);
     await db.collection('passwordresets').deleteMany({ user: { $in: ids } });
+    await db.collection('sesiones').deleteMany({ user: { $in: ids } });
     await db.collection('users').deleteMany(users);
     const macs = new RegExp(`^TEST-${RUN}-`);
     await db.collection('dispositivos').deleteMany({ macAddress: macs });

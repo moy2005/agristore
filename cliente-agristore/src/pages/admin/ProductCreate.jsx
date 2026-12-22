@@ -25,9 +25,10 @@ function ProductCreate() {
   });
 
   useEffect(() => {
-    getCategories();
-    getMarcas();
-  }, []);
+    // Carga de apoyo: si falla, la lista queda vacía y la página sigue funcionando
+    getCategories().catch(() => {});
+    getMarcas().catch(() => {});
+  }, [getCategories, getMarcas]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -61,15 +62,13 @@ function ProductCreate() {
       marca: product.marca, 
     };
 
-    console.log("producto a enviar:", newProduct);
 
     try {
       await createProduct(newProduct);
       toast.success("Producto creado con éxito!");
-      navigate('/manage-products');
+      navigate('/admin/productos');
     } catch (error) {
       toast.error("Hubo un error al crear el producto.");
-      console.error(error);
     }
   };
 
@@ -150,7 +149,7 @@ function ProductCreate() {
 
           <div className="button-container">
             <button type="submit" className="primary-button">Crear Producto</button>
-            <button type="button" onClick={() => navigate('/manage-products')} className="secondary-button">Cancelar</button>
+            <button type="button" onClick={() => navigate('/admin/productos')} className="secondary-button">Cancelar</button>
           </div>
         </form>
       </div>

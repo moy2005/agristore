@@ -29,18 +29,7 @@
   --transition-medium: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: 'Segoe UI', 'Roboto', sans-serif;
-  background-color: white;
-  color: var(--color-neutral-900);
-  line-height: 1.6;
-}
+/* Las reglas base (* y body) están en src/index.css */
 
 .IoT-dashboard-container {
   max-width: 1440px;

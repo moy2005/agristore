@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import '../../styles/tableUsers.css';
+import '../../styles/tableProducts.css';
 import UserDetailsModal from "../../components/UserDetailsModal";
 import { FaPlus, FaEdit, FaTrash, FaEye, FaUser, FaEnvelope, FaPhone, FaUserTag } from 'react-icons/fa';
 
@@ -89,7 +90,7 @@ function UsersManagementPage() {
     };
 
     fetchUsers();
-  }, []);
+  }, [getUsers]);
 
 const filteredUsers = users.filter((user) =>
   user.realName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -138,9 +139,6 @@ const filteredUsers = users.filter((user) =>
         <FaUser size={40} color="#95a5a6" />
         <h3>No hay usuarios disponibles</h3>
         <p>No se encontraron usuarios en el sistema.</p>
-        <Link to="/users/create" className="create-btn">
-          <FaPlus /> Crear Usuario
-        </Link>
       </div>
     );
   }
@@ -159,9 +157,6 @@ const filteredUsers = users.filter((user) =>
             className="search-input"
           />
         </div>
-        <Link to="/users/create" className="create-btn">
-          <FaPlus /> 
-        </Link>
       </div>
       <div className="table-responsive">
         <table className="table">

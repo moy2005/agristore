@@ -1,12 +1,7 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import '../../styles/empresa.css';
 
 function EmpresaPage() {
-  const navigate = useNavigate();
-  const [hoveredCard, setHoveredCard] = useState(null);
-
   const cardData = [
     {
       id: 'misiones',
@@ -14,7 +9,7 @@ function EmpresaPage() {
       icon: '🎯',
       description: 'Administra las misiones: agrega, edita, elimina y cambia su estado de visibilidad.',
       color: '#FF8C00', // Dark orange
-      path: '/mision'
+      path: '/admin/empresa/mision'
     },
     {
       id: 'visiones',
@@ -22,7 +17,7 @@ function EmpresaPage() {
       icon: '👁️',
       description: 'Gestiona las visiones: crea, actualiza, elimina y controla su visibilidad.',
       color: '#FFD700', // Golden yellow
-      path: '/visiones'
+      path: '/admin/empresa/vision'
     },
     {
       id: 'politicas',
@@ -30,7 +25,7 @@ function EmpresaPage() {
       icon: '📋',
       description: 'Maneja las políticas: agrega, edita, borra y ajusta su estado de publicación.',
       color: '#FFA500', // Orange
-      path: '/politicas'
+      path: '/admin/empresa/politicas'
     },
     {
       id: 'preguntasFre',
@@ -38,7 +33,7 @@ function EmpresaPage() {
       icon: '❓',
       description: 'Administra las preguntas frecuentes: añade, modifica, elimina y oculta si es necesario.',
       color: '#FF6347', // Tomato (orange-red)
-      path: '/preguntasFre'
+      path: '/admin/empresa/preguntas'
     },
     {
       id: 'redesSociales',
@@ -46,7 +41,7 @@ function EmpresaPage() {
       icon: '📱',
       description: 'Gestiona los enlaces y perfiles de redes sociales de la empresa.',
       color: '#4682B4', // Steel blue
-      path: '/redesSociales'
+      path: '/admin/empresa/redes-sociales'
     },
     {
       id: 'ubicacion',
@@ -54,70 +49,36 @@ function EmpresaPage() {
       icon: '📍',
       description: 'Administra la dirección, mapas y datos de contacto físico de la empresa.',
       color: '#32CD32', // Lime green
-      path: '/ubicacion'
+      path: '/admin/empresa/ubicacion'
     }
   ];
 
-  const handleCardClick = (path) => {
-    navigate(path);
-  };
-
   return (
-    <div className="vetcare-empresa-container">
+    <section className="vetcare-empresa-container">
       <div className="vetcare-page-header">
-        <h1 className="vetcare-title">AgriStore</h1>
-  
+        <h1 className="vetcare-title">Contenido de la empresa</h1>
       </div>
 
       <div className="vetcare-cards-container">
         {cardData.map((card) => (
-          <motion.div
+          <Link
             key={card.id}
+            to={card.path}
             className={`vetcare-card vetcare-card-${card.id}`}
-            onClick={() => handleCardClick(card.path)}
-            onMouseEnter={() => setHoveredCard(card.id)}
-            onMouseLeave={() => setHoveredCard(null)}
-           
+            style={{ '--color-tarjeta': card.color }}
           >
             <div className="vetcare-card-content">
-              <motion.div
-                className="vetcare-card-icon"
-                style={{ backgroundColor: card.color }}
-               
-              >
+              <div className="vetcare-card-icon" style={{ backgroundColor: card.color }} aria-hidden="true">
                 {card.icon}
-              </motion.div>
+              </div>
               <h2 className="vetcare-card-title">{card.title}</h2>
               <p className="vetcare-card-description">{card.description}</p>
-
-              <motion.div
-                className="vetcare-card-indicator"
-                initial={{ width: 0 }}
-                animate={{
-                  width: hoveredCard === card.id ? '100%' : '0%'
-                }}
-                style={{ backgroundColor: card.color }}
-                transition={{ duration: 0.3 }}
-              />
+              <span className="vetcare-card-indicator" style={{ backgroundColor: card.color }} />
             </div>
-            <motion.div
-              className="vetcare-card-shine"
-              animate={{
-                opacity: hoveredCard === card.id ? 0.2 : 0,
-                x: hoveredCard === card.id ? 200 : -50
-              }}
-              transition={{ duration: 0.5 }}
-            />
-          </motion.div>
+          </Link>
         ))}
       </div>
-
-      <div className="vetcare-decoration">
-        <div className="vetcare-paw vetcare-paw-1"></div>
-        <div className="vetcare-paw vetcare-paw-2"></div>
-        <div className="vetcare-paw vetcare-paw-3"></div>
-      </div>
-    </div>
+    </section>
   );
 }
 

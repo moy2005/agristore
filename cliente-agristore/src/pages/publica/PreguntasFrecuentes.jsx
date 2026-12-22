@@ -8,8 +8,9 @@ function PreguntasFrecuentes() {
   
   useEffect(() => {
     // Load FAQs when component mounts
-    getFAQs();
-  }, []);
+    // Carga de apoyo: si falla, la lista queda vacía y la página sigue funcionando
+    getFAQs().catch(() => {});
+  }, [getFAQs]);
   
   // Filter FAQs to show only active ones (estado: true)
   const activeFAQs = faqs.filter(faq => faq.estado === true);

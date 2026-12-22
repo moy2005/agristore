@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import { formatoPrecio, ENVIO_GRATIS_DESDE } from '../../lib/formato';
 
 // Caja de totales del carrito y del pedido

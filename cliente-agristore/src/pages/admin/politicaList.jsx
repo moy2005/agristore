@@ -1,7 +1,10 @@
+import { FaEdit, FaTrash } from 'react-icons/fa';
 import { useEffect, useState } from "react";
 import { usePoliticas } from "../../context/politicaContext"; 
 import { toast, ToastContainer } from "react-toastify";
+import { mensajeDeError } from "../../lib/formato";
 import "react-toastify/dist/ReactToastify.css";
+import "../../styles/misionesList.css";
 //import "../../styles/mision.css"; 
 
 export default function PoliticasList() {
@@ -19,14 +22,13 @@ export default function PoliticasList() {
         setError(null);
       } catch (err) {
         setError("Error al cargar las políticas");
-        console.error(err);
       } finally {
         setLoading(false);
       }
     };
 
     fetchPoliticas();
-  }, []);
+  }, [getPoliticas]);
 
   const handleDelete = async (id) => {
     try {
@@ -35,8 +37,7 @@ export default function PoliticasList() {
         className: "vet-mission-toast-notification"
       });
     } catch (err) {
-      toast.error("Error al eliminar la política");
-      console.error(err);
+      toast.error(mensajeDeError(err, "Error al eliminar la política"));
     }
   };
 
@@ -57,7 +58,6 @@ export default function PoliticasList() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Datos enviados:", politicaEdit);
 
     try {
       if (politicaEdit._id) {
@@ -81,8 +81,7 @@ export default function PoliticasList() {
       }
       closeModal();
     } catch (err) {
-      toast.error("Error al guardar la política");
-      console.error(err);
+      toast.error(mensajeDeError(err, "Error al guardar la política"));
     }
   };
 
@@ -181,14 +180,14 @@ export default function PoliticasList() {
                         className="vet-mission-edit-btn"
                         aria-label="Editar política"
                       >
-                        <i className="fas fa-edit"></i>
+                        <FaEdit aria-hidden="true" />
                       </button>
                       <button
                         onClick={() => handleDelete(politica._id)}
                         className="vet-mission-delete-btn"
                         aria-label="Eliminar política"
                       >
-                        <i className="fas fa-trash"></i>
+                        <FaTrash aria-hidden="true" />
                       </button>
                     </div>
                   </td>

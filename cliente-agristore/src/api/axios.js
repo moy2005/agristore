@@ -1,41 +1,56 @@
-import axios from "axios";
-import { API_URL } from "../config/env.js";
+// Cliente HTTP único. La sesión viaja en cookies httpOnly que el navegador envía solo:
+// aquí no se guarda ni se lee ningún token.
+//
+// Si el servidor responde 401 porque el acceso expiró o no es válido, se renueva una vez con
+// POST /session/refresh y se repite la petición. Varias peticiones que fallen a la vez
+// comparten la misma renovación. Si la renovación falla, se avisa con el evento
+// "sesion:expirada" para que AuthContext cierre la sesión en pantalla.
 
-const URI = API_URL;
+import axios from 'axios';
+import { API_URL } from '../config/env.js';
 
 const instance = axios.create({
-    baseURL: URI,
+    baseURL: API_URL,
     withCredentials: true,
 });
 
-// Agregar interceptor para incluir el token en cada petición
-instance.interceptors.request.use(
-    (config) => {
-        const token = localStorage.getItem("token"); // Obtener token del localStorage
-        
-        if (token) {
-            config.headers.Authorization = `Bearer ${token}`; // Agregar token al header
-        }
-        return config;
-    },
-    (error) => {
-        return Promise.reject(error);
-    }
-);
+// INVALID_TOKEN también: si el secreto del servidor cambia, el refresh (guardado en la base) sigue valiendo
+const RENOVABLES = new Set(['NO_TOKEN', 'TOKEN_EXPIRED', 'INVALID_TOKEN']);
+// Rutas donde un 401 no se arregla renovando
+const SIN_RENOVAR = ['/login', '/session/refresh', '/session/logout'];
 
-// Interceptor de respuesta para manejar errores, como token expirado (ejemplo 401)
+let renovacion = null;
+const renovar = () => {
+    renovacion ??= instance
+        .post('/session/refresh', null, { _sinRenovar: true })
+        .finally(() => {
+            renovacion = null;
+        });
+    return renovacion;
+};
+
 instance.interceptors.response.use(
     (response) => response,
-    (error) => {
-        if (error.response?.status === 401) {
-            // Si el token está expirado o es inválido, puedes borrar el token y redirigir
-            localStorage.removeItem("token");
-            console.warn("Token inválido o expirado. Redirigiendo a login...");
-           // window.location.href = "/login";  // Redirigir al login
+    async (error) => {
+        const { config, response } = error;
+        const puedeRenovar =
+            response?.status === 401 &&
+            RENOVABLES.has(response.data?.code) &&
+            config &&
+            !config._reintento &&
+            !config._sinRenovar &&
+            !SIN_RENOVAR.some((ruta) => config.url?.startsWith(ruta));
+
+        if (!puedeRenovar) return Promise.reject(error);
+
+        try {
+            await renovar();
+        } catch (errorRenovacion) {
+            window.dispatchEvent(new Event('sesion:expirada'));
+            return Promise.reject(errorRenovacion);
         }
-        return Promise.reject(error);
-    }
+        return instance({ ...config, _reintento: true });
+    },
 );
 
 export default instance;
-

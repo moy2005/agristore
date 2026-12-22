@@ -1,32 +1,42 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 import api from '../api/axios';
 
+// Dispositivos IoT del usuario con sesión: lista y alta
 export const useDispositivos = () => {
-    const [loading, setLoading] = useState(false);
+    const { user } = useAuth();
+    const [dispositivos, setDispositivos] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
 
-    const asignarDispositivo = async (values) => {
+    const recargar = useCallback(async () => {
+        if (!user?.id) {
+            setDispositivos([]);
+            setLoading(false);
+            return;
+        }
+        setLoading(true);
         try {
-            setLoading(true);
-            console.log("Values received in hook:", values);
-            
-            // Make sure data structure matches backend expectations
-            const requestData = {
-                macAddress: values.macAddress,
-                name: values.name,
-                // No need to add user here if it's coming from the authentication token
-            };
-            
-            // Use POST instead of PUT for creating a new device
-            const response = await api.post(`/dispositivos`, requestData);
-            console.log("Respuesta del servidor:", response.data);
-            return response.data;
-        } catch (error) {
-            console.error("Error al asignar el dispositivo:", error);
-            throw error; // Re-throw to allow handling in the component
+            const { data } = await api.get(`/usuarios/${user.id}/dispositivos`);
+            setDispositivos(data);
+            setError(null);
+        } catch {
+            setError('No se pudieron cargar tus dispositivos');
         } finally {
             setLoading(false);
         }
+    }, [user?.id]);
+
+    useEffect(() => {
+        recargar();
+    }, [recargar]);
+
+    // Lanza el error para que el formulario muestre el mensaje del servidor
+    const asignarDispositivo = async ({ macAddress, name }) => {
+        const { data } = await api.post('/dispositivos', { macAddress, name });
+        await recargar();
+        return data;
     };
 
-    return { asignarDispositivo, loading };
+    return { dispositivos, loading, error, asignarDispositivo, recargar };
 };

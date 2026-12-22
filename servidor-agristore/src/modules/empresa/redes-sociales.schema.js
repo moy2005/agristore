@@ -13,5 +13,7 @@ export const createRedSocialSchema = z.object({
     })
     .trim()
     .min(1, 'El enlace no puede estar vacío')
-    .url('El enlace debe ser una URL válida'), // Validación adicional para URLs
+    .url('El enlace debe ser una URL válida')
+    // Solo enlaces web: evita guardar javascript: u otros esquemas que se ejecuten al hacer clic
+    .refine((url) => /^https?:\/\//i.test(url), 'El enlace debe empezar con http:// o https://'),
 });

@@ -3,7 +3,7 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
-import { startServer, createUserInDb, login, cleanup, testEmail, testMac, PASSWORD } from './helpers.js';
+import { startServer, createUserInDb, login, cookiesDe, cleanup, testEmail, testMac, PASSWORD } from './helpers.js';
 
 let request, stop;
 const ctx = {};
@@ -22,7 +22,7 @@ before(async () => {
     assert.equal(reg.status, 201);
     const res = await request('POST', '/login', { body: { email: ctx.email, password: PASSWORD } });
     ctx.loginBody = res.body;
-    ctx.token = res.body.token;
+    ctx.token = cookiesDe(res.headers);
     ctx.id = res.body.id;
     ctx.admin = await createUserInDb({ role: 'admin' });
     ctx.adminToken = await login(request, ctx.admin.email);
@@ -45,6 +45,7 @@ describe('almacenamiento', () => {
 describe('respuestas', () => {
     it('login, perfil, verify y usuarios no devuelven campos sensibles', async () => {
         assertNoSensitive(ctx.loginBody, 'login');
+        assert.equal(ctx.loginBody.token, undefined, 'el token no viaja en el cuerpo');
         assertNoSensitive((await request('GET', '/profile', { token: ctx.token })).body, 'profile');
         assertNoSensitive((await request('GET', '/verify', { token: ctx.token })).body, 'verify');
         assertNoSensitive((await request('GET', `/users/${ctx.id}`, { token: ctx.token })).body, 'users/:id');

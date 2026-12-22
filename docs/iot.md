@@ -6,8 +6,8 @@ AgriStore controla invernaderos equipados con un ESP32: lee temperatura, humedad
 
 ```mermaid
 flowchart LR
-    U[Navegador<br/>panel del cliente] -- "HTTPS + JWT<br/>POST /api/actuadores/control-actuador" --> API[API AgriStore<br/>Vercel]
-    U -- "HTTPS + JWT<br/>GET /api/estado-dispositivo/:mac/ultimo" --> API
+    U[Navegador<br/>panel del cliente] -- "HTTPS + cookie de sesión<br/>POST /api/actuadores/control-actuador" --> API[API AgriStore<br/>Vercel]
+    U -- "HTTPS + cookie de sesión<br/>GET /api/estado-dispositivo/:mac/ultimo" --> API
     API -- "MQTT sobre WSS<br/>mi/topico/&lt;actuador&gt;/&lt;mac&gt;" --> B[(Broker MQTT<br/>flespi)]
     B -- comandos --> E[ESP32<br/>invernadero]
     E -- "HTTPS + X-Device-Key<br/>POST /api/estado-dispositivo" --> API

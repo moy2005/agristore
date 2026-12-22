@@ -19,17 +19,17 @@ function ReportsPage() {
             .catch((err) => setError(mensajeDeError(err, 'No se pudo cargar el reporte')));
     }, []);
 
-    if (error) return <main className="tienda-pagina"><p className="tienda-error" role="alert">{error}</p></main>;
-    if (!resumen) return <main className="tienda-pagina"><p className="tienda-cargando">Cargando reporte…</p></main>;
+    if (error) return <section className="tienda-pagina"><p className="tienda-error" role="alert">{error}</p></section>;
+    if (!resumen) return <section className="tienda-pagina"><p className="tienda-cargando">Cargando reporte…</p></section>;
 
     const { totales, porMes, masVendidos, porEstado, stockBajo } = resumen;
     const maximo = Math.max(1, ...porMes.map((m) => m.ingresos));
 
     return (
-        <main className="tienda-pagina tienda-pagina--ancha">
+        <section className="tienda-pagina tienda-pagina--ancha">
             <header className="tienda-cabecera">
                 <h1 className="tienda-titulo">Reportes</h1>
-                <Link to="/manage-orders" className="tienda-enlace">Ver pedidos</Link>
+                <Link to="/admin/pedidos" className="tienda-enlace">Ver pedidos</Link>
             </header>
 
             <section className="tienda-kpis" aria-label="Totales (sin pedidos cancelados)">
@@ -82,7 +82,7 @@ function ReportsPage() {
                                     <tr key={p._id}>
                                         <td>{p.name}</td>
                                         <td className={p.stock === 0 ? 'tienda-agotado' : undefined}>{p.stock === 0 ? 'Agotado' : p.stock}</td>
-                                        <td><Link to={`/products/update/${p._id}`}>Editar</Link></td>
+                                        <td><Link to={`/admin/productos/${p._id}/editar`}>Editar</Link></td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -95,14 +95,14 @@ function ReportsPage() {
                     <ul className="tienda-estados">
                         {Object.entries(ESTADOS_PEDIDO).map(([clave, { etiqueta }]) => (
                             <li key={clave}>
-                                <Link to={`/manage-orders?estado=${clave}`}>{etiqueta}</Link>
+                                <Link to={`/admin/pedidos?estado=${clave}`}>{etiqueta}</Link>
                                 <strong>{porEstado[clave] || 0}</strong>
                             </li>
                         ))}
                     </ul>
                 </section>
             </div>
-        </main>
+        </section>
     );
 }
 

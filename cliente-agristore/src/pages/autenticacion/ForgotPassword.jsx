@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useRef, useState } from 'react';
 import './../../styles/forgotPassword.css';
 import { toast } from 'react-toastify';
@@ -59,7 +60,7 @@ const ForgotPassword = () => {
                     </button>
                 </form>
 
-                <a href="/login" className="back-to-login">Volver al inicio de sesión</a>
+                <Link to="/login" className="back-to-login">Volver al inicio de sesión</Link>
             </div>
         </div>
     );

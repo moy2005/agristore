@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types -- los tipos de props llegan con TypeScript (fase 13) */
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { FaStar, FaRegStar, FaStarHalfAlt, FaShoppingCart } from "react-icons/fa";
@@ -63,15 +62,15 @@ const ProductDetailPage = () => {
     }
   }, [miResena?._id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (estado === "cargando") return <main className="tienda-pagina"><p className="tienda-cargando">Cargando producto…</p></main>;
+  if (estado === "cargando") return <section className="tienda-pagina"><p className="tienda-cargando">Cargando producto…</p></section>;
   if (estado === "no-encontrado") {
     return (
-      <main className="tienda-pagina">
+      <section className="tienda-pagina">
         <div className="tienda-vacio">
           <h1>Producto no encontrado</h1>
           <Link to="/catalog" className="tienda-boton">Ver catálogo</Link>
         </div>
-      </main>
+      </section>
     );
   }
 

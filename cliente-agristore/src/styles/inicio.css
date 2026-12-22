@@ -146,6 +146,10 @@
   
   /* Tarjeta de dispositivo */
   .device-card, .add-card {
+    font: inherit;
+    color: inherit;
+    border: none;
+    width: 100%;
     background: white;
     border-radius: var(--border-radius) !important;
     overflow: hidden;

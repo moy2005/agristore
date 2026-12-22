@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import { ESTADOS_PEDIDO } from '../../lib/formato';
 
 export default function EstadoPedido({ estado }) {
