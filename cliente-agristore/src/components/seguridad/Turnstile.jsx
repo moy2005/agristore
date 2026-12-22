@@ -1,53 +1,55 @@
 // Widget de Cloudflare Turnstile (verificación anti-bots, casi siempre invisible para el usuario).
-// Entrega el token con onToken(token) y lo limpia con onToken(null) cuando expira o falla.
-// Cada token sirve una sola vez: después de enviar el formulario, llama a ref.current.reset().
+// Se usa con el hook useCaptcha, que pide el token con ref.current.obtenerToken().
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { TURNSTILE_SITE_KEY } from '../../config/env.js';
+import { cargarTurnstile } from '../../lib/turnstile.js';
 import '../../styles/turnstile.css';
 
-const SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-let scriptPromise;
+const ESPERA_MS = 30_000;
+// Con esCaptcha, mensajeDeError muestra este texto en lugar del genérico de cada formulario
+const crearFallo = () =>
+    Object.assign(new Error('No se pudo completar la verificación de seguridad. Inténtalo de nuevo.'), { esCaptcha: true });
 
-// Carga el script de Cloudflare una sola vez para toda la app
-const loadTurnstile = () => {
-    if (window.turnstile) return Promise.resolve(window.turnstile);
-    scriptPromise ??= new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = SCRIPT_URL;
-        script.async = true;
-        script.onload = () => resolve(window.turnstile);
-        script.onerror = () => {
-            scriptPromise = undefined;
-            reject(new Error('No se pudo cargar Turnstile'));
-        };
-        document.head.appendChild(script);
-    });
-    return scriptPromise;
-};
-
- 
-const Turnstile = forwardRef(function Turnstile({ action, onToken }, ref) {
+const Turnstile = forwardRef(function Turnstile({ action }, ref) {
     const containerRef = useRef(null);
     const widgetIdRef = useRef(null);
-    const onTokenRef = useRef(onToken);
+    const tokenRef = useRef(null);
+    const pendienteRef = useRef(null); // envío que espera el token
+    const interactivoRef = useRef(false);
     const [loadError, setLoadError] = useState(false);
-
-    useEffect(() => {
-        onTokenRef.current = onToken;
-    }, [onToken]);
+    const [pideCasilla, setPideCasilla] = useState(false);
 
     useImperativeHandle(ref, () => ({
+        obtenerToken() {
+            if (tokenRef.current) return Promise.resolve(tokenRef.current);
+            return new Promise((resolve, reject) => {
+                const timer = setTimeout(() => {
+                    // Si Cloudflare pidió marcar la casilla, se espera a la persona sin límite
+                    if (!interactivoRef.current) pendienteRef.current?.reject(crearFallo());
+                }, ESPERA_MS);
+                const cerrar = (fn) => (valor) => {
+                    clearTimeout(timer);
+                    pendienteRef.current = null;
+                    fn(valor);
+                };
+                pendienteRef.current = { resolve: cerrar(resolve), reject: cerrar(reject) };
+            });
+        },
         reset() {
-            onTokenRef.current?.(null);
+            tokenRef.current = null;
             if (widgetIdRef.current !== null) window.turnstile?.reset(widgetIdRef.current);
         },
     }), []);
 
     useEffect(() => {
         let cancelled = false;
+        const casilla = (visible) => {
+            interactivoRef.current = visible;
+            setPideCasilla(visible);
+        };
 
-        loadTurnstile()
+        cargarTurnstile()
             .then((turnstile) => {
                 if (cancelled || !containerRef.current) return;
                 widgetIdRef.current = turnstile.render(containerRef.current, {
@@ -55,17 +57,29 @@ const Turnstile = forwardRef(function Turnstile({ action, onToken }, ref) {
                     action,
                     language: 'es',
                     theme: 'light',
-                    callback: (token) => onTokenRef.current?.(token),
-                    'expired-callback': () => onTokenRef.current?.(null),
-                    'error-callback': () => onTokenRef.current?.(null),
+                    callback: (token) => {
+                        tokenRef.current = token;
+                        casilla(false);
+                        pendienteRef.current?.resolve(token);
+                    },
+                    'before-interactive-callback': () => casilla(true),
+                    'after-interactive-callback': () => casilla(false),
+                    'expired-callback': () => { tokenRef.current = null; },
+                    'error-callback': () => {
+                        tokenRef.current = null;
+                        pendienteRef.current?.reject(crearFallo());
+                    },
                 });
             })
             .catch(() => {
-                if (!cancelled) setLoadError(true);
+                if (cancelled) return;
+                setLoadError(true);
+                pendienteRef.current?.reject(crearFallo());
             });
 
         return () => {
             cancelled = true;
+            tokenRef.current = null;
             if (widgetIdRef.current !== null) {
                 window.turnstile?.remove(widgetIdRef.current);
                 widgetIdRef.current = null;
@@ -76,9 +90,12 @@ const Turnstile = forwardRef(function Turnstile({ action, onToken }, ref) {
     return (
         <div className="turnstile">
             <div ref={containerRef} />
+            <p className="turnstile-aviso" role="status">
+                {pideCasilla && 'Marca la casilla para continuar.'}
+            </p>
             {loadError && (
                 <p className="turnstile-error" role="alert">
-                    No se pudo cargar la verificación de seguridad. Revisa tu conexión o desactiva el bloqueador de contenido.
+                    No se pudo cargar la verificación de seguridad. Revisa tu conexión o desactiva el bloqueador de contenido y recarga la página.
                 </p>
             )}
         </div>

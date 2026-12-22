@@ -4,13 +4,14 @@ import { toast } from 'react-toastify';
 import Turnstile from '../seguridad/Turnstile';
 import { sendContactRequest } from '../../api/contact';
 import { mensajeDeError } from '../../lib/formato';
+import { useCaptcha } from '../../hooks/useCaptcha';
+
+const TEXTO_BOTON = { listo: 'Enviar mensaje', verificando: 'Verificando…', enviando: 'Enviando…' };
 
 export default function FormularioContacto() {
     const { register, handleSubmit, reset, formState: { errors } } = useForm();
-    const [captcha, setCaptcha] = useState(null);
-    const [enviando, setEnviando] = useState(false);
+    const { captchaRef, estado, enviar } = useCaptcha();
     const [enviado, setEnviado] = useState(false);
-    const captchaRef = useRef(null);
     const confirmacionRef = useRef(null);
 
     // Lleva la vista a la confirmación y le da el foco (lectores de pantalla)
@@ -18,18 +19,14 @@ export default function FormularioContacto() {
         if (enviado) confirmacionRef.current?.focus();
     }, [enviado]);
 
-    const enviar = handleSubmit(async (datos) => {
-        setEnviando(true);
+    const alEnviar = handleSubmit(async (datos) => {
         try {
-            const { data } = await sendContactRequest(datos, captcha);
+            const { data } = await enviar((token) => sendContactRequest(datos, token));
             setEnviado(true);
             reset();
             toast.success(data.message);
         } catch (error) {
             toast.error(mensajeDeError(error, 'No se pudo enviar el mensaje'));
-        } finally {
-            captchaRef.current?.reset();
-            setEnviando(false);
         }
     });
 
@@ -46,7 +43,7 @@ export default function FormularioContacto() {
     const error = (campo) => errors[campo] && <small role="alert">{errors[campo].message}</small>;
 
     return (
-        <form className="tienda-tarjeta" onSubmit={enviar} noValidate aria-labelledby="contacto-titulo">
+        <form className="tienda-tarjeta" onSubmit={alEnviar} noValidate aria-labelledby="contacto-titulo">
             <h2 id="contacto-titulo">Escríbenos</h2>
             <div className="tienda-formulario">
                 <label className="tienda-campo">
@@ -80,8 +77,8 @@ export default function FormularioContacto() {
                     <input tabIndex={-1} autoComplete="off" {...register('sitio_web')} />
                 </label>
             </div>
-            <Turnstile ref={captchaRef} action="contact" onToken={setCaptcha} />
-            <button type="submit" className="tienda-boton" disabled={enviando}>{enviando ? 'Enviando…' : 'Enviar mensaje'}</button>
+            <Turnstile ref={captchaRef} action="contact" />
+            <button type="submit" className="tienda-boton" disabled={estado !== 'listo'} aria-live="polite">{TEXTO_BOTON[estado]}</button>
             <p className="tienda-nota">Usamos tus datos solo para responder a este mensaje.</p>
         </form>
     );

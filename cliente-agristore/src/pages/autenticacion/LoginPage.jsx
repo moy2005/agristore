@@ -1,24 +1,29 @@
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../../context/AuthContext';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import '../../styles/login.css';
 import Turnstile from '../../components/seguridad/Turnstile';
+import { useCaptcha } from '../../hooks/useCaptcha';
+import { mensajeDeError } from '../../lib/formato';
+
+const TEXTO_BOTON = { listo: 'Iniciar Sesión', verificando: 'Verificando…', enviando: 'Entrando…' };
 
 function LoginPage() {
   const { register, handleSubmit, formState: { errors } } = useForm();
   const { signin, errors: signinErrors, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [captchaToken, setCaptchaToken] = useState(null);
-  const captchaRef = useRef(null);
+  const { captchaRef, estado, enviar } = useCaptcha();
 
   const onSubmit = handleSubmit(async (data) => {
-    await signin(data, captchaToken);
-    // El token ya se usó: se pide uno nuevo por si hay que reintentar
-    captchaRef.current?.reset();
+    try {
+      await enviar((token) => signin(data, token));
+    } catch (error) {
+      toast.error(mensajeDeError(error, 'No se pudo iniciar sesión'));
+    }
   });
 
   useEffect(() => {
@@ -74,9 +79,9 @@ function LoginPage() {
               {errors.password && <p className="error-message">{errors.password.message}</p>}
             </div>
 
-            <Turnstile ref={captchaRef} action="login" onToken={setCaptchaToken} />
+            <Turnstile ref={captchaRef} action="login" />
 
-            <button type="submit" className="submit-button h1-form" disabled={!captchaToken}>Iniciar Sesión</button>
+            <button type="submit" className="submit-button h1-form" disabled={estado !== 'listo'} aria-live="polite">{TEXTO_BOTON[estado]}</button>
           </form>
 
           <p className="login-footer txt">

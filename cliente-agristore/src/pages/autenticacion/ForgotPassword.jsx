@@ -1,26 +1,26 @@
 import { Link } from 'react-router-dom';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import './../../styles/forgotPassword.css';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { API_URL } from '../../config/env.js';
 import Turnstile from '../../components/seguridad/Turnstile';
+import { useCaptcha } from '../../hooks/useCaptcha';
+
+const TEXTO_BOTON = { listo: 'Enviar', verificando: 'Verificando…', enviando: 'Enviando…' };
 
 const ForgotPassword = () => {
     const [email, setEmail] = useState('');
-    const [captchaToken, setCaptchaToken] = useState(null);
-    const [sending, setSending] = useState(false);
-    const captchaRef = useRef(null);
+    const { captchaRef, estado, enviar } = useCaptcha();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setSending(true);
         try {
-            const response = await fetch(`${API_URL}/forgot-password`, {
+            const response = await enviar((token) => fetch(`${API_URL}/forgot-password`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'cf-turnstile-response': captchaToken },
+                headers: { 'Content-Type': 'application/json', 'cf-turnstile-response': token },
                 body: JSON.stringify({ email }),
-            });
+            }));
             const data = await response.json().catch(() => ({}));
             const message = Array.isArray(data) ? data[0] : data.message;
 
@@ -30,11 +30,8 @@ const ForgotPassword = () => {
             } else {
                 toast.error(message || 'No se pudo enviar el correo, inténtalo de nuevo');
             }
-        } catch {
-            toast.error('No se pudo conectar con el servidor');
-        } finally {
-            setSending(false);
-            captchaRef.current?.reset();
+        } catch (error) {
+            toast.error(error.esCaptcha ? error.message : 'No se pudo conectar con el servidor');
         }
     };
 
@@ -53,10 +50,10 @@ const ForgotPassword = () => {
                         onChange={(e) => setEmail(e.target.value)}
                     />
 
-                    <Turnstile ref={captchaRef} action="recover" onToken={setCaptchaToken} />
+                    <Turnstile ref={captchaRef} action="recover" />
 
-                    <button type="submit" className="submit-button" disabled={!captchaToken || sending}>
-                        {sending ? 'Enviando…' : 'Enviar'}
+                    <button type="submit" className="submit-button" disabled={estado !== 'listo'} aria-live="polite">
+                        {TEXTO_BOTON[estado]}
                     </button>
                 </form>
 
