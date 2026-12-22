@@ -15,7 +15,7 @@
 | 3 Backend: seguridad | ✅ | Hecho: helmet, límite de body, rate limit, bloqueo de operadores NoSQL, Zod en auth, roles y propiedad, hashes y campos ocultos, restablecimiento de un solo uso, script de admin, logs con pino, Cloudflare Turnstile en registro, login y recuperación, 65 pruebas. Las cookies httpOnly y el token de renovación se completaron en la fase 7 (`docs/sesion-y-errores.md`) |
 | 4 IoT | ✅ | Comandos solo por el API (el navegador ya no usa MQTT ni lleva credenciales del broker), lista blanca de comandos, clave por dispositivo (`X-Device-Key`) con modo de transición para el firmware actual, validación de telemetría, historial en time series con TTL de 90 días, simulador y `docs/iot.md`. **Pendiente del lado del firmware:** enviar `X-Device-Key` y, después, activar `IOT_REQUIRE_DEVICE_KEY=true`. Se mantiene `/api` sin versionar: `/api/v1` se decide con la documentación OpenAPI |
 | 5 MongoDB | ✅ | `db:check` (índices, tamaño frente a M0), respaldo y restauración, índices del catálogo y del historial, validación en modelos y rutas, listados con filtros y paginación opcional (`X-Total-Count`), compras en transacción con precio del servidor, una reseña por cliente sin datos personales y `docs/base-de-datos.md`. El módulo `empresa` ya se unificó en la fase 2. **Pedidos con carrito:** en la fase 6 |
-| 6 Tienda | ✅ | `npm run seed` (8 categorías, 8 marcas y 35 productos con ficha técnica), carrito persistente, pago simulado, pedidos en transacción (precio y envío del servidor), Mis pedidos, gestión de pedidos con estados e historial, cancelación que devuelve el stock, reportes (ingresos por mes, más vendidos, stock bajo), contacto propio con Turnstile y campo trampa, y bandeja de mensajes. Los pedidos reemplazan la compra individual. **Imágenes:** ilustraciones propias por categoría en `/img/productos` en lugar de Cloudinary (sin cuenta extra y servidas por la CDN de Netlify); las fotos reales se cargan desde el panel |
+| 6 Tienda | ✅ | `npm run seed` (12 categorías y 63 productos con ficha técnica), carrito persistente, pago simulado, pedidos en transacción (precio y envío del servidor), Mis pedidos, gestión de pedidos con estados e historial, cancelación que devuelve el stock, reportes (ingresos por mes, más vendidos, stock bajo), contacto propio con Turnstile y campo trampa, y bandeja de mensajes. Los pedidos reemplazan la compra individual. **Imágenes:** propias por producto y por categoría en `/img/productos` e `/img/categorias` (WebP, servidas por la CDN de Netlify); las nuevas se cargan desde el panel |
 | 7 Frontend | ✅ | Sesión en cookies httpOnly con renovación rotativa y revocación (sin `localStorage` ni `express-session`), errores `{ message, code }` en todo el API, React 19 y Vite 8, rutas `/cuenta/*` y `/admin/*` con carga diferida, páginas 404, de error y sin acceso, un solo cliente HTTP, contextos CRUD con una fábrica común, 9 dependencias menos, sin CDN y lint en cero. **Pasa a la fase 8:** TanStack Query, formularios con esquemas zod compartidos y carpetas por *feature* (cada página se rehace ahí, así no se reescribe dos veces); alta de usuarios desde el panel; quitar `react-toastify` y unificar los iconos con el sistema de diseño |
 
 ### Rendimiento: se revisa en cada fase
@@ -162,7 +162,7 @@ agristore/
     │   ├── db/connection.js  # conexión cacheada para serverless
     │   ├── middlewares/  (auth, requireRole, validate, rateLimit, deviceAuth, errorHandler, notFound)
     │   ├── modules/
-    │   │   ├── auth/  usuarios/  catalogo/ (productos, categorías, marcas)
+    │   │   ├── auth/  usuarios/  catalogo/ (productos, categorías)
     │   │   ├── pedidos/  empresa/ (misión, visión, políticas, FAQ, ubicación, redes)
     │   │   └── iot/ (dispositivos, telemetría, acciones, mqtt)
     │   │       └── {*.routes.js, *.controller.js, *.service.js, *.schema.js, *.model.js}
@@ -236,7 +236,7 @@ Cada fase termina con: pruebas en verde, build correcto, **prueba manual del con
 - Script de respaldo/exportación (el plan gratuito M0 no tiene backups automáticos).
 
 ### Fase 6 — Catálogo real para la tienda
-- `npm run seed`: categorías (fertilizantes, sustratos, semillas, control de plagas, riego, herramientas, invernadero, kits IoT), marcas y 25‑40 productos con descripción, ficha técnica (composición NPK, presentación, dosis), precio, stock e imágenes con licencia libre subidas a Cloudinary.
+- `npm run seed`: categorías (fertilizantes, sustratos, semillas, control de plagas, riego, herramientas, invernadero, kits IoT) y 25‑40 productos con descripción, ficha técnica (composición NPK, presentación, dosis), precio, stock e imágenes con licencia libre subidas a Cloudinary.
 - Flujo completo: catálogo con filtros y búsqueda → detalle → **carrito** → checkout (pago simulado, sin pasarela) → pedido → “Mis pedidos” (cliente) y gestión de pedidos con estados (admin) → reportes básicos (ventas por mes, productos más vendidos, stock bajo).
 - Contacto funcional (endpoint propio o Netlify Forms con su filtro de spam).
 

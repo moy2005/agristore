@@ -1,0 +1,36 @@
+// El catálogo inicial debe estar completo: sin nombres repetidos, con su categoría y con su imagen.
+
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { categorias, productos, slugDe } from '../scripts/datos/catalogo.js';
+
+const publico = (ruta) => new URL(`../../cliente-agristore/public/img/${ruta}`, import.meta.url);
+
+describe('catálogo inicial', () => {
+    it('no repite productos ni categorías', () => {
+        assert.equal(new Set(productos.map((p) => slugDe(p.name))).size, productos.length);
+        assert.equal(new Set(categorias.map((c) => c.slug)).size, categorias.length);
+    });
+
+    it('cada producto pertenece a una categoría y ninguna categoría está vacía', () => {
+        const slugs = new Set(categorias.map((c) => c.slug));
+        assert.deepEqual(productos.filter((p) => !slugs.has(p.categoria)).map((p) => p.name), []);
+        const usadas = new Set(productos.map((p) => p.categoria));
+        assert.deepEqual([...slugs].filter((s) => !usadas.has(s)), []);
+    });
+
+    it('cada producto trae descripción, precio, existencias y ficha técnica', () => {
+        for (const p of productos) {
+            assert.ok(p.description.length >= 40 && p.price > 0 && Number.isInteger(p.stock) && p.ficha.length >= 3, p.name);
+        }
+    });
+
+    it('cada producto y categoría tiene su imagen en el sitio', () => {
+        const faltan = [
+            ...productos.map((p) => `productos/${slugDe(p.name)}.webp`),
+            ...categorias.map((c) => `categorias/${c.slug}.webp`),
+        ].filter((ruta) => !existsSync(publico(ruta)));
+        assert.deepEqual(faltan, []);
+    });
+});

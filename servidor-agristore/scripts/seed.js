@@ -1,4 +1,4 @@
-// Carga el catálogo inicial (categorías, marcas y productos) en la base de MONGODB_URI.
+// Carga el catálogo inicial (categorías y productos) en la base de MONGODB_URI.
 //
 //   npm run seed
 //
@@ -10,9 +10,8 @@ import mongoose from 'mongoose';
 import { MONGODB_URI } from '../src/config/env.js';
 import User from '../src/modules/auth/user.model.js';
 import Category from '../src/modules/catalogo/categoria.model.js';
-import Marca from '../src/modules/catalogo/marca.model.js';
 import Product from '../src/modules/catalogo/producto.model.js';
-import { categorias, marcas, productos } from './datos/catalogo.js';
+import { categorias, productos, slugDe } from './datos/catalogo.js';
 
 await mongoose.connect(MONGODB_URI);
 const base = mongoose.connection.db.databaseName;
@@ -27,27 +26,30 @@ try {
             Model.findOneAndUpdate(filtro, { $set: set, $setOnInsert: setOnInsert }, { upsert: true, returnDocument: 'after', runValidators: true, includeResultMetadata: true });
 
         const idCategoria = {};
-        for (const { slug, name, description } of categorias) {
-            const r = await upsert(Category, { name }, { description });
+        for (const [i, { slug, name, description, featured = false }] of categorias.entries()) {
+            // Orden e inicio solo al crear: después los decide quien administra la tienda
+            const r = await upsert(Category, { name }, { description, image: `/img/categorias/${slug}.webp` }, { order: i + 1, featured });
             idCategoria[slug] = r.value._id;
         }
 
-        const idMarca = {};
-        for (const { name, description } of marcas) {
-            const r = await upsert(Marca, { name }, { description });
-            idMarca[name] = r.value._id;
+        // Categorías cargadas antes de que existieran el orden y el inicio
+        for (const [i, { name, featured = false }] of categorias.entries()) {
+            await Category.updateOne({ name, order: { $exists: false } }, { $set: { order: i + 1, featured } });
         }
 
         let nuevos = 0;
-        for (const { categoria, marca, stock, ...p } of productos) {
+        for (const { categoria, stock, ...p } of productos) {
             const r = await upsert(
                 Product,
                 { name: p.name },
-                { ...p, category: idCategoria[categoria], marca: idMarca[marca], images: [`/img/productos/${categoria}.svg`] },
+                { ...p, category: idCategoria[categoria], images: [`/img/productos/${slugDe(p.name)}.webp`] },
                 { stock, user: admin._id },
             );
             if (!r.lastErrorObject?.updatedExisting) nuevos += 1;
         }
+
+        // Todo es marca AgriStore: se retira el campo que apuntaba a otras marcas
+        await Product.collection.updateMany({ marca: { $exists: true } }, { $unset: { marca: '' } });
 
         // Productos cuyo autor ya no existe (p. ej. una cuenta borrada) pasan al administrador
         const autores = await Product.distinct('user');
@@ -56,7 +58,7 @@ try {
         if (huerfanos.length) await Product.updateMany({ user: { $in: huerfanos } }, { $set: { user: admin._id } });
 
         console.log(`Base: ${base}`);
-        console.log(`Categorías: ${categorias.length} · Marcas: ${marcas.length} · Productos: ${productos.length} (${nuevos} nuevos)`);
+        console.log(`Categorías: ${categorias.length} · Productos: ${productos.length} (${nuevos} nuevos)`);
     }
 } finally {
     await mongoose.disconnect();

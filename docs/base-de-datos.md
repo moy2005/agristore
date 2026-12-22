@@ -11,7 +11,6 @@ erDiagram
     USER ||--o{ PASSWORD_RESET : solicita
     PRODUCT ||--o{ PEDIDO : "copiado en items"
     CATEGORY ||--o{ PRODUCT : agrupa
-    MARCA ||--o{ PRODUCT : fabrica
     PRODUCT ||--o{ REVIEW : "incluye (embebidas)"
     USER ||--o{ REVIEW : escribe
     DISPOSITIVO ||--|| ESTADO_DISPOSITIVO : "último estado (por MAC)"
@@ -24,7 +23,7 @@ erDiagram
 | `users` | User | Clientes y administradores. `password`, `secretWord` y `verificationCode` con hash, `select: false`, y nunca salen en las respuestas |
 | `passwordresets` | PasswordReset | Enlaces de restablecimiento: hash del token, un solo uso, se borran solos a los 30 min |
 | `products` | Product | Catálogo. Las reseñas van embebidas (una por cliente); `rating` es su promedio y lo calcula el servidor |
-| `categories`, `marcas` | Category, Marca | Clasificación del catálogo (nombres únicos) |
+| `categories` | Category | Clasificación del catálogo: nombre único, imagen, orden y si aparece en el inicio |
 | `pedidos` | Pedido | Pedidos del carrito: copia de cada producto (nombre, precio, cantidad), dirección de envío, totales, estado e historial de cambios. Pago simulado: no se guarda ningún dato de tarjeta |
 | `mensajes` | Mensaje | Formulario de contacto. Se borran solos al año |
 | `dispositivos` | Dispositivo | Invernaderos: MAC única, dueño, hash de la clave del dispositivo y `lastSeenAt` |
@@ -42,10 +41,10 @@ erDiagram
 | `passwordresets` | `tokenHash` único, `user`, `expiresAt` TTL | Validar el enlace y borrarlo al expirar |
 | `sesiones` | `tokenHash` único, `user`, `familia`, `expiresAt` TTL | Renovar, revocar y borrar al expirar |
 | `products` | texto `name` (peso 5) + `description`, en español | `GET /products?q=` |
-| `products` | `{ category, price }`, `marca`, `price`, `createdAt` | Filtros y orden del catálogo |
+| `products` | `{ category, price }`, `price`, `createdAt` | Filtros y orden del catálogo |
 | `pedidos` | `numero` único, `{ user, createdAt }`, `{ estado, createdAt }`, `items.product` | Mis pedidos, panel por estado y reportes |
 | `mensajes` | `createdAt` (orden) y TTL de 1 año | Bandeja de contacto |
-| `categories`, `marcas` | `name` único | Evitar duplicados |
+| `categories` | `name` único | Evitar duplicados |
 | `dispositivos` | `macAddress` único, `keyHash` único disperso | Registro y autenticación del ESP32 |
 | `estadodispositivos` | `macAddress` único | Último estado |
 | `historialacciones` | `{ macAddress, createdAt }` | Historial del panel |
@@ -72,7 +71,7 @@ Filtros de `GET /products`:
 | Parámetro | Uso |
 |---|---|
 | `q` | Búsqueda de texto; ordena por relevancia |
-| `category`, `marca` | Ids |
+| `category` | Id |
 | `minPrice`, `maxPrice` | Rango de precio |
 | `inStock=true` | Solo con existencias |
 | `sort` | `recientes`, `precio_asc`, `precio_desc`, `mejor_valorados` o `nombre` |
@@ -87,7 +86,7 @@ Desde `servidor-agristore`, contra la base de `MONGODB_URI`:
 | `npm run db:respaldo [-- --salida <carpeta>]` | Exporta cada colección a `.ndjson` (Extended JSON canónico) con un `manifiesto.json`. Por defecto en `respaldos/`, que está en `.gitignore` |
 | `npm run db:restaurar -- --carpeta <respaldo> --confirmar <base> [--reemplazar]` | Restaura un respaldo. `--confirmar` debe coincidir con la base de destino. Sin `--reemplazar` omite las colecciones con datos |
 | `npm run crear-admin -- --email …` | Crea el primer administrador |
-| `npm run seed` | Carga el catálogo inicial: 8 categorías, 8 marcas y 35 productos con ficha técnica. Busca por nombre: actualiza descripción, precio, ficha e imágenes, conserva stock y reseñas, y nunca borra. Requiere un administrador |
+| `npm run seed` | Carga el catálogo inicial: 12 categorías y 63 productos, todos de marca AgriStore, con ficha técnica e imagen propia. Busca por nombre: actualiza descripción, precio, ficha e imágenes, conserva stock y reseñas, y nunca borra. Requiere un administrador |
 
 Atlas M0 no hace respaldos automáticos: conviene ejecutar `db:respaldo` contra producción antes de cada despliegue con cambios de datos y guardarlo fuera del repositorio. El respaldo contiene correos y hashes de contraseñas.
 
