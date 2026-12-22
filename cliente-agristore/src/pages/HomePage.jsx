@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useProducts } from '../context/ProductContext';
+import { getProductsRequest } from '../api/products';
 import '../styles/homepage.css';
 
 function HomePage() {
-  const { getProducts, products } = useProducts();
+  const [products, setProducts] = useState([]);
   const [featuredGreenhouse, setFeaturedGreenhouse] = useState(null);
   const [loading, setLoading] = useState(true);
   const [iotStats, setIotStats] = useState({
@@ -37,13 +37,16 @@ function HomePage() {
     return () => clearInterval(interval);
   }, []);
 
-  // Producto destacado: el primer invernadero del catálogo
+  // Solo lo que se muestra: los 4 más recientes y el controlador de invernadero como destacado
   useEffect(() => {
-    getProducts()
-      .then((lista) => setFeaturedGreenhouse(lista.find((p) => /invernadero/i.test(p.name)) ?? lista[0] ?? null))
+    Promise.all([getProductsRequest({ page: 1, limit: 4 }), getProductsRequest({ q: 'controlador invernadero', page: 1, limit: 1 })])
+      .then(([recientes, controlador]) => {
+        setProducts(recientes.data);
+        setFeaturedGreenhouse(controlador.data[0] ?? recientes.data[0] ?? null);
+      })
       .catch(() => setFeaturedGreenhouse(null))
       .finally(() => setLoading(false));
-  }, [getProducts]);
+  }, []);
 
   return (
     <div className="home-container">
@@ -202,7 +205,7 @@ function HomePage() {
           <div className="home-section-divider"></div>
         </div>
         <div className="home-seasonal-products-grid">
-          {products.slice(0, 4).map((product) => (
+          {products.map((product) => (
             <div key={product._id} className="home-product-card">
               <div className="home-product-image">
                 {product.images && product.images[0] ? (

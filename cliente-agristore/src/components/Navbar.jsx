@@ -1,16 +1,26 @@
 import { FaBox, FaBuilding, FaChartBar, FaChevronDown, FaChevronUp, FaEnvelope, FaLeaf, FaMicrochip, FaReceipt, FaSearch, FaShoppingCart, FaSignInAlt, FaSignOutAlt, FaUser, FaUserCog, FaUserPlus, FaUserShield, FaUsers } from 'react-icons/fa';
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useCart } from "../context/CartContext";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { useProducts } from "../context/ProductContext";
-import { ChevronDown } from 'lucide-react';
+import { getProductsRequest } from "../api/products";
+import { precargarTurnstile } from "../lib/turnstile";
 import "../styles/navbar.css";
 import { useCategories } from "../context/CategoryContext";
 
+// Al acercarse a "Iniciar sesión" o "Registrarse" se adelanta lo que esa página necesita
+const alAcercarse = (cargarPagina) => {
+  const precargar = () => {
+    precargarTurnstile();
+    cargarPagina().catch(() => {});
+  };
+  return { onPointerEnter: precargar, onFocus: precargar };
+};
+const PRECARGA_LOGIN = alAcercarse(() => import("../pages/autenticacion/LoginPage"));
+const PRECARGA_REGISTRO = alAcercarse(() => import("../pages/autenticacion/RegisterPage"));
+
 function Navbar() {
   const { user, logout } = useAuth();
-  const { products, getProducts } = useProducts();
   const navigate = useNavigate();
   const { unidades } = useCart();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -18,7 +28,8 @@ function Navbar() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isAdminMenuOpen, setIsAdminMenuOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [filteredProducts, setFilteredProducts] = useState([]);
+  const [catalogo, setCatalogo] = useState(null); // null: todavía no se ha pedido
+  const catalogoPedido = useRef(false);
   const [showResults, setShowResults] = useState(false);
   const searchRef = useRef(null);
   const adminMenuRef = useRef(null);
@@ -62,28 +73,38 @@ function Navbar() {
     if (isProfileOpen) setIsProfileOpen(false);
   };
 
-  // Fetch all products on component mount
   useEffect(() => {
     // Carga de apoyo: si falla, la lista queda vacía y la página sigue funcionando
-    getProducts().catch(() => {});
     getCategories().catch(() => {});
-  }, [getCategories, getProducts]);
+  }, [getCategories]);
 
-  // Filter products based on search term
-  useEffect(() => {
-    if (searchTerm.trim() === "") {
-      setFilteredProducts([]);
-      setShowResults(false);
-      return;
+  // Las sugerencias necesitan el catálogo: se pide la primera vez que se usa el buscador
+  const cargarCatalogo = async () => {
+    if (catalogoPedido.current) return;
+    catalogoPedido.current = true;
+    try {
+      const { data } = await getProductsRequest();
+      setCatalogo(data);
+    } catch {
+      catalogoPedido.current = false; // se reintenta al volver a escribir
     }
+  };
 
-    const results = products.filter(product =>
-      product.name.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+  const filteredProducts = useMemo(() => {
+    const termino = searchTerm.trim().toLowerCase();
+    if (!termino || !catalogo) return [];
+    return catalogo.filter((product) => product.name.toLowerCase().includes(termino)).slice(0, 8);
+  }, [searchTerm, catalogo]);
 
-    setFilteredProducts(results.slice(0, 8)); // Limit to 8 results
-    setShowResults(true);
-  }, [searchTerm, products]);
+  const alEscribir = (e) => {
+    setSearchTerm(e.target.value);
+    setShowResults(e.target.value.trim() !== "");
+    cargarCatalogo();
+  };
+  const alEnfocarBuscador = () => {
+    cargarCatalogo();
+    if (searchTerm.trim() !== "") setShowResults(true);
+  };
 
   // Enter o el botón de la lupa: búsqueda completa en el catálogo
   const buscar = () => {
@@ -101,6 +122,7 @@ function Navbar() {
   const handleProductSelect = (productId) => {
     setSearchTerm("");
     setShowResults(false);
+    setIsMenuOpen(false);
     navigate(`/products/${productId}`);
   };
 
@@ -162,8 +184,8 @@ function Navbar() {
                 type="text"
                 placeholder="Buscar productos..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                onFocus={() => searchTerm.trim() !== "" && setShowResults(true)}
+                onChange={alEscribir}
+                onFocus={alEnfocarBuscador}
                 onKeyDown={alPresionarTecla}
                 aria-label="Buscar productos"
               />
@@ -192,7 +214,7 @@ function Navbar() {
                 </div>
               )}
 
-              {showResults && filteredProducts.length === 0 && searchTerm.trim() !== "" && (
+              {showResults && catalogo && filteredProducts.length === 0 && (
                 <div className="search-results-dropdown">
                   <div className="no-results">No se encontraron productos</div>
                 </div>
@@ -217,10 +239,10 @@ function Navbar() {
 
             {!isMobile && !user && (
               <div className="auth-buttons">
-                <Link to="/login" className="btn-login">
+                <Link to="/login" className="btn-login" {...PRECARGA_LOGIN}>
                   <FaSignOutAlt aria-hidden="true" /> Iniciar Sesión
                 </Link>
-                <Link to="/register" className="btn-register">
+                <Link to="/register" className="btn-register" {...PRECARGA_REGISTRO}>
                   Registrarse
                 </Link>
               </div>
@@ -303,8 +325,8 @@ function Navbar() {
               type="text"
               placeholder="Buscar productos..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              onFocus={() => searchTerm.trim() !== "" && setShowResults(true)}
+              onChange={alEscribir}
+              onFocus={alEnfocarBuscador}
               onKeyDown={alPresionarTecla}
               aria-label="Buscar productos"
             />
@@ -317,7 +339,7 @@ function Navbar() {
               <div className="search-results-dropdown mobile">
                 <ul>
                   {filteredProducts.map(product => (
-                    <li key={product.id} onClick={() => handleProductSelect(product.id)}>
+                    <li key={product._id} onClick={() => handleProductSelect(product._id)}>
                       <div className="search-result-item">
                         <div className="search-result-image">
                           <img
@@ -333,7 +355,7 @@ function Navbar() {
               </div>
             )}
 
-            {showResults && filteredProducts.length === 0 && searchTerm.trim() !== "" && (
+            {showResults && catalogo && filteredProducts.length === 0 && (
               <div className="search-results-dropdown mobile">
                 <div className="no-results">No se encontraron productos</div>
               </div>
@@ -355,7 +377,7 @@ function Navbar() {
                     onClick={toggleCategoryMenu}
                     aria-expanded={isCategoryMenuOpen}
                   >
-                    Categorias <ChevronDown size={16} className={`vet-chevron ${isCategoryMenuOpen ? 'vet-rotate' : ''}`} />
+                    Categorias <FaChevronDown aria-hidden="true" className={`vet-chevron ${isCategoryMenuOpen ? 'vet-rotate' : ''}`} />
                   </button>
                   <div className={`vet-category-content ${isCategoryMenuOpen ? 'vet-show' : ''}`}>
                     <div
