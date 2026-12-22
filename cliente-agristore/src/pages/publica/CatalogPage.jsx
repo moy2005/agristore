@@ -32,8 +32,9 @@ function CatalogPage() {
     const clave = params.toString();
 
     useEffect(() => {
-        getCategories();
-        getMarcas();
+        // Carga de apoyo: si falla, la lista queda vacía y la página sigue funcionando
+        getCategories().catch(() => {});
+        getMarcas().catch(() => {});
         // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al entrar
     }, []);
 
@@ -70,7 +71,7 @@ function CatalogPage() {
     const { cargando, productos, total, error } = datos;
 
     return (
-        <main className="tienda-pagina tienda-pagina--ancha">
+        <section className="tienda-pagina tienda-pagina--ancha">
             <header className="tienda-cabecera">
                 <div>
                     <h1 className="tienda-titulo">{categoria ? categoria.name : 'Catálogo'}</h1>
@@ -126,7 +127,7 @@ function CatalogPage() {
                 <ProductsGrid products={productos} />
             )}
             <Paginacion pagina={pagina} total={total} porPagina={POR_PAGINA} onCambiar={cambiarPagina} />
-        </main>
+        </section>
     );
 }
 

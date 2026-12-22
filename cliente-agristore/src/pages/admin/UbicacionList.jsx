@@ -1,7 +1,10 @@
+import { FaEdit, FaTrash } from 'react-icons/fa';
 import { useEffect, useState } from "react";
 import { useUbicaciones } from "../../context/UbicacionContext";
 import { toast, ToastContainer } from "react-toastify";
+import { mensajeDeError } from "../../lib/formato";
 import "react-toastify/dist/ReactToastify.css";
+import "../../styles/misionesList.css";
 
 export default function UbicacionList() {
   const { ubicaciones, getUbicaciones, deleteUbicacion, createUbicacion, updateUbicacion } = useUbicaciones();
@@ -24,14 +27,13 @@ export default function UbicacionList() {
         setError(null);
       } catch (err) {
         setError("Error al cargar las ubicaciones");
-        console.error(err);
       } finally {
         setLoading(false);
       }
     };
 
     fetchUbicaciones();
-  }, []);
+  }, [getUbicaciones]);
 
   const handleDelete = async (id) => {
     try {
@@ -40,8 +42,7 @@ export default function UbicacionList() {
         className: "vet-mission-toast-notification",
       });
     } catch (err) {
-      toast.error("Error al eliminar la ubicación");
-      console.error(err);
+      toast.error(mensajeDeError(err, "Error al eliminar la ubicación"));
     }
   };
 
@@ -70,7 +71,6 @@ export default function UbicacionList() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Datos enviados:", ubicacionEdit);
 
     try {
       if (ubicacionEdit._id) {
@@ -98,8 +98,7 @@ export default function UbicacionList() {
       }
       closeModal();
     } catch (err) {
-      toast.error("Error al guardar la ubicación");
-      console.error(err);
+      toast.error(mensajeDeError(err, "Error al guardar la ubicación"));
     }
   };
 
@@ -203,14 +202,14 @@ export default function UbicacionList() {
                         className="vet-mission-edit-btn"
                         aria-label="Editar ubicación"
                       >
-                        <i className="fas fa-edit"></i>
+                        <FaEdit aria-hidden="true" />
                       </button>
                       <button
                         onClick={() => handleDelete(ubicacion._id)}
                         className="vet-mission-delete-btn"
                         aria-label="Eliminar ubicación"
                       >
-                        <i className="fas fa-trash"></i>
+                        <FaTrash aria-hidden="true" />
                       </button>
                     </div>
                   </td>

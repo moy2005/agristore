@@ -52,7 +52,7 @@ function CheckoutPage() {
             });
             vaciar();
             toast.success(`Pedido ${data.numero} confirmado`);
-            navigate(`/orders/${data._id}`, { replace: true });
+            navigate(`/cuenta/pedidos/${data._id}`, { replace: true });
         } catch (error) {
             const data = error.response?.data;
             // Sin existencias suficientes: se actualiza el carrito con lo que hay
@@ -70,7 +70,7 @@ function CheckoutPage() {
     });
 
     return (
-        <main className="tienda-pagina">
+        <section className="tienda-pagina">
             <h1 className="tienda-titulo">Finalizar compra</h1>
             <form className="tienda-dos-columnas" onSubmit={confirmar} noValidate>
                 <div>
@@ -110,7 +110,7 @@ function CheckoutPage() {
                     <Link to="/cart" className="tienda-enlace">Volver al carrito</Link>
                 </ResumenPedido>
             </form>
-        </main>
+        </section>
     );
 }
 

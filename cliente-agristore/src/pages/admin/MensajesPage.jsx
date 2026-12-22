@@ -47,7 +47,7 @@ function MensajesPage() {
     };
 
     return (
-        <main className="tienda-pagina tienda-pagina--ancha">
+        <section className="tienda-pagina tienda-pagina--ancha">
             <h1 className="tienda-titulo">Mensajes de contacto</h1>
             <div className="tienda-chips" role="group" aria-label="Filtrar mensajes">
                 <button type="button" aria-pressed={filtro === 'false'} onClick={() => cambiarFiltro('false')}>Sin leer</button>
@@ -81,7 +81,7 @@ function MensajesPage() {
                 </ul>
             )}
             <Paginacion pagina={pagina} total={datos.total} porPagina={POR_PAGINA} onCambiar={setPagina} />
-        </main>
+        </section>
     );
 }
 

@@ -1,3 +1,19 @@
+/* Base global: el sitio usa esquema claro en todas las páginas */
+:root { color-scheme: light; }
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', 'Roboto', sans-serif;
+  background-color: #ffffff;
+  color: #212121;
+  line-height: 1.6;
+}
+
 .h1-form {
     font-family: 'Lemon', sans-serif;
   }

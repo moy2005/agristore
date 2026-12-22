@@ -25,7 +25,7 @@ function OrdersPage() {
     const { cargando, pedidos, total, error } = estado;
 
     return (
-        <main className="tienda-pagina">
+        <section className="tienda-pagina">
             <h1 className="tienda-titulo">Mis pedidos</h1>
             {error && <p className="tienda-error" role="alert">{error}</p>}
             {cargando ? (
@@ -41,7 +41,7 @@ function OrdersPage() {
                     <ul className="tienda-pedidos">
                         {pedidos.map((p) => (
                             <li key={p._id}>
-                                <Link to={`/orders/${p._id}`} className="tienda-pedido">
+                                <Link to={`/cuenta/pedidos/${p._id}`} className="tienda-pedido">
                                     <div>
                                         <strong>{p.numero}</strong>
                                         <span>{formatoFecha(p.createdAt)}</span>
@@ -56,7 +56,7 @@ function OrdersPage() {
                     <Paginacion pagina={pagina} total={total} porPagina={POR_PAGINA} onCambiar={setPagina} />
                 </>
             )}
-        </main>
+        </section>
     );
 }
 

@@ -1,0 +1,94 @@
+// Mapa de rutas de la aplicación. Cada página se descarga solo cuando se visita
+// (carga diferida), así la primera carga no incluye el panel de administración.
+//
+// - Públicas: catálogo, carrito, empresa y autenticación.
+// - /cuenta/*: cliente con sesión (pedidos, dispositivos IoT, perfil).
+// - /admin/*: administración.
+
+import { createBrowserRouter } from 'react-router-dom';
+import Layout from './components/Layout.jsx';
+import ProtectedRoute from './ProtectedRoute.jsx';
+import Spinner from './components/Spinner.jsx';
+import ErrorPage from './pages/estado/ErrorPage.jsx';
+import NotFoundPage from './pages/estado/NotFoundPage.jsx';
+
+const pagina = (cargar) => async () => ({ Component: (await cargar()).default });
+
+const soloCliente = <ProtectedRoute allowedRoles={['cliente']} />;
+const soloAdmin = <ProtectedRoute allowedRoles={['admin']} />;
+
+export const router = createBrowserRouter([
+  {
+    element: <Layout />,
+    errorElement: <ErrorPage />,
+    hydrateFallbackElement: <Spinner />,
+    children: [
+      {
+        errorElement: <ErrorPage />,
+        children: [
+          // Públicas
+          { index: true, lazy: pagina(() => import('./pages/HomePage.jsx')) },
+          { path: 'catalog', lazy: pagina(() => import('./pages/publica/CatalogPage.jsx')) },
+          { path: 'products/:id', lazy: pagina(() => import('./pages/publica/ProductDetailPage.jsx')) },
+          { path: 'offers', lazy: pagina(() => import('./pages/publica/OffersPage.jsx')) },
+          { path: 'cart', lazy: pagina(() => import('./pages/publica/CartPage.jsx')) },
+          { path: 'about', lazy: pagina(() => import('./pages/publica/AboutPage.jsx')) },
+          { path: 'nosotros', lazy: pagina(() => import('./pages/publica/Nosotros.jsx')) },
+          { path: 'contact', lazy: pagina(() => import('./pages/publica/ContactPage.jsx')) },
+          { path: 'location', lazy: pagina(() => import('./pages/publica/LocationPage.jsx')) },
+          { path: 'mapa', lazy: pagina(() => import('./pages/publica/MapaPage.jsx')) },
+          { path: 'politicas', lazy: pagina(() => import('./pages/publica/PoliticasPage.jsx')) },
+          { path: 'preguntas-frecuentes', lazy: pagina(() => import('./pages/publica/PreguntasFrecuentes.jsx')) },
+
+          // Autenticación
+          { path: 'login', lazy: pagina(() => import('./pages/autenticacion/LoginPage.jsx')) },
+          { path: 'register', lazy: pagina(() => import('./pages/autenticacion/RegisterPage.jsx')) },
+          { path: 'forgot-password', lazy: pagina(() => import('./pages/autenticacion/ForgotPassword.jsx')) },
+          { path: 'reset-password/:token', lazy: pagina(() => import('./pages/autenticacion/ResetPassword.jsx')) },
+          { path: 'access-denied', lazy: pagina(() => import('./pages/estado/AccessDeniedPage.jsx')) },
+
+          // Cliente
+          {
+            element: soloCliente,
+            children: [
+              { path: 'checkout', lazy: pagina(() => import('./pages/client/CheckoutPage.jsx')) },
+              { path: 'cuenta', lazy: pagina(() => import('./pages/client/ProfilePage.jsx')) },
+              { path: 'cuenta/pedidos', lazy: pagina(() => import('./pages/client/OrdersPage.jsx')) },
+              { path: 'cuenta/pedidos/:id', lazy: pagina(() => import('./pages/client/OrderDetailPage.jsx')) },
+              { path: 'cuenta/dispositivos', lazy: pagina(() => import('./pages/client/Inicio.jsx')) },
+              { path: 'cuenta/dispositivos/:macAddress', lazy: pagina(() => import('./pages/client/UserDashboard.jsx')) },
+              { path: 'cuenta/dispositivos/:macAddress/historial', lazy: pagina(() => import('./pages/client/HistorialAcciones.jsx')) },
+            ],
+          },
+
+          // Administración
+          {
+            path: 'admin',
+            element: soloAdmin,
+            children: [
+              { index: true, lazy: pagina(() => import('./pages/admin/ProfilePageAdmin.jsx')) },
+              { path: 'pedidos', lazy: pagina(() => import('./pages/admin/ManageOrdersPage.jsx')) },
+              { path: 'pedidos/:id', lazy: pagina(() => import('./pages/client/OrderDetailPage.jsx')) },
+              { path: 'reportes', lazy: pagina(() => import('./pages/admin/ReportsPage.jsx')) },
+              { path: 'mensajes', lazy: pagina(() => import('./pages/admin/MensajesPage.jsx')) },
+              { path: 'productos', lazy: pagina(() => import('./pages/admin/ManageProductsPage.jsx')) },
+              { path: 'productos/nuevo', lazy: pagina(() => import('./pages/admin/ProductCreate.jsx')) },
+              { path: 'productos/:id/editar', lazy: pagina(() => import('./pages/admin/UpdateProductForm.jsx')) },
+              { path: 'usuarios', lazy: pagina(() => import('./pages/admin/UsersManagementPage.jsx')) },
+              { path: 'dispositivos', lazy: pagina(() => import('./pages/admin/DispositivosList.jsx')) },
+              { path: 'empresa', lazy: pagina(() => import('./pages/admin/EmpresaPage.jsx')) },
+              { path: 'empresa/mision', lazy: pagina(() => import('./pages/admin/MisionList.jsx')) },
+              { path: 'empresa/vision', lazy: pagina(() => import('./pages/admin/VisionList.jsx')) },
+              { path: 'empresa/politicas', lazy: pagina(() => import('./pages/admin/politicaList.jsx')) },
+              { path: 'empresa/preguntas', lazy: pagina(() => import('./pages/admin/PreguntasFre.jsx')) },
+              { path: 'empresa/ubicacion', lazy: pagina(() => import('./pages/admin/UbicacionList.jsx')) },
+              { path: 'empresa/redes-sociales', lazy: pagina(() => import('./pages/admin/RedesSocialesList.jsx')) },
+            ],
+          },
+
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+    ],
+  },
+]);

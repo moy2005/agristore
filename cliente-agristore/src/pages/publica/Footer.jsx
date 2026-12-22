@@ -1,3 +1,4 @@
+import { FaFacebookF, FaHeart, FaInstagram, FaLinkedinIn, FaPaperPlane, FaTwitter } from 'react-icons/fa';
 import React from "react";
 import "./../../styles/footer.css";
 import { Link } from "react-router-dom";
@@ -18,16 +19,16 @@ const Footer = () => {
           </p>
           <div className="social-links">
             <a href="#">
-              <i className="fab fa-facebook-f"></i>
+              <FaFacebookF aria-hidden="true" />
             </a>
             <a href="#">
-              <i className="fab fa-twitter"></i>
+              <FaTwitter aria-hidden="true" />
             </a>
             <a href="#">
-              <i className="fab fa-instagram"></i>
+              <FaInstagram aria-hidden="true" />
             </a>
             <a href="#">
-              <i className="fab fa-linkedin-in"></i>
+              <FaLinkedinIn aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -55,7 +56,7 @@ const Footer = () => {
               </Link>
             </li>
             <li>
-              <Link to="/public/preguntasFre" className="social-links">
+              <Link to="/preguntas-frecuentes" className="social-links">
                 Preguntas Frecuentes
               </Link>
             </li>
@@ -86,7 +87,7 @@ const Footer = () => {
           <form className="newsletter-form">
             <input type="email" placeholder="Tu email" required />
             <button type="submit">
-              <i className="fas fa-paper-plane"></i>
+              <FaPaperPlane aria-hidden="true" />
             </button>
           </form>
         </div>
@@ -94,7 +95,7 @@ const Footer = () => {
       <div className="copyright h1-form">
         <p>
           &copy; 2025 AgriStore. Todos los derechos reservados. Diseñado con{" "}
-          <i className="fas fa-heart" style={{ color: "#15A421" }}></i>
+          <FaHeart style={{ color: "#15A421" }} aria-hidden="true" />
         </p>
       </div>
     </footer>

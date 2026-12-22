@@ -30,21 +30,18 @@ function LoginPage() {
   useEffect(() => {
     if (isAuthenticated && user) {
       toast.success("Inicio de sesión exitoso!", { position: "top-right" });
-      // Vuelve a la página protegida que se intentó abrir (p. ej. el pago)
+      const inicio = user.role === 'admin' ? '/admin' : '/cuenta';
+      // Vuelve a la página protegida que se intentó abrir (p. ej. el pago), si es de su rol:
+      // las de /admin son solo de administradores y las de /cuenta y /checkout, de clientes
       const destino = location.state?.from?.pathname;
-      if (destino && destino !== '/login') {
+      const esDeAdmin = destino?.startsWith('/admin');
+      const esDeCliente = destino?.startsWith('/cuenta') || destino === '/checkout';
+      const permitido =
+        destino && destino !== '/login' && (user.role === 'admin' ? !esDeCliente : !esDeAdmin);
+      if (permitido) {
         navigate(destino + (location.state.from.search || ''), { replace: true });
-        return;
-      }
-      switch (user.role) {
-        case 'admin':
-          navigate("/admin/profile-admin");
-          break;
-        case 'cliente':
-          navigate("/cliente/profile");
-          break;
-        default:
-          navigate("/");
+      } else {
+        navigate(inicio, { replace: true });
       }
     }
   }, [isAuthenticated, user, navigate, location.state]);

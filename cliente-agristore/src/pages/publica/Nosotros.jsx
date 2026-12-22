@@ -12,10 +12,11 @@ function Nosotros() {
   const [expandedPolicies, setExpandedPolicies] = useState({});
 
   useEffect(() => {
-    getMisiones();
-    getVisiones();
-    getPoliticas();
-  }, []);
+    // Carga de apoyo: si falla, la lista queda vacía y la página sigue funcionando
+    getMisiones().catch(() => {});
+    getVisiones().catch(() => {});
+    getPoliticas().catch(() => {});
+  }, [getMisiones, getPoliticas, getVisiones]);
 
   // Filter items with estado = true
   const activeMisiones = misiones.filter(mision => mision.estado === true);

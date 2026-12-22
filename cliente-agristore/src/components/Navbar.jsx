@@ -1,3 +1,4 @@
+import { FaBox, FaBuilding, FaChartBar, FaChevronDown, FaChevronUp, FaEnvelope, FaLeaf, FaMicrochip, FaReceipt, FaSearch, FaShoppingCart, FaSignInAlt, FaSignOutAlt, FaUser, FaUserCog, FaUserPlus, FaUserShield, FaUsers } from 'react-icons/fa';
 import { useState, useEffect, useRef } from "react";
 import { useCart } from "../context/CartContext";
 import { Link, useNavigate } from "react-router-dom";
@@ -63,9 +64,10 @@ function Navbar() {
 
   // Fetch all products on component mount
   useEffect(() => {
-    getProducts();
-    getCategories();
-  }, []);
+    // Carga de apoyo: si falla, la lista queda vacía y la página sigue funcionando
+    getProducts().catch(() => {});
+    getCategories().catch(() => {});
+  }, [getCategories, getProducts]);
 
   // Filter products based on search term
   useEffect(() => {
@@ -127,7 +129,7 @@ function Navbar() {
 
     document.addEventListener('click', handleClickOutside);
     return () => document.removeEventListener('click', handleClickOutside);
-  }, [isMenuOpen, isProfileOpen, isAdminMenuOpen, showResults]);
+  }, [isMenuOpen, isProfileOpen, isAdminMenuOpen, isCategoryMenuOpen, showResults]);
 
   // Handle window resize
   useEffect(() => {
@@ -148,7 +150,7 @@ function Navbar() {
         <div className="container">
           <div className="logo">
             <Link to="/">
-              <i className="fas fa-leaf"></i>
+              <FaLeaf aria-hidden="true" />
               <span className="h1-form">AgriStore</span>
             </Link>
           </div>
@@ -166,7 +168,7 @@ function Navbar() {
                 aria-label="Buscar productos"
               />
               <button type="button" onClick={buscar} aria-label="Buscar">
-                <i className="fas fa-search"></i>
+                <FaSearch aria-hidden="true" />
               </button>
 
               {/* Search results dropdown */}
@@ -201,7 +203,7 @@ function Navbar() {
           <div className="user-actions">
             {!hasRole("admin") && (
               <Link to="/cart" className="nav-carrito" aria-label={`Carrito, ${unidades} ${unidades === 1 ? 'artículo' : 'artículos'}`}>
-                <i className="fas fa-shopping-cart" aria-hidden="true"></i>
+                <FaShoppingCart aria-hidden="true" />
                 {unidades > 0 && <span className="nav-carrito__contador">{unidades > 99 ? '99+' : unidades}</span>}
               </Link>
             )}
@@ -216,7 +218,7 @@ function Navbar() {
             {!isMobile && !user && (
               <div className="auth-buttons">
                 <Link to="/login" className="btn-login">
-                  <i className="fas fa-sign-out-alt"></i> Iniciar Sesión
+                  <FaSignOutAlt aria-hidden="true" /> Iniciar Sesión
                 </Link>
                 <Link to="/register" className="btn-register">
                   Registrarse
@@ -233,16 +235,16 @@ function Navbar() {
                       onClick={toggleProfile}
                       aria-expanded={isProfileOpen}
                     >
-                      <i className="fas fa-user"></i>
+                      <FaUser aria-hidden="true" />
                       <span>Mi Perfil</span>
-                      <i className={`fas fa-chevron-${isProfileOpen ? 'up' : 'down'}`}></i>
+                      {isProfileOpen ? <FaChevronUp aria-hidden="true" /> : <FaChevronDown aria-hidden="true" />}
                     </button>
                     <div className={`dropdown-content ${isProfileOpen ? 'show' : ''}`}>
-                      <Link to="/cliente/profile">Ver Perfil</Link>
-                      <Link to="/orders">Mis pedidos</Link>
-                      <Link to="/dispositivos">Dispositivo IoT</Link>
+                      <Link to="/cuenta">Ver Perfil</Link>
+                      <Link to="/cuenta/pedidos">Mis pedidos</Link>
+                      <Link to="/cuenta/dispositivos">Dispositivo IoT</Link>
                       <button onClick={handleLogout} className="logout-btn">
-                        <i className="fas fa-sign-out-alt txt"></i> Cerrar Sesión
+                        <FaSignOutAlt className="txt" aria-hidden="true" /> Cerrar Sesión
                       </button>
                     </div>
                   </div>
@@ -255,34 +257,34 @@ function Navbar() {
                       onClick={toggleAdminMenu}
                       aria-expanded={isAdminMenuOpen}
                     >
-                      <i className="fas fa-user-shield"></i>
+                      <FaUserShield aria-hidden="true" />
                       <span>Panel Admin</span>
-                      <i className={`fas fa-chevron-${isAdminMenuOpen ? 'up' : 'down'}`}></i>
+                      {isAdminMenuOpen ? <FaChevronUp aria-hidden="true" /> : <FaChevronDown aria-hidden="true" />}
                     </button>
                     <div className={`admin-dropdown-content ${isAdminMenuOpen ? 'show' : ''}`}>
-                      <Link to="/admin/profile-admin">
-                        <i className="fas fa-user-cog"></i> Perfil Admin
+                      <Link to="/admin">
+                        <FaUserCog aria-hidden="true" /> Perfil Admin
                       </Link>
-                      <Link to="/users-management">
-                        <i className="fas fa-users"></i> Gestionar Usuarios
+                      <Link to="/admin/usuarios">
+                        <FaUsers aria-hidden="true" /> Gestionar Usuarios
                       </Link>
-                      <Link to="/manage-products">
-                        <i className="fas fa-box"></i> Gestionar Productos
+                      <Link to="/admin/productos">
+                        <FaBox aria-hidden="true" /> Gestionar Productos
                       </Link>
-                      <Link to="/manage-orders">
-                        <i className="fas fa-receipt"></i> Pedidos
+                      <Link to="/admin/pedidos">
+                        <FaReceipt aria-hidden="true" /> Pedidos
                       </Link>
-                      <Link to="/reports">
-                        <i className="fas fa-chart-bar"></i> Reportes
+                      <Link to="/admin/reportes">
+                        <FaChartBar aria-hidden="true" /> Reportes
                       </Link>
-                      <Link to="/mensajes">
-                        <i className="fas fa-envelope"></i> Mensajes
+                      <Link to="/admin/mensajes">
+                        <FaEnvelope aria-hidden="true" /> Mensajes
                       </Link>
-                      <Link to="/empresa-manage">
-                        <i className="fas fa-building"></i> Empresa
+                      <Link to="/admin/empresa">
+                        <FaBuilding aria-hidden="true" /> Empresa
                       </Link>
                       <button onClick={handleLogout} className="logout-btn">
-                        <i className="fas fa-sign-out-alt txt"></i> Cerrar Sesión
+                        <FaSignOutAlt className="txt" aria-hidden="true" /> Cerrar Sesión
                       </button>
                     </div>
                   </div>
@@ -307,7 +309,7 @@ function Navbar() {
               aria-label="Buscar productos"
             />
             <button type="button" onClick={buscar} aria-label="Buscar">
-              <i className="fas fa-search"></i>
+              <FaSearch aria-hidden="true" />
             </button>
 
             {/* Mobile search results dropdown */}
@@ -382,42 +384,42 @@ function Navbar() {
             {isMobile && hasRole("admin") && (
               <li className="mobile-admin-section">
                 <div className="admin-section-title">
-                  <i className="fas fa-user-shield"></i> Administración
+                  <FaUserShield aria-hidden="true" /> Administración
                 </div>
                 <ul className="mobile-admin-links">
                   <li>
-                    <Link to="/admin/profile-admin" onClick={() => setIsMenuOpen(false)}>
-                      <i className="fas fa-user-cog"></i> Perfil Admin
+                    <Link to="/admin" onClick={() => setIsMenuOpen(false)}>
+                      <FaUserCog aria-hidden="true" /> Perfil Admin
                     </Link>
                   </li>
                   <li>
-                    <Link to="/users-management" onClick={() => setIsMenuOpen(false)}>
-                      <i className="fas fa-users"></i> Gestionar Usuarios
+                    <Link to="/admin/usuarios" onClick={() => setIsMenuOpen(false)}>
+                      <FaUsers aria-hidden="true" /> Gestionar Usuarios
                     </Link>
                   </li>
                   <li>
-                    <Link to="/manage-products" onClick={() => setIsMenuOpen(false)}>
-                      <i className="fas fa-box"></i> Gestionar Productos
+                    <Link to="/admin/productos" onClick={() => setIsMenuOpen(false)}>
+                      <FaBox aria-hidden="true" /> Gestionar Productos
                     </Link>
                   </li>
                   <li>
-                    <Link to="/manage-orders" onClick={() => setIsMenuOpen(false)}>
-                      <i className="fas fa-receipt"></i> Pedidos
+                    <Link to="/admin/pedidos" onClick={() => setIsMenuOpen(false)}>
+                      <FaReceipt aria-hidden="true" /> Pedidos
                     </Link>
                   </li>
                   <li>
-                    <Link to="/reports" onClick={() => setIsMenuOpen(false)}>
-                      <i className="fas fa-chart-bar"></i> Reportes
+                    <Link to="/admin/reportes" onClick={() => setIsMenuOpen(false)}>
+                      <FaChartBar aria-hidden="true" /> Reportes
                     </Link>
                   </li>
                   <li>
-                    <Link to="/mensajes" onClick={() => setIsMenuOpen(false)}>
-                      <i className="fas fa-envelope"></i> Mensajes
+                    <Link to="/admin/mensajes" onClick={() => setIsMenuOpen(false)}>
+                      <FaEnvelope aria-hidden="true" /> Mensajes
                     </Link>
                   </li>
                   <li>
-                    <Link to="/empresa-manage" onClick={() => setIsMenuOpen(false)}>
-                      <i className="fas fa-building"></i> Empresa
+                    <Link to="/admin/empresa" onClick={() => setIsMenuOpen(false)}>
+                      <FaBuilding aria-hidden="true" /> Empresa
                     </Link>
                   </li>
                 </ul>
@@ -429,12 +431,12 @@ function Navbar() {
               <div className="mobile-auth">
                 <li className="mobile-auth-item">
                   <Link to="/login" className="mobile-login" onClick={() => setIsMenuOpen(false)}>
-                    <i className="fas fa-sign-in-alt"></i> Iniciar Sesión
+                    <FaSignInAlt aria-hidden="true" /> Iniciar Sesión
                   </Link>
                 </li>
                 <li className="mobile-auth-item">
                   <Link to="/register" className="mobile-register" onClick={() => setIsMenuOpen(false)}>
-                    <i className="fas fa-user-plus"></i> Registrarse
+                    <FaUserPlus aria-hidden="true" /> Registrarse
                   </Link>
                 </li>
               </div>
@@ -443,23 +445,23 @@ function Navbar() {
             {isMobile && user && hasRole("cliente") && (
               <div className="mobile-user-menu">
                 <li>
-                  <Link to="/cliente/profile" onClick={() => setIsMenuOpen(false)}>
-                    <i className="fas fa-user"></i> Ver Perfil
+                  <Link to="/cuenta" onClick={() => setIsMenuOpen(false)}>
+                    <FaUser aria-hidden="true" /> Ver Perfil
                   </Link>
                 </li>
                 <li>
-                  <Link to="/orders" onClick={() => setIsMenuOpen(false)}>
-                    <i className="fas fa-receipt"></i> Mis pedidos
+                  <Link to="/cuenta/pedidos" onClick={() => setIsMenuOpen(false)}>
+                    <FaReceipt aria-hidden="true" /> Mis pedidos
                   </Link>
                 </li>
                 <li>
-                  <Link to="/iot-device" onClick={() => setIsMenuOpen(false)}>
-                    <i className="fas fa-microchip"></i> Dispositivo IoT
+                  <Link to="/cuenta/dispositivos" onClick={() => setIsMenuOpen(false)}>
+                    <FaMicrochip aria-hidden="true" /> Dispositivo IoT
                   </Link>
                 </li>
                 <li>
                   <button onClick={handleLogout} className="mobile-logout">
-                    <i className="fas fa-sign-out-alt"></i> Cerrar Sesión
+                    <FaSignOutAlt aria-hidden="true" /> Cerrar Sesión
                   </button>
                 </li>
               </div>
@@ -469,7 +471,7 @@ function Navbar() {
               <div className="mobile-user-menu">
                 <li>
                   <button onClick={handleLogout} className="mobile-logout">
-                    <i className="fas fa-sign-out-alt"></i> Cerrar Sesión
+                    <FaSignOutAlt aria-hidden="true" /> Cerrar Sesión
                   </button>
                 </li>
               </div>

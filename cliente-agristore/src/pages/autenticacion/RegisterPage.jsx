@@ -15,7 +15,7 @@ function RegisterPage() {
   const togglePasswordVisibility = () => setShowPassword(!showPassword);
   const toggleConfirmPasswordVisibility = () => setShowConfirmPassword(!showConfirmPassword);
 
-  const { register, handleSubmit, getValues, watch, formState: { errors } } = useForm({
+  const { register, handleSubmit, getValues, watch } = useForm({
     mode: 'onChange'
   });
 
@@ -51,7 +51,7 @@ function RegisterPage() {
 
   useEffect(() => {
     if (isAuthenticated) navigate("/login");
-  }, [isAuthenticated]);
+  }, [isAuthenticated, navigate]);
 
   // Modificar el onSubmit para el nuevo flujo sin verificación
   const onSubmit = async (values) => {
@@ -63,7 +63,6 @@ function RegisterPage() {
         navigate("/login");
       }
     } catch (error) {
-      console.error("Error durante el registro:", error);
       toast.error("Ocurrió un error durante el registro. Inténtalo de nuevo.");
     }
   };

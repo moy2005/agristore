@@ -1,7 +1,10 @@
+import { FaEdit, FaTrash } from 'react-icons/fa';
 import { useEffect, useState } from "react";
 import { useFAQs } from "../../context/preguntasFre"; 
 import { toast, ToastContainer } from "react-toastify";
+import { mensajeDeError } from "../../lib/formato";
 import "react-toastify/dist/ReactToastify.css";
+import "../../styles/misionesList.css";
 //import "../../styles/mision.css"; 
 
 export default function FAQsList() {
@@ -19,14 +22,13 @@ export default function FAQsList() {
         setError(null);
       } catch (err) {
         setError("Error al cargar las FAQs");
-        console.error(err);
       } finally {
         setLoading(false);
       }
     };
 
     fetchFAQs();
-  }, []);
+  }, [getFAQs]);
 
   const handleDelete = async (id) => {
     try {
@@ -35,8 +37,7 @@ export default function FAQsList() {
         className: "vet-mission-toast-notification"
       });
     } catch (err) {
-      toast.error("Error al eliminar la FAQ");
-      console.error(err);
+      toast.error(mensajeDeError(err, "Error al eliminar la FAQ"));
     }
   };
 
@@ -57,7 +58,6 @@ export default function FAQsList() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Datos enviados:", faqEdit);
 
     try {
       if (faqEdit._id) {
@@ -81,8 +81,7 @@ export default function FAQsList() {
       }
       closeModal();
     } catch (err) {
-      toast.error("Error al guardar la FAQ");
-      console.error(err);
+      toast.error(mensajeDeError(err, "Error al guardar la FAQ"));
     }
   };
 
@@ -181,14 +180,14 @@ export default function FAQsList() {
                         className="vet-mission-edit-btn"
                         aria-label="Editar FAQ"
                       >
-                        <i className="fas fa-edit"></i>
+                        <FaEdit aria-hidden="true" />
                       </button>
                       <button
                         onClick={() => handleDelete(faq._id)}
                         className="vet-mission-delete-btn"
                         aria-label="Eliminar FAQ"
                       >
-                        <i className="fas fa-trash"></i>
+                        <FaTrash aria-hidden="true" />
                       </button>
                     </div>
                   </td>

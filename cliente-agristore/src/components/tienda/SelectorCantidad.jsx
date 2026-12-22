@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import { FaMinus, FaPlus } from 'react-icons/fa';
 
 export default function SelectorCantidad({ valor, max, onChange, etiqueta = 'Cantidad' }) {

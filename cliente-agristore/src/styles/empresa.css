@@ -118,7 +118,13 @@
   }
   
   /* Card hover indicator */
+  .vetcare-card { text-decoration: none; color: inherit; display: block; }
+  .vetcare-card:focus-visible { outline: 3px solid #2a7d4f; outline-offset: 3px; }
+  .vetcare-card:hover .vetcare-card-indicator,
+  .vetcare-card:focus-visible .vetcare-card-indicator { width: 100%; }
   .vetcare-card-indicator {
+    width: 0;
+    transition: width 0.3s ease;
     height: 4px;
     position: absolute;
     bottom: 0;

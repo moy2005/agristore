@@ -1,7 +1,7 @@
+import { FaCalendarAlt, FaCalendarCheck, FaCalendarPlus, FaChevronDown, FaChevronUp, FaFileAlt, FaFileSignature } from 'react-icons/fa';
 import React, { useState, useEffect } from 'react';
 import { usePoliticas } from '../../context/politicaContext';
-import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { formatoFecha } from '../../lib/formato';
 import '../../styles/politicas.css'
 
 function PoliticasPage() {
@@ -10,8 +10,9 @@ function PoliticasPage() {
   const [hoveredCard, setHoveredCard] = useState(null);
 
   useEffect(() => {
-    getPoliticas();
-  }, []);
+    // Carga de apoyo: si falla, la lista queda vacía y la página sigue funcionando
+    getPoliticas().catch(() => {});
+  }, [getPoliticas]);
 
   const toggleAccordion = (index) => {
     setActiveIndex(activeIndex === index ? null : index);
@@ -41,7 +42,7 @@ function PoliticasPage() {
       {politicasActivas.length === 0 ? (
         <div className="vetcare-empty-state">
           <div className="vetcare-empty-icon-container">
-            <i className="fas fa-file-alt vetcare-empty-icon"></i>
+            <FaFileAlt className="vetcare-empty-icon" aria-hidden="true" />
             <div className="vetcare-empty-icon-shadow"></div>
           </div>
           <h3 className="vetcare-empty-title">No hay políticas activas</h3>
@@ -62,7 +63,7 @@ function PoliticasPage() {
               <div className="vetcare-card-content">
                 <div className="vetcare-card-header">
                   <div className="vetcare-card-icon">
-                    <i className="fas fa-file-signature"></i>
+                    <FaFileSignature aria-hidden="true" />
                     <div className="vetcare-icon-circle"></div>
                   </div>
                   <h3 className="vetcare-card-title">{politica.title}</h3>
@@ -76,12 +77,12 @@ function PoliticasPage() {
                 
                 <div className="vetcare-card-footer">
                   <div className="vetcare-date-info">
-                    <i className="fas fa-calendar-alt"></i>
-                    <span>{format(new Date(politica.createdAt), 'dd MMM yyyy', { locale: es })}</span>
+                    <FaCalendarAlt aria-hidden="true" />
+                    <span>{formatoFecha(politica.createdAt)}</span>
                   </div>
                   
                   <div className="vetcare-accordion-indicator">
-                    <i className={`fas fa-chevron-${activeIndex === index ? 'up' : 'down'}`}></i>
+                    {activeIndex === index ? <FaChevronUp aria-hidden="true" /> : <FaChevronDown aria-hidden="true" />}
                   </div>
                 </div>
                 
@@ -92,16 +93,16 @@ function PoliticasPage() {
                     
                     <div className="vetcare-policy-meta">
                       <div className="vetcare-meta-item">
-                        <i className="fas fa-calendar-plus"></i>
+                        <FaCalendarPlus aria-hidden="true" />
                         <span>
-                          <strong>Creada:</strong> {format(new Date(politica.createdAt), 'dd MMMM yyyy', { locale: es })}
+                          <strong>Creada:</strong> {formatoFecha(politica.createdAt)}
                         </span>
                       </div>
                       {politica.updatedAt && (
                         <div className="vetcare-meta-item">
-                          <i className="fas fa-calendar-check"></i>
+                          <FaCalendarCheck aria-hidden="true" />
                           <span>
-                            <strong>Actualizada:</strong> {format(new Date(politica.updatedAt), 'dd MMMM yyyy', { locale: es })}
+                            <strong>Actualizada:</strong> {formatoFecha(politica.updatedAt)}
                           </span>
                         </div>
                       )}

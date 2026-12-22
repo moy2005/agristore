@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 
 // Paginación simple: anterior / página actual / siguiente
 export default function Paginacion({ pagina, total, porPagina, onCambiar }) {

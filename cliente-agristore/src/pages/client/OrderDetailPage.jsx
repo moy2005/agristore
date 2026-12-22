@@ -45,20 +45,20 @@ function OrderDetailPage() {
 
     if (error) {
         return (
-            <main className="tienda-pagina">
+            <section className="tienda-pagina">
                 <p className="tienda-error" role="alert">{error}</p>
-                <Link to={esAdmin ? '/manage-orders' : '/orders'} className="tienda-enlace">Volver a pedidos</Link>
-            </main>
+                <Link to={esAdmin ? '/admin/pedidos' : '/cuenta/pedidos'} className="tienda-enlace">Volver a pedidos</Link>
+            </section>
         );
     }
-    if (!pedido) return <main className="tienda-pagina"><p className="tienda-cargando">Cargando pedido…</p></main>;
+    if (!pedido) return <section className="tienda-pagina"><p className="tienda-cargando">Cargando pedido…</p></section>;
 
     const d = pedido.direccion;
     const siguiente = SIGUIENTE[pedido.estado];
 
     return (
-        <main className="tienda-pagina">
-            <Link to={esAdmin ? '/manage-orders' : '/orders'} className="tienda-enlace">← {esAdmin ? 'Pedidos' : 'Mis pedidos'}</Link>
+        <section className="tienda-pagina">
+            <Link to={esAdmin ? '/admin/pedidos' : '/cuenta/pedidos'} className="tienda-enlace">← {esAdmin ? 'Pedidos' : 'Mis pedidos'}</Link>
             <header className="tienda-cabecera">
                 <div>
                     <h1 className="tienda-titulo">Pedido {pedido.numero}</h1>
@@ -130,7 +130,7 @@ function OrderDetailPage() {
                     )}
                 </ResumenPedido>
             </div>
-        </main>
+        </section>
     );
 }
 

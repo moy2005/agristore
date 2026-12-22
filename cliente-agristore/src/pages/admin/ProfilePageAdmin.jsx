@@ -3,6 +3,7 @@ import { FaEdit } from 'react-icons/fa';
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useAuth } from '../../context/AuthContext';
+import '../../styles/profileClient.css';
 
 function ProfilePageAdmin() {
   const { user, updateUser } = useAuth();

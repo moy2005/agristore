@@ -14,21 +14,21 @@ function CartPage() {
 
     if (items.length === 0) {
         return (
-            <main className="tienda-pagina">
+            <section className="tienda-pagina">
                 <div className="tienda-vacio">
                     <FaShoppingCart aria-hidden="true" />
                     <h1>Tu carrito está vacío</h1>
                     <p>Explora el catálogo y agrega los productos que necesitas.</p>
                     <Link to="/catalog" className="tienda-boton">Ver productos</Link>
                 </div>
-            </main>
+            </section>
         );
     }
 
     const esAdmin = user?.role === 'admin';
 
     return (
-        <main className="tienda-pagina">
+        <section className="tienda-pagina">
             <h1 className="tienda-titulo">Carrito</h1>
             <div className="tienda-dos-columnas">
                 <ul className="tienda-lista" aria-label="Productos en el carrito">
@@ -67,7 +67,7 @@ function CartPage() {
                     <Link to="/catalog" className="tienda-enlace">Seguir comprando</Link>
                 </ResumenPedido>
             </div>
-        </main>
+        </section>
     );
 }
 

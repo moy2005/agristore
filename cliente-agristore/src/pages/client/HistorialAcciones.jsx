@@ -26,7 +26,6 @@ const HistorialAcciones = () => {
         setAcciones(response.data);
         setError(null);
       } catch (error) {
-        console.error("Error al obtener historial de acciones:", error);
         setError("No se pudo cargar el historial de acciones");
         setAcciones([]);
       } finally {
@@ -38,8 +37,8 @@ const HistorialAcciones = () => {
       try {
         const response = await instance.get(`/historial-acciones/${macAddress}/resumen/diario`);
         setResumenDiario(response.data);
-      } catch (error) {
-        console.error("Error al obtener resumen diario:", error);
+      } catch {
+        // Sin resumen diario la página muestra el historial igualmente
       }
     };
 

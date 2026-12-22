@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useUbicaciones } from "../../context/UbicacionContext";
 import { useRedesSociales } from "../../context/RedesSociales";
-import { FaMapMarkerAlt } from "react-icons/fa";
+import { FaBehance, FaDiscord, FaFacebookF, FaFlickr, FaGithub, FaGlobe, FaInstagram, FaLinkedinIn, FaMapMarkerAlt, FaMediumM, FaPinterestP, FaRedditAlien, FaSnapchatGhost, FaSpotify, FaTelegramPlane, FaTiktok, FaTumblr, FaTwitch, FaTwitter, FaVimeoV, FaWhatsapp, FaYoutube } from 'react-icons/fa';
 import "../../styles/contactos.css";
 import { Link } from "react-router-dom";
 import FormularioContacto from "../../components/tienda/FormularioContacto";
@@ -9,26 +9,26 @@ import "../../styles/tienda.css";
 
 // Objeto con íconos y colores para las redes sociales
 const socialMediaIcons = {
-  Facebook: { icon: "facebook-f", color: "#1877F2" },
-  Instagram: { icon: "instagram", color: "#E4405F" },
-  Twitter: { icon: "twitter", color: "#1DA1F2" },
-  LinkedIn: { icon: "linkedin-in", color: "#0A66C2" },
-  YouTube: { icon: "youtube", color: "#FF0000" },
-  TikTok: { icon: "tiktok", color: "#000000" },
-  Pinterest: { icon: "pinterest-p", color: "#BD081C" },
-  Snapchat: { icon: "snapchat-ghost", color: "#FFFC00" },
-  WhatsApp: { icon: "whatsapp", color: "#25D366" },
-  Telegram: { icon: "telegram-plane", color: "#26A5E4" },
-  Reddit: { icon: "reddit-alien", color: "#FF4500" },
-  Tumblr: { icon: "tumblr", color: "#36465D" },
-  Flickr: { icon: "flickr", color: "#FF0084" },
-  Vimeo: { icon: "vimeo-v", color: "#1AB7EA" },
-  Spotify: { icon: "spotify", color: "#1DB954" },
-  Twitch: { icon: "twitch", color: "#9146FF" },
-  Discord: { icon: "discord", color: "#5865F2" },
-  Medium: { icon: "medium-m", color: "#000000" },
-  GitHub: { icon: "github", color: "#181717" },
-  Behance: { icon: "behance", color: "#1769FF" },
+  Facebook: { Icono: FaFacebookF, color: "#1877F2" },
+  Instagram: { Icono: FaInstagram, color: "#E4405F" },
+  Twitter: { Icono: FaTwitter, color: "#1DA1F2" },
+  LinkedIn: { Icono: FaLinkedinIn, color: "#0A66C2" },
+  YouTube: { Icono: FaYoutube, color: "#FF0000" },
+  TikTok: { Icono: FaTiktok, color: "#000000" },
+  Pinterest: { Icono: FaPinterestP, color: "#BD081C" },
+  Snapchat: { Icono: FaSnapchatGhost, color: "#FFFC00" },
+  WhatsApp: { Icono: FaWhatsapp, color: "#25D366" },
+  Telegram: { Icono: FaTelegramPlane, color: "#26A5E4" },
+  Reddit: { Icono: FaRedditAlien, color: "#FF4500" },
+  Tumblr: { Icono: FaTumblr, color: "#36465D" },
+  Flickr: { Icono: FaFlickr, color: "#FF0084" },
+  Vimeo: { Icono: FaVimeoV, color: "#1AB7EA" },
+  Spotify: { Icono: FaSpotify, color: "#1DB954" },
+  Twitch: { Icono: FaTwitch, color: "#9146FF" },
+  Discord: { Icono: FaDiscord, color: "#5865F2" },
+  Medium: { Icono: FaMediumM, color: "#000000" },
+  GitHub: { Icono: FaGithub, color: "#181717" },
+  Behance: { Icono: FaBehance, color: "#1769FF" },
 };
 
 function ContactPage() {
@@ -36,9 +36,10 @@ function ContactPage() {
   const { redesSociales, getRedesSociales } = useRedesSociales();
 
   useEffect(() => {
-    getUbicaciones();
-    getRedesSociales();
-  }, []);
+    // Carga de apoyo: si falla, la lista queda vacía y la página sigue funcionando
+    getUbicaciones().catch(() => {});
+    getRedesSociales().catch(() => {});
+  }, [getRedesSociales, getUbicaciones]);
 
   return (
     <div className="contactPage">
@@ -97,7 +98,7 @@ function ContactPage() {
                           "--social-color": socialInfo.color,
                         }}
                       >
-                        <i className={`fab fa-${socialInfo.icon}`}></i>
+                        {socialInfo.Icono ? <socialInfo.Icono aria-hidden="true" /> : <FaGlobe aria-hidden="true" />}
                         <span>{red.plataforma}</span>
                       </a>
                     );

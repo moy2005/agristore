@@ -1,14 +1,12 @@
 import React from "react";
 import { FaUser, FaEnvelope, FaPhone, FaUserTag, FaKey, FaCalendarAlt, FaCheckCircle, FaTimesCircle } from 'react-icons/fa';
-import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { formatoFecha } from '../lib/formato';
 
 function UserDetailsModal({ user, onClose }) {
   // Formato de fecha para createdAt y updatedAt
   const formatDate = (dateString) => {
     if (!dateString) return "No disponible";
-    const date = new Date(dateString);
-    return format(date, "dd 'de' MMMM 'de' yyyy 'a las' HH:mm:ss", { locale: es });
+    return formatoFecha(dateString, true);
   };
 
   return (

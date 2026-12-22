@@ -1,7 +1,10 @@
+import { FaEdit, FaTrash } from 'react-icons/fa';
 import { useEffect, useState } from "react";
 import { useRedesSociales } from "../../context/RedesSociales";
 import { toast, ToastContainer } from "react-toastify";
+import { mensajeDeError } from "../../lib/formato";
 import "react-toastify/dist/ReactToastify.css";
+import "../../styles/misionesList.css";
 
 export default function RedesSocialesList() {
   const { redesSociales, getRedesSociales, deleteRedSocial, createRedSocial, updateRedSocial } = useRedesSociales();
@@ -42,14 +45,13 @@ export default function RedesSocialesList() {
         setError(null);
       } catch (err) {
         setError("Error al cargar las redes sociales");
-        console.error(err);
       } finally {
         setLoading(false);
       }
     };
 
     fetchRedesSociales();
-  }, []);
+  }, [getRedesSociales]);
 
   const handleDelete = async (id) => {
     try {
@@ -58,8 +60,7 @@ export default function RedesSocialesList() {
         className: "vet-mission-toast-notification",
       });
     } catch (err) {
-      toast.error("Error al eliminar la red social");
-      console.error(err);
+      toast.error(mensajeDeError(err, "Error al eliminar la red social"));
     }
   };
 
@@ -79,7 +80,6 @@ export default function RedesSocialesList() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Datos enviados:", redSocialEdit);
 
     try {
       if (redSocialEdit._id) {
@@ -101,8 +101,7 @@ export default function RedesSocialesList() {
       }
       closeModal();
     } catch (err) {
-      toast.error("Error al guardar la red social");
-      console.error(err);
+      toast.error(mensajeDeError(err, "Error al guardar la red social"));
     }
   };
 
@@ -200,14 +199,14 @@ export default function RedesSocialesList() {
                         className="vet-mission-edit-btn"
                         aria-label="Editar red social"
                       >
-                        <i className="fas fa-edit"></i>
+                        <FaEdit aria-hidden="true" />
                       </button>
                       <button
                         onClick={() => handleDelete(redSocial._id)}
                         className="vet-mission-delete-btn"
                         aria-label="Eliminar red social"
                       >
-                        <i className="fas fa-trash"></i>
+                        <FaTrash aria-hidden="true" />
                       </button>
                     </div>
                   </td>

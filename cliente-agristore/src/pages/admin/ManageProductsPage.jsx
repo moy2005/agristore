@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { toast } from "react-toastify";
 import { useProducts } from "../../context/ProductContext";
+import { mensajeDeError } from "../../lib/formato";
 import '../../styles/tableProducts.css';
 import ProductDetailsModal from "../../components/ProductDetailsModal";
 import { FaPlus, FaEdit, FaTrash, FaEye, FaStar, FaBox, FaTags, FaTrademark } from 'react-icons/fa';
@@ -29,7 +31,7 @@ function ProductTable() {
     };
 
     fetchProducts();
-  }, []);
+  }, [getProducts]);
 
   const handleSearch = (event) => {
     setSearchTerm(event.target.value);
@@ -75,7 +77,7 @@ function ProductTable() {
       <div className="empty-state">
         <FaBox size={40} />
         <p>No hay productos disponibles</p>
-        <Link to="/products/create" className="create-btn">
+        <Link to="/admin/productos/nuevo" className="create-btn">
           <FaPlus /> Crear Producto
         </Link>
       </div>
@@ -88,7 +90,7 @@ function ProductTable() {
         await deleteProduct(id);
       }
     } catch (error) {
-      console.error("Error al eliminar el producto:", error);
+      toast.error(mensajeDeError(error, 'No se pudo eliminar el producto'));
     }
   };
 
@@ -111,7 +113,7 @@ function ProductTable() {
             className="search-input"
           />
         </div>
-        <Link to="/products/create" className="create-btn">
+        <Link to="/admin/productos/nuevo" className="create-btn">
           <FaPlus /> Crear Producto
         </Link>
       </div>
@@ -157,7 +159,7 @@ function ProductTable() {
                     <FaEye />
                   </button>
                   <Link
-                    to={`/products/update/${product._id}`}
+                    to={`/admin/productos/${product._id}/editar`}
                     className="update-btn"
                     title="Actualizar producto"
                   >

@@ -53,8 +53,8 @@ const UserDashboard = () => {
         ventiladorVelocidad: data.ventiladorVelocidad,
       });
       setUltimaActualizacion(data.updatedAt ? new Date(data.updatedAt).getTime() : null);
-    } catch (error) {
-      if (error.response?.status !== 404) console.error("Error al obtener los datos de los sensores:", error);
+    } catch {
+      // Sin datos nuevos se conserva la última lectura y su antigüedad visible
     } finally {
       setAhora(Date.now());
     }
@@ -211,7 +211,7 @@ const UserDashboard = () => {
       {/* Botón para ir al historial de acciones */}
       <div className="IoT-history-button-container">
         <Link
-          to={`/historialAcciones/${macAddress}`}
+          to={`/cuenta/dispositivos/${macAddress}/historial`}
           className="IoT-button IoT-button-secondary"
         >
           <div className="IoT-button-icon">

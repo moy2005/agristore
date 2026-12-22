@@ -64,7 +64,6 @@ const ResetPassword = () => {
                 toast.error(data.message || 'Error al restablecer la contraseña');
             }
         } catch (error) {
-            console.error('Error:', error);
             toast.error('Hubo un problema al restablecer tu contraseña');
         }
     };

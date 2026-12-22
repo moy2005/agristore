@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import { useProducts } from "../../context/ProductContext";
 import { useCategories } from "../../context/CategoryContext";
 import { useMarcas } from "../../context/MarcaContext";
@@ -36,7 +36,6 @@ function UpdateProductForm() {
                     const data = await getProduct(id);
                     setProduct(data);
                 } catch (error) {
-                    console.error(error);
                     toast.error("Error al cargar el producto");
                 }
             };
@@ -46,9 +45,10 @@ function UpdateProductForm() {
 
     // Cargar categorías y marcas desde el contexto
     useEffect(() => {
-        getCategories();
-        getMarcas();
-    }, []);
+        // Carga de apoyo: si falla, la lista queda vacía y la página sigue funcionando
+        getCategories().catch(() => {});
+        getMarcas().catch(() => {});
+    }, [getCategories, getMarcas]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -75,10 +75,9 @@ function UpdateProductForm() {
                 await updateProduct(id, product);
                 toast.success("Producto actualizado con éxito!");
             }
-            navigate('/manage-products');
+            navigate('/admin/productos');
         } catch (error) {
             toast.error("Hubo un error al procesar la solicitud.");
-            console.error(error);
         }
     };
 
@@ -87,11 +86,10 @@ function UpdateProductForm() {
             if (id) {
                 await deleteProduct(id);
                 toast.success("Producto eliminado con éxito!");
-                navigate('/manage-products');
+                navigate('/admin/productos');
             }
         } catch (error) {
             toast.error("Hubo un error al eliminar el producto.");
-            console.error(error);
         }
     };
 
@@ -251,7 +249,7 @@ function UpdateProductForm() {
                         </button>
                         <button
                             type="button"
-                            onClick={() => navigate('/manage-products')}
+                            onClick={() => navigate('/admin/productos')}
                             className="secondary-button"
                         >
                             Cancelar
@@ -295,7 +293,7 @@ function UpdateProductForm() {
                 </form>
                 
                 <div className="form-footer">
-                    <p>Administrar <a href="/manage-products" className="link">todos los productos</a></p>
+                    <p>Administrar <Link to="/admin/productos" className="link">todos los productos</Link></p>
                 </div>
             </div>
         </div>

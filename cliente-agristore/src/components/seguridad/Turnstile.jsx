@@ -26,7 +26,7 @@ const loadTurnstile = () => {
     return scriptPromise;
 };
 
-// eslint-disable-next-line react/prop-types -- los tipos de props llegan con TypeScript (fase 13)
+ 
 const Turnstile = forwardRef(function Turnstile({ action, onToken }, ref) {
     const containerRef = useRef(null);
     const widgetIdRef = useRef(null);
