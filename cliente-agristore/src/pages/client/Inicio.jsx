@@ -1,78 +1,61 @@
-import { PlusOutlined, DesktopOutlined, MobileOutlined, BulbOutlined } from '@ant-design/icons';
-import React, { useState } from 'react';
-import { Card } from 'antd';
-import ModalAddDevice from '../../components/ModalAddDevice';
-import { useUser } from '../../hooks/useUsers';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { FaDesktop, FaLightbulb, FaMobileAlt, FaPlus } from 'react-icons/fa';
+import ModalAddDevice from '../../components/ModalAddDevice';
+import { useDispositivos } from '../../hooks/useDispositivos';
 import '../../styles/inicio.css';
 
-const Inicio = () => {
-    const { dispositivos, loading } = useUser();
-    const [modal, setModal] = useState(false);
-    const navigation = useNavigate();
-    
-    if (loading) {
-        return (
-          <div className="loading-container">
-            <div className="wrapper">
-              <div className="circle"></div>
-              <div className="circle"></div>
-              <div className="circle"></div>
-              <div className="shadow"></div>
-              <div className="shadow"></div>
-              <div className="shadow"></div>
-            </div>
-          </div>
-        );
-      }
-    
-    // Función para determinar el icono según el tipo de dispositivo
-    const getIcon = (tipo) => {
-        // Aquí podríamos agregar lógica para inferir el tipo basado en el nombre
-        // o añadir un campo tipo por defecto
-        const deviceType = tipo || 'Ordenador';
-        
-        switch (deviceType) {
-            case 'Ordenador':
-                return <DesktopOutlined className="icon" />;
-            case 'Móvil':
-                return <MobileOutlined className="icon" />;
-            case 'Luz':
-                return <BulbOutlined className="icon" />;
-            default:
-                return <DesktopOutlined className="icon" />;
-        }
-    };
+const ICONOS = { Ordenador: FaDesktop, Móvil: FaMobileAlt, Luz: FaLightbulb };
 
-    console.log(dispositivos);
-    
-    
-    return (
-        <div className='inicio-container'>
-            <div className="grid-container">
-                {dispositivos.map((dispositivo) => (
-                    <Card 
-                    key={dispositivo._id} 
-                    hoverable 
-                    className="device-card" 
-                    onClick={() => { navigation(`/dispositivo/${dispositivo.macAddress}`) }}
-                >
-                    {getIcon(dispositivo.tipo)}
-                    <h3 className="device-title">{dispositivo.name}</h3>
-                    <p className="device-type">{dispositivo.tipo || 'Dispositivo'}</p>
-                </Card>
-                ))}
-                <Card hoverable className="add-card" onClick={() => setModal(true)}>
-                    <PlusOutlined className="icon" />
-                    <h3 className="device-title">Agregar</h3>
-                </Card>
+// Dispositivos IoT del cliente: abre el panel de cada uno o agrega uno nuevo
+const Inicio = () => {
+    const { dispositivos, loading, error, asignarDispositivo } = useDispositivos();
+    const [modal, setModal] = useState(false);
+    const navigate = useNavigate();
+
+    if (loading && dispositivos.length === 0) {
+        return (
+            <div className="loading-container" role="status" aria-label="Cargando dispositivos">
+                <div className="wrapper">
+                    <div className="circle"></div>
+                    <div className="circle"></div>
+                    <div className="circle"></div>
+                    <div className="shadow"></div>
+                    <div className="shadow"></div>
+                    <div className="shadow"></div>
+                </div>
             </div>
-            {modal && (
-                <ModalAddDevice setModal={setModal} />
-            )}
+        );
+    }
+
+    return (
+        <div className="inicio-container">
+            <h1 className="tienda-oculto">Mis dispositivos</h1>
+            {error && <p className="tienda-error" role="alert">{error}</p>}
+            <div className="grid-container">
+                {dispositivos.map((dispositivo) => {
+                    const Icono = ICONOS[dispositivo.tipo] ?? FaDesktop;
+                    return (
+                        <button
+                            type="button"
+                            key={dispositivo._id}
+                            className="device-card"
+                            onClick={() => navigate(`/cuenta/dispositivos/${dispositivo.macAddress}`)}
+                        >
+                            <Icono className="icon" aria-hidden="true" />
+                            <h2 className="device-title">{dispositivo.name}</h2>
+                            <p className="device-type">{dispositivo.tipo || 'Dispositivo'}</p>
+                        </button>
+                    );
+                })}
+                <button type="button" className="add-card" onClick={() => setModal(true)}>
+                    <FaPlus className="icon" aria-hidden="true" />
+                    <span className="device-title">Agregar</span>
+                </button>
+            </div>
+            {modal && <ModalAddDevice onClose={() => setModal(false)} onSubmit={asignarDispositivo} />}
         </div>
     );
 };
 
 export default Inicio;
-

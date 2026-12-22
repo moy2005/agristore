@@ -27,7 +27,7 @@ const leer = () => {
 
 const tope = (stock) => Math.max(0, Math.min(MAX_POR_PRODUCTO, Number.isInteger(stock) ? stock : MAX_POR_PRODUCTO));
 
-// eslint-disable-next-line react/prop-types
+ 
 export function CartProvider({ children }) {
     const [items, setItems] = useState(leer);
 
