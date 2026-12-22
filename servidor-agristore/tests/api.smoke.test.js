@@ -82,7 +82,8 @@ describe('validación y autenticación', () => {
     it('el registro sin datos devuelve los mensajes de validación en español', async () => {
         const { status, body } = await request('POST', '/register', { body: '{}' });
         assert.equal(status, 400);
-        assert.ok(body.includes('El correo es requerido'));
+        assert.equal(body.code, 'VALIDATION_ERROR');
+        assert.ok(body.errors.includes('El correo es requerido'));
     });
 
     it('una ruta protegida sin token responde 401', async () => {

@@ -104,7 +104,7 @@ export const updateDispositivo = async (req, res) => {
 
         res.json(dispositivo);
     } catch (error) {
-        return res.status(500).json({ message: error.message });
+        throw error;
     }
 };
 

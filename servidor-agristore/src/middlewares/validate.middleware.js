@@ -7,8 +7,8 @@
 export const validateSchema = (schema) => (req, res, next) => {
     const result = schema.safeParse(req.body ?? {});
     if (!result.success) {
-        // Se mantiene la respuesta como lista de mensajes, que es lo que espera el cliente
-        return res.status(400).json(result.error.issues.map((issue) => issue.message));
+        const errors = result.error.issues.map((issue) => issue.message);
+        return res.status(400).json({ message: errors.join('. '), code: 'VALIDATION_ERROR', errors });
     }
     // Solo continúan los campos declarados en el esquema (evita asignación masiva)
     req.body = result.data;

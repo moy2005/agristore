@@ -13,6 +13,7 @@ import session from "express-session";
 import MongoStore from "connect-mongo";
 import { connectDB, ensureDB } from "./db/connection.js";
 import { notFound, errorHandler } from "./middlewares/error.middleware.js";
+import { normalizarErrores } from "./middlewares/formato-error.middleware.js";
 import { apiLimiter } from "./middlewares/rate-limit.middleware.js";
 import { blockMongoOperators } from "./middlewares/sanitize.middleware.js";
 import saludRoutes from "./modules/salud/salud.routes.js";
@@ -43,6 +44,9 @@ app.set("trust proxy", 1);
 
 // Cabeceras de seguridad (oculta X-Powered-By, nosniff, HSTS, CSP restrictiva para JSON, etc.)
 app.use(helmet());
+
+// Toda respuesta de error sale como { message, code }
+app.use(normalizarErrores);
 
 // CORS: orígenes permitidos desde FRONTEND_URL (separados por comas)
 const allowedOrigins = FRONTEND_URL.split(",").map((o) => o.trim()).filter(Boolean);

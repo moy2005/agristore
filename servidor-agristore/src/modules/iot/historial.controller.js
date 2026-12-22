@@ -39,7 +39,7 @@ export const getHistorialByMacWithFilter = async (req, res) => {
         res.json(acciones);
     } catch (error) {
         logger.error({ err: error }, 'Error al obtener historial de acciones');
-        res.status(500).json({ message: "Error al obtener el historial de acciones", error: error.message });
+        throw error;
     }
 };
 
@@ -60,7 +60,7 @@ export const getHistorialByMac = async (req, res) => {
         res.json(acciones);
     } catch (error) {
         logger.error({ err: error }, 'Error al obtener historial de acciones');
-        res.status(500).json({ message: "Error al obtener el historial de acciones", error: error.message });
+        throw error;
     }
 };
 
@@ -86,7 +86,7 @@ export const getHistorialByTipo = async (req, res) => {
         res.json(acciones);
     } catch (error) {
         logger.error({ err: error }, 'Error al obtener historial de acciones por tipo');
-        res.status(500).json({ message: "Error al obtener el historial de acciones por tipo", error: error.message });
+        throw error;
     }
 };
 
@@ -131,7 +131,7 @@ export const getResumenAcciones = async (req, res) => {
         res.json(resumenPorFecha);
     } catch (error) {
         logger.error({ err: error }, 'Error al obtener resumen de acciones');
-        res.status(500).json({ message: "Error al obtener el resumen de acciones", error: error.message });
+        throw error;
     }
 };
 
