@@ -28,7 +28,7 @@ const filtroSinAcentos = async (q) => {
 
 // Catálogo público con búsqueda, filtros, orden y paginación opcional
 export const getProducts = async (req, res) => {
-    const { q, category, minPrice, maxPrice, inStock, sort, page, limit } = req.validatedQuery;
+    const { q, category, minPrice, maxPrice, inStock, featured, sort, page, limit } = req.validatedQuery;
 
     const filtro = {};
     if (category) filtro.category = category;
@@ -38,6 +38,7 @@ export const getProducts = async (req, res) => {
         if (maxPrice !== undefined) filtro.price.$lte = maxPrice;
     }
     if (inStock === 'true') filtro.stock = { $gt: 0 };
+    if (featured === 'true') filtro.featured = true;
 
     const pag = resolverPaginacion({ page, limit });
     const buscar = (condiciones, proyeccion, orden) =>

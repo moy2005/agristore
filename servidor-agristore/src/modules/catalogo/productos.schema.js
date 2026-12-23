@@ -36,6 +36,7 @@ export const createProductSchema = z.object({
         .array(z.object({ etiqueta: z.string().trim().min(1).max(40), valor: z.string().trim().min(1).max(200) }))
         .max(15)
         .optional(),
+    featured: z.boolean({ error: 'Indica sí o no' }).optional(),
 });
 
 export const updateProductSchema = createProductSchema.partial();
@@ -53,13 +54,14 @@ export const ORDENES = {
     nombre: { name: 1, _id: 1 },
 };
 
-// GET /products?q=&category=&minPrice=&maxPrice=&inStock=true&sort=&page=&limit=
+// GET /products?q=&category=&minPrice=&maxPrice=&inStock=true&featured=true&sort=&page=&limit=
 export const listProductsQuerySchema = z.object({
     q: z.string().trim().max(100).optional(),
     category: objectIdRule('La categoría').optional(),
     minPrice: z.coerce.number().min(0).optional(),
     maxPrice: z.coerce.number().min(0).optional(),
     inStock: z.enum(['true', 'false']).optional(),
+    featured: z.enum(['true', 'false']).optional(),
     sort: z.enum(Object.keys(ORDENES)).optional(),
     ...paginacionSchema,
 });

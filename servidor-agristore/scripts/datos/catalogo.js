@@ -7,13 +7,13 @@
 export const slugDe = (texto) =>
     texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-// featured: las que aparecen en el inicio. El orden de la lista es el orden en la tienda.
+// featured: categorías y productos que aparecen en el inicio. El orden de la lista es el orden en la tienda.
 export const categorias = [
-    { featured: true, slug: 'fertilizantes', name: 'Fertilizantes', description: 'Nutrición granulada, soluble y foliar para cultivos a cielo abierto y protegidos.' },
-    { featured: true, slug: 'sustratos', name: 'Sustratos', description: 'Mezclas y medios de cultivo para almácigo, maceta e hidroponía.' },
     { featured: true, slug: 'semillas', name: 'Semillas', description: 'Semillas de hortalizas, frutas y granos para campo abierto e invernadero.' },
-    { featured: true, slug: 'control-de-plagas', name: 'Control de plagas', description: 'Insecticidas, fungicidas y opciones biológicas para el manejo integrado.' },
+    { featured: true, slug: 'fertilizantes', name: 'Fertilizantes', description: 'Nutrición granulada, soluble y foliar para cultivos a cielo abierto y protegidos.' },
     { featured: true, slug: 'riego', name: 'Riego', description: 'Cintas, goteros, aspersores, conexiones y equipos de filtrado.' },
+    { featured: true, slug: 'sustratos', name: 'Sustratos', description: 'Mezclas y medios de cultivo para almácigo, maceta e hidroponía.' },
+    { featured: true, slug: 'control-de-plagas', name: 'Control de plagas', description: 'Insecticidas, fungicidas y opciones biológicas para el manejo integrado.' },
     { featured: true, slug: 'herramientas', name: 'Herramientas', description: 'Herramienta manual y equipo para el trabajo diario en campo e invernadero.' },
     { featured: true, slug: 'invernadero', name: 'Invernadero', description: 'Plásticos, mallas y accesorios para estructuras de cultivo protegido.' },
     { featured: true, slug: 'kits-iot', name: 'Kits IoT', description: 'Sensores, controladores y kits para monitorear y automatizar el invernadero desde AgriStore.' },
@@ -53,7 +53,7 @@ export const productos = [
     { name: 'Peat moss profesional', categoria: 'sustratos', price: 649, stock: 60,
       description: 'Turba rubia con pH ajustado y agente humectante para almácigo y maceta. Alta porosidad y retención de agua uniforme.',
       ficha: f({ 'pH': '5.5–6.5', 'Presentación': 'Paca comprimida de 107 L', 'Rendimiento': '≈ 220 L sueltos', 'Uso': 'Almácigo, maceta y mezclas' }) },
-    { name: 'Fibra de coco en bloque', categoria: 'sustratos', price: 129, stock: 160,
+    { featured: true, name: 'Fibra de coco en bloque', categoria: 'sustratos', price: 129, stock: 160,
       description: 'Sustrato lavado y amortiguado, libre de sales. Se expande al hidratarse y es ideal para hidroponía y mezclas aireadas.',
       ficha: f({ 'Presentación': 'Bloque de 5 kg', 'Rendimiento': '≈ 70 L hidratado', 'Conductividad': '< 0.5 mS/cm', 'Uso': 'Hidroponía, maceta y almácigo' }) },
     { name: 'Perlita agrícola', categoria: 'sustratos', price: 239, stock: 80,
@@ -107,7 +107,7 @@ export const productos = [
     { name: 'Cintilla de goteo calibre 6000', categoria: 'riego', price: 2450, stock: 22,
       description: 'Cinta de goteo con emisores cada 20 cm para hortalizas en surco. Pared de 6 mil para una o dos temporadas.',
       ficha: f({ 'Presentación': 'Rollo de 3,000 m', 'Espaciado': '20 cm', 'Caudal': '1.0 L/h por emisor', 'Presión': '6–10 PSI' }) },
-    { name: 'Gotero autocompensado 4 L/h', categoria: 'riego', price: 189, stock: 300,
+    { featured: true, name: 'Gotero autocompensado 4 L/h', categoria: 'riego', price: 189, stock: 300,
       description: 'Gotero de inserción con caudal constante en terrenos con pendiente y líneas largas. Antidrenante.',
       ficha: f({ 'Presentación': 'Bolsa de 100 piezas', 'Caudal': '4 L/h', 'Rango de presión': '0.5–4 bar', 'Conexión': 'Inserción en manguera de 16 mm' }) },
     { name: 'Manguera de polietileno 16 mm', categoria: 'riego', price: 1150, stock: 35,
@@ -133,10 +133,10 @@ export const productos = [
     { name: 'Aspersora de mochila 16 L', categoria: 'herramientas', price: 1290, stock: 20,
       description: 'Aspersora manual con cámara de presión de latón, boquilla regulable y correas acolchadas.',
       ficha: f({ 'Capacidad': '16 L', 'Presión': 'Hasta 4 bar', 'Boquillas': 'Cono y abanico', 'Peso vacío': '4.2 kg' }) },
-    { name: 'Charola de germinación 200 cavidades', categoria: 'herramientas', price: 39.5, stock: 400,
+    { featured: true, name: 'Charola de germinación 200 cavidades', categoria: 'herramientas', price: 39.5, stock: 400,
       description: 'Charola de poliestireno rígido para producción de plántula. Reutilizable y fácil de desinfectar.',
       ficha: f({ 'Cavidades': '200', 'Medidas': '54 × 28 cm', 'Volumen por cavidad': '18 mL', 'Material': 'Poliestireno' }) },
-    { name: 'Medidor de pH y conductividad', categoria: 'herramientas', price: 1490, stock: 15,
+    { featured: true, name: 'Medidor de pH y conductividad', categoria: 'herramientas', price: 1490, stock: 15,
       description: 'Medidor portátil 2 en 1 para solución nutritiva y agua de riego. Compensación automática de temperatura.',
       ficha: f({ 'Rango de pH': '0–14 ± 0.05', 'Rango CE': '0–9.99 mS/cm', 'Calibración': 'Automática, 2 puntos', 'Incluye': 'Soluciones de calibración' }) },
     { name: 'Pala de jardín de acero', categoria: 'herramientas', price: 135, stock: 110,

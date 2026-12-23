@@ -86,6 +86,14 @@ describe('productos', () => {
         assert.equal(disponibles.body.length, 0);
     });
 
+    it('separa los productos elegidos para el inicio', async () => {
+        const elegido = await crearProducto({ name: testName('Elegido para el inicio'), category: ctx.categoria2, featured: true });
+        const { body } = await request('GET', `/products?category=${ctx.categoria2}&featured=true`);
+        assert.deepEqual(body.map((p) => p._id), [elegido._id]);
+        // Un valor que no es sí o no se rechaza: no debe devolver todo el catálogo
+        assert.equal((await request('GET', '/products?featured=quizas')).status, 400);
+    });
+
     it('busca por texto en nombre y descripción', async () => {
         const { body } = await request('GET', `/products?q=nitrogenado&category=${ctx.categoria}`);
         assert.equal(body.length, 1);

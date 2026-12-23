@@ -38,13 +38,15 @@ try {
         }
 
         let nuevos = 0;
-        for (const { categoria, stock, ...p } of productos) {
+        for (const { categoria, stock, featured = false, ...p } of productos) {
             const r = await upsert(
                 Product,
                 { name: p.name },
                 { ...p, category: idCategoria[categoria], images: [`/img/productos/${slugDe(p.name)}.webp`] },
-                { stock, user: admin._id },
+                { stock, featured, user: admin._id },
             );
+            // Productos cargados antes de que existiera la sección del inicio
+            await Product.updateOne({ name: p.name, featured: { $exists: false } }, { $set: { featured } });
             if (!r.lastErrorObject?.updatedExisting) nuevos += 1;
         }
 

@@ -46,6 +46,8 @@ const productSchema = new mongoose.Schema(
             ref: 'Category',
             required: true,
         },
+        // Aparece en "Para tu próxima siembra", en el inicio
+        featured: { type: Boolean, default: false },
         // Promedio de las reseñas, lo calcula el servidor
         rating: { type: Number, default: 0, min: 0, max: 5 },
         reviews: { type: [reviewSchema], default: [] },
