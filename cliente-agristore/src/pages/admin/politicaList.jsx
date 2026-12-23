@@ -4,12 +4,11 @@ import { usePoliticas } from "../../context/politicaContext";
 import { toast } from "../../lib/avisos";
 import { mensajeDeError } from "../../lib/formato";
 import "../../styles/misionesList.css";
-//import "../../styles/mision.css"; 
 
 export default function PoliticasList() {
   const { politicas, getPoliticas, deletePolitica, createPolitica, updatePolitica } = usePoliticas();
   const [isOpen, setIsOpen] = useState(false);
-  const [politicaEdit, setPoliticaEdit] = useState({ title: "", description: "", estado: true });
+  const [politicaEdit, setPoliticaEdit] = useState({ title: "", resumen: "", description: "", orden: 0, estado: true });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -44,6 +43,8 @@ export default function PoliticasList() {
     setPoliticaEdit({
       _id: politica._id,
       title: politica.title,
+      resumen: politica.resumen ?? "",
+      orden: politica.orden ?? 0,
       description: politica.description,
       estado: politica.estado,
     });
@@ -51,7 +52,7 @@ export default function PoliticasList() {
   };
 
   const handleCreate = () => {
-    setPoliticaEdit({ title: "", description: "", estado: true });
+    setPoliticaEdit({ title: "", resumen: "", description: "", orden: 0, estado: true });
     openModal();
   };
 
@@ -62,6 +63,8 @@ export default function PoliticasList() {
       if (politicaEdit._id) {
         await updatePolitica(politicaEdit._id, {
           title: politicaEdit.title,
+          resumen: politicaEdit.resumen,
+          orden: Number(politicaEdit.orden),
           description: politicaEdit.description,
           estado: politicaEdit.estado,
         });
@@ -71,6 +74,8 @@ export default function PoliticasList() {
       } else {
         await createPolitica({
           title: politicaEdit.title,
+          resumen: politicaEdit.resumen,
+          orden: Number(politicaEdit.orden),
           description: politicaEdit.description,
           estado: politicaEdit.estado,
         });
@@ -161,7 +166,8 @@ export default function PoliticasList() {
             <thead>
               <tr>
                 <th>Nombre</th>
-                <th>Descripción</th>
+                <th>Versión corta</th>
+                <th>Orden</th>
                 <th>Estado</th>
                 <th>Acciones</th>
               </tr>
@@ -170,7 +176,8 @@ export default function PoliticasList() {
               {politicas.map((politica) => (
                 <tr key={politica._id}>
                   <td data-label="Nombre">{politica.title}</td>
-                  <td data-label="Descripción">{politica.description}</td>
+                  <td data-label="Versión corta">{politica.resumen}</td>
+                  <td data-label="Orden">{politica.orden}</td>
                   <td data-label="Estado">{politica.estado ? "Activo" : "Inactivo"}</td>
                   <td data-label="Acciones">
                     <div className="vet-mission-actions">
@@ -219,12 +226,36 @@ export default function PoliticasList() {
                   />
                 </div>
                 <div className="vet-mission-form-group">
-                  <label htmlFor="description" className="vet-mission-form-label">Descripción:</label>
+                  <label htmlFor="resumen" className="vet-mission-form-label">Versión corta:</label>
+                  <input
+                    id="resumen"
+                    type="text"
+                    className="vet-mission-form-control"
+                    value={politicaEdit.resumen}
+                    onChange={(e) => setPoliticaEdit({ ...politicaEdit, resumen: e.target.value })}
+                    maxLength={300}
+                  />
+                </div>
+                <div className="vet-mission-form-group">
+                  <label htmlFor="description" className="vet-mission-form-label">Texto completo (## subtítulo, - lista, línea en blanco para otro párrafo):</label>
                   <textarea
                     id="description"
                     className="vet-mission-form-control vet-mission-textarea-control"
                     value={politicaEdit.description}
                     onChange={(e) => setPoliticaEdit({ ...politicaEdit, description: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="vet-mission-form-group">
+                  <label htmlFor="orden" className="vet-mission-form-label">Orden (primero el número menor):</label>
+                  <input
+                    id="orden"
+                    type="number"
+                    className="vet-mission-form-control"
+                    value={politicaEdit.orden}
+                    onChange={(e) => setPoliticaEdit({ ...politicaEdit, orden: e.target.value })}
+                    min={0}
+                    max={999}
                     required
                   />
                 </div>

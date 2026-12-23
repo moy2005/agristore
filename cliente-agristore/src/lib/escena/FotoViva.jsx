@@ -12,7 +12,7 @@ function FotoViva({ nombre, capa = false, encuadre, className }) {
 
   useEscena(raiz, base, {
     fragmento: FRAGMENTO,
-    texturas: [['F', `${base}.webp`], ['P', `${base}-mascara.png`], ...(capa ? [['C', `${base}-capa.webp`, true]] : [])],
+    texturas: [['F', `${base}.webp`], ['P', `${base}-mascara.webp`], ...(capa ? [['C', `${base}-capa.webp`, true]] : [])],
     uniformes: (W, H, A) => {
       const { an, x = 0.5, y = 1, bruma = 1, fza = 1, borde = 0 } = encuadre(W, H);
       const ancho = W * an;
@@ -20,7 +20,9 @@ function FotoViva({ nombre, capa = false, encuadre, className }) {
     },
   });
 
-  return <div ref={raiz} className={`foto-viva ${className ?? ''}`} aria-hidden="true" />;
+  // Sin WebGL queda la foto quieta (base.css)
+  const quieta = `${capa ? `url(${base}-capa.webp), ` : ''}url(${base}.webp)`;
+  return <div ref={raiz} className={`foto-viva ${className ?? ''}`} style={{ '--foto': quieta }} aria-hidden="true" />;
 }
 
 export default FotoViva;

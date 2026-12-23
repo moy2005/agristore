@@ -6,7 +6,7 @@
 // - /cuenta/*: cliente con sesión (pedidos, dispositivos IoT, perfil).
 // - /admin/*: administración.
 
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
 import Spinner from './components/Spinner.jsx';
@@ -33,13 +33,14 @@ export const router = createBrowserRouter([
           { path: 'products/:id', lazy: pagina(() => import('./pages/tienda/ProductoPage.jsx')) },
           { path: 'offers', lazy: pagina(() => import('./pages/tienda/OfertasPage.jsx')) },
           { path: 'cart', lazy: pagina(() => import('./pages/tienda/CarritoPage.jsx')) },
-          { path: 'about', lazy: pagina(() => import('./pages/publica/AboutPage.jsx')) },
-          { path: 'nosotros', lazy: pagina(() => import('./pages/publica/Nosotros.jsx')) },
-          { path: 'contact', lazy: pagina(() => import('./pages/publica/ContactPage.jsx')) },
-          { path: 'location', lazy: pagina(() => import('./pages/publica/LocationPage.jsx')) },
-          { path: 'mapa', lazy: pagina(() => import('./pages/publica/MapaPage.jsx')) },
-          { path: 'politicas', lazy: pagina(() => import('./pages/publica/PoliticasPage.jsx')) },
-          { path: 'preguntas-frecuentes', lazy: pagina(() => import('./pages/publica/PreguntasFrecuentes.jsx')) },
+          { path: 'nosotros', lazy: pagina(() => import('./pages/info/NosotrosPage.jsx')) },
+          { path: 'contact', lazy: pagina(() => import('./pages/info/ContactoPage.jsx')) },
+          { path: 'location', lazy: pagina(() => import('./pages/info/UbicacionPage.jsx')) },
+          { path: 'politicas', lazy: pagina(() => import('./pages/info/PoliticasPage.jsx')) },
+          { path: 'preguntas-frecuentes', lazy: pagina(() => import('./pages/info/PreguntasPage.jsx')) },
+          // Direcciones anteriores que repetían página
+          { path: 'about', element: <Navigate to="/nosotros" replace /> },
+          { path: 'mapa', element: <Navigate to="/location" replace /> },
 
           { path: 'access-denied', lazy: pagina(() => import('./pages/estado/AccessDeniedPage.jsx')) },
 
@@ -72,13 +73,19 @@ export const router = createBrowserRouter([
               { path: 'productos/:id/editar', lazy: pagina(() => import('./pages/admin/UpdateProductForm.jsx')) },
               { path: 'usuarios', lazy: pagina(() => import('./pages/admin/UsersManagementPage.jsx')) },
               { path: 'dispositivos', lazy: pagina(() => import('./pages/admin/DispositivosList.jsx')) },
-              { path: 'empresa', lazy: pagina(() => import('./pages/admin/EmpresaPage.jsx')) },
-              { path: 'empresa/mision', lazy: pagina(() => import('./pages/admin/MisionList.jsx')) },
-              { path: 'empresa/vision', lazy: pagina(() => import('./pages/admin/VisionList.jsx')) },
-              { path: 'empresa/politicas', lazy: pagina(() => import('./pages/admin/politicaList.jsx')) },
-              { path: 'empresa/preguntas', lazy: pagina(() => import('./pages/admin/PreguntasFre.jsx')) },
-              { path: 'empresa/ubicacion', lazy: pagina(() => import('./pages/admin/UbicacionList.jsx')) },
-              { path: 'empresa/redes-sociales', lazy: pagina(() => import('./pages/admin/RedesSocialesList.jsx')) },
+              {
+                path: 'empresa',
+                lazy: pagina(() => import('./pages/admin/ContenidoLayout.jsx')),
+                children: [
+                  { index: true, lazy: pagina(() => import('./pages/admin/EmpresaPage.jsx')) },
+                  { path: 'mision', lazy: pagina(() => import('./pages/admin/MisionList.jsx')) },
+                  { path: 'vision', lazy: pagina(() => import('./pages/admin/VisionList.jsx')) },
+                  { path: 'politicas', lazy: pagina(() => import('./pages/admin/politicaList.jsx')) },
+                  { path: 'preguntas', lazy: pagina(() => import('./pages/admin/PreguntasFre.jsx')) },
+                  { path: 'ubicacion', lazy: pagina(() => import('./pages/admin/UbicacionList.jsx')) },
+                  { path: 'redes-sociales', lazy: pagina(() => import('./pages/admin/RedesSocialesList.jsx')) },
+                ],
+              },
             ],
           },
 

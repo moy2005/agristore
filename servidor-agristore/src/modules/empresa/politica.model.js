@@ -7,6 +7,11 @@ const politicaSchema = new mongoose.Schema(
             required: true,
             trim: true,
         },
+        // Versión corta: lo primero que se lee
+        resumen: {
+            type: String,
+            trim: true,
+        },
         description: {
             type: String,
             required: true,
@@ -16,6 +21,10 @@ const politicaSchema = new mongoose.Schema(
             type: mongoose.Schema.Types.ObjectId,
             ref: 'User',
             required: true,
+        },
+        orden: {
+            type: Number,
+            default: 0,
         },
         estado: {
             type: Boolean,

@@ -6,6 +6,12 @@
   font-weight: 650;
 }
 
+.campo-texto label small {
+  color: var(--gris);
+  font-size: 16px;
+  font-weight: 400;
+}
+
 .campo-texto__caja {
   display: flex;
   align-items: center;
@@ -42,6 +48,23 @@
   background: none;
   font-size: 18px;
   outline: 0;
+}
+
+.campo-texto__caja:has(textarea) {
+  height: auto;
+}
+
+.campo-texto textarea {
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  padding: 13px 17px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  font-size: 18px;
+  outline: 0;
+  resize: vertical;
 }
 
 /* El navegador pinta de amarillo o azul lo que rellena solo: se deja en blanco */

@@ -30,7 +30,7 @@ erDiagram
 | `estadodispositivos` | EstadoDispositivo | Último estado reportado por cada MAC |
 | `lecturas` | Lectura | **Time series**: una lectura por minuto como máximo, se borra sola a los 90 días |
 | `historialacciones` | HistorialAcciones | Comandos del panel (con usuario) y acciones reportadas por el dispositivo |
-| `misions`, `visions`, `politicas`, `faqs`, `ubicacions`, `redessociales` | módulo `empresa` | Contenido institucional |
+| `misions`, `visions`, `politicas`, `faqs`, `ubicacions`, `redessociales` | módulo `empresa` | Textos de la tienda, con orden y `estado` (al público solo le llega lo activo). Las preguntas se agrupan por `tema`; las políticas llevan una versión corta (`resumen`); la ubicación guarda dirección, horario, teléfono y coordenadas |
 | `sesiones` | Sesion | Una por token de renovación: solo el hash, la familia (dispositivo), si ya se usó o se revocó, IP y navegador |
 
 ## Índices

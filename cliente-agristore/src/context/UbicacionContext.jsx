@@ -3,6 +3,7 @@ import { crearContextoCrud } from '../lib/crearContextoCrud';
 
 const { Proveedor, usar } = crearContextoCrud({
     ruta: '/ubicaciones',
+    rutaLista: '/ubicaciones/todos', // también lo inactivo
     nombres: {
         lista: 'ubicaciones',
         obtenerTodos: 'getUbicaciones',

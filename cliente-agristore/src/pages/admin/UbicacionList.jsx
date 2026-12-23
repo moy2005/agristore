@@ -5,16 +5,19 @@ import { toast } from "../../lib/avisos";
 import { mensajeDeError } from "../../lib/formato";
 import "../../styles/misionesList.css";
 
+const VACIA = { nombre: "AgriStore", direccion: "", ciudad: "", horario: "", telefono: "", coordenadas: "" };
+
+// Google Maps copia las coordenadas como "19.0436, -98.1981"
+const leerCoordenadas = (texto) => {
+  const partes = texto.split(",").map((n) => Number(n.trim() || NaN));
+  if (partes.length !== 2 || partes.some(Number.isNaN)) return null;
+  return { latitud: partes[0], longitud: partes[1] };
+};
+
 export default function UbicacionList() {
   const { ubicaciones, getUbicaciones, deleteUbicacion, createUbicacion, updateUbicacion } = useUbicaciones();
   const [isOpen, setIsOpen] = useState(false);
-  const [ubicacionEdit, setUbicacionEdit] = useState({
-    nombre: "",
-    direccion: "",
-    ciudad: "",
-    pais: "",
-    codigoPostal: "",
-  });
+  const [ubicacionEdit, setUbicacionEdit] = useState(VACIA);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -48,53 +51,35 @@ export default function UbicacionList() {
   const handleEdit = (ubicacion) => {
     setUbicacionEdit({
       _id: ubicacion._id,
-      nombre: ubicacion.nombre,
-      direccion: ubicacion.direccion,
-      ciudad: ubicacion.ciudad,
-      pais: ubicacion.pais,
-      codigoPostal: ubicacion.codigoPostal,
+      nombre: ubicacion.nombre ?? "",
+      direccion: ubicacion.direccion ?? "",
+      ciudad: ubicacion.ciudad ?? "",
+      horario: ubicacion.horario ?? "",
+      telefono: ubicacion.telefono ?? "",
+      coordenadas: `${ubicacion.latitud}, ${ubicacion.longitud}`,
     });
     openModal();
   };
 
   const handleCreate = () => {
-    setUbicacionEdit({
-      nombre: "",
-      direccion: "",
-      ciudad: "",
-      pais: "",
-      codigoPostal: "",
-    });
+    setUbicacionEdit(VACIA);
     openModal();
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    const { _id, coordenadas, ...datos } = ubicacionEdit;
+    const punto = leerCoordenadas(coordenadas);
+    if (!punto) {
+      toast.error("Escribe las coordenadas como 19.0436, -98.1981");
+      return;
+    }
+
     try {
-      if (ubicacionEdit._id) {
-        await updateUbicacion(ubicacionEdit._id, {
-          nombre: ubicacionEdit.nombre,
-          direccion: ubicacionEdit.direccion,
-          ciudad: ubicacionEdit.ciudad,
-          pais: ubicacionEdit.pais,
-          codigoPostal: ubicacionEdit.codigoPostal,
-        });
-        toast.success("Ubicación actualizada correctamente", {
-          className: "vet-mission-toast-notification",
-        });
-      } else {
-        await createUbicacion({
-          nombre: ubicacionEdit.nombre,
-          direccion: ubicacionEdit.direccion,
-          ciudad: ubicacionEdit.ciudad,
-          pais: ubicacionEdit.pais,
-          codigoPostal: ubicacionEdit.codigoPostal,
-        });
-        toast.success("Ubicación creada correctamente", {
-          className: "vet-mission-toast-notification",
-        });
-      }
+      if (_id) await updateUbicacion(_id, { ...datos, ...punto });
+      else await createUbicacion({ ...datos, ...punto });
+      toast.success(_id ? "Ubicación actualizada" : "Ubicación creada");
       closeModal();
     } catch (err) {
       toast.error(mensajeDeError(err, "Error al guardar la ubicación"));
@@ -180,8 +165,8 @@ export default function UbicacionList() {
                 <th>Nombre</th>
                 <th>Dirección</th>
                 <th>Ciudad</th>
-                <th>País</th>
-                <th>Código Postal</th>
+                <th>Horario</th>
+                <th>Teléfono</th>
                 <th>Acciones</th>
               </tr>
             </thead>
@@ -191,8 +176,8 @@ export default function UbicacionList() {
                   <td data-label="Nombre">{ubicacion.nombre}</td>
                   <td data-label="Dirección">{ubicacion.direccion}</td>
                   <td data-label="Ciudad">{ubicacion.ciudad}</td>
-                  <td data-label="País">{ubicacion.pais}</td>
-                  <td data-label="Código Postal">{ubicacion.codigoPostal}</td>
+                  <td data-label="Horario">{ubicacion.horario}</td>
+                  <td data-label="Teléfono">{ubicacion.telefono}</td>
                   <td data-label="Acciones">
                     <div className="vet-mission-actions">
                       <button
@@ -247,11 +232,12 @@ export default function UbicacionList() {
                     className="vet-mission-form-control"
                     value={ubicacionEdit.direccion}
                     onChange={(e) => setUbicacionEdit({ ...ubicacionEdit, direccion: e.target.value })}
+                    placeholder="Calle y número, colonia"
                     required
                   />
                 </div>
                 <div className="vet-mission-form-group">
-                  <label htmlFor="ciudad" className="vet-mission-form-label">Ciudad:</label>
+                  <label htmlFor="ciudad" className="vet-mission-form-label">Ciudad, estado y código postal:</label>
                   <input
                     id="ciudad"
                     type="text"
@@ -262,26 +248,41 @@ export default function UbicacionList() {
                   />
                 </div>
                 <div className="vet-mission-form-group">
-                  <label htmlFor="pais" className="vet-mission-form-label">País:</label>
+                  <label htmlFor="horario" className="vet-mission-form-label">Horario:</label>
                   <input
-                    id="pais"
+                    id="horario"
                     type="text"
                     className="vet-mission-form-control"
-                    value={ubicacionEdit.pais}
-                    onChange={(e) => setUbicacionEdit({ ...ubicacionEdit, pais: e.target.value })}
-                    required
+                    value={ubicacionEdit.horario}
+                    onChange={(e) => setUbicacionEdit({ ...ubicacionEdit, horario: e.target.value })}
+                    placeholder="Lunes a viernes, 9:00 a 18:00"
                   />
                 </div>
                 <div className="vet-mission-form-group">
-                  <label htmlFor="codigoPostal" className="vet-mission-form-label">Código Postal:</label>
+                  <label htmlFor="telefono" className="vet-mission-form-label">Teléfono:</label>
                   <input
-                    id="codigoPostal"
+                    id="telefono"
+                    type="tel"
+                    className="vet-mission-form-control"
+                    value={ubicacionEdit.telefono}
+                    onChange={(e) => setUbicacionEdit({ ...ubicacionEdit, telefono: e.target.value })}
+                  />
+                </div>
+                <div className="vet-mission-form-group">
+                  <label htmlFor="coordenadas" className="vet-mission-form-label">Coordenadas:</label>
+                  <input
+                    id="coordenadas"
                     type="text"
                     className="vet-mission-form-control"
-                    value={ubicacionEdit.codigoPostal}
-                    onChange={(e) => setUbicacionEdit({ ...ubicacionEdit, codigoPostal: e.target.value })}
+                    value={ubicacionEdit.coordenadas}
+                    onChange={(e) => setUbicacionEdit({ ...ubicacionEdit, coordenadas: e.target.value })}
+                    placeholder="19.0436, -98.1981"
+                    aria-describedby="ayuda-coordenadas"
                     required
                   />
+                  <small id="ayuda-coordenadas">
+                    En Google Maps, haz clic derecho sobre tu tienda y elige los números que aparecen arriba: se copian solos. Pégalos aquí.
+                  </small>
                 </div>
               </div>
               <div className="vet-mission-modal-footer">

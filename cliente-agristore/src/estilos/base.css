@@ -321,6 +321,10 @@ button.enlace {
   overflow: hidden;
 }
 
+.foto-viva[data-fija] {
+  background: var(--foto) 50% 100% / cover;
+}
+
 .foto-viva canvas {
   position: absolute;
   inset: 0;

@@ -1,0 +1,156 @@
+.preguntas {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: 88px;
+  align-items: start;
+  padding: 64px var(--margen) 112px;
+}
+
+.preguntas__indice {
+  position: sticky;
+  top: 32px;
+}
+
+.preguntas h1 {
+  color: var(--bosque);
+  font-size: clamp(42px, 4.45vw, 64px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+.preguntas .indice {
+  margin-top: 30px;
+}
+
+.preguntas__tema {
+  scroll-margin-top: 32px;
+}
+
+.preguntas__tema + .preguntas__tema {
+  margin-top: 56px;
+}
+
+.preguntas h2 {
+  margin-bottom: 14px;
+  color: var(--bosque);
+  font-size: 32px;
+  line-height: 1.1;
+}
+
+.preguntas details {
+  border-top: 1px solid var(--linea);
+}
+
+.preguntas details:last-child {
+  border-bottom: 1px solid var(--linea);
+}
+
+.preguntas summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 70px;
+  padding: 16px 0;
+  color: var(--bosque);
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.3;
+  list-style: none;
+}
+
+.preguntas summary::-webkit-details-marker {
+  display: none;
+}
+
+.preguntas summary svg {
+  flex: none;
+  transition: transform 0.25s var(--salida);
+}
+
+.preguntas details[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.preguntas details p {
+  max-width: 36em;
+  padding: 0 40px 24px 0;
+  color: var(--gris);
+  white-space: pre-line;
+}
+
+.preguntas-contacto {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 64px var(--margen);
+  background: var(--niebla);
+}
+
+.preguntas-contacto h2 {
+  color: var(--bosque);
+  font-size: 38px;
+  line-height: 1.1;
+}
+
+.preguntas-contacto p {
+  margin-top: 6px;
+  color: var(--gris);
+}
+
+@media (hover: hover) {
+  .preguntas summary:hover {
+    color: var(--accion);
+  }
+}
+
+@media (max-width: 1000px) {
+  .preguntas {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 28px var(--margen) 72px;
+  }
+
+  .preguntas__indice {
+    position: static;
+    min-width: 0;
+  }
+
+  .preguntas .indice {
+    margin-top: 14px;
+  }
+}
+
+@media (max-width: 700px) {
+  .preguntas h2 {
+    margin-bottom: 8px;
+    font-size: 27px;
+  }
+
+  .preguntas__tema + .preguntas__tema {
+    margin-top: 42px;
+  }
+
+  .preguntas summary {
+    gap: 16px;
+    min-height: 62px;
+    padding: 14px 0;
+    font-size: 18px;
+  }
+
+  .preguntas details p {
+    padding: 0 0 20px;
+  }
+
+  .preguntas-contacto {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 22px;
+    padding: 48px var(--margen);
+  }
+
+  .preguntas-contacto h2 {
+    font-size: 30px;
+  }
+}

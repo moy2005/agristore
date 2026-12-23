@@ -258,7 +258,7 @@ Diseño aprobado el 2026-12-22. Se construye e integra por partes:
 | A | Colores, letras, logotipo, iconos, menú, pie, página 404, inicio con entrada animada y «Tu invernadero» | ✅ |
 | B | Tienda: catálogo con filtros, producto con reseñas, ofertas con fecha y carrito, con TanStack Query. Cliente HTTP y avisos propios en lugar de axios y react-toastify: JavaScript inicial de 155 a 133 kB (gzip) | ✅ |
 | C | Entrar, crear cuenta y recuperar contraseña con escenas animadas. Se retiró la palabra secreta: la recuperación solo es por correo, con enlace de un solo uso | ✅ |
-| D | Nosotros, contacto, ubicación con mapa, preguntas y políticas; unir rutas duplicadas | Pendiente |
+| D | Nosotros, Contacto, Ubicación, Preguntas y Políticas. El mapa usa OpenStreetMap con los colores de la tienda y sin clave; los textos iniciales se cargan con el seed y se editan en el panel | ✅ |
 | E | Cuenta del cliente y panel del invernadero | Pendiente |
 | F | Administración: productos, categorías con imagen, ofertas, usuarios | Pendiente |
 | G | Inicio del administrador y reportes, con exportación a PDF y Excel | Pendiente |
