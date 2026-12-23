@@ -15,6 +15,9 @@ const TRAZOS = {
   ),
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   cerrar: <path d="m6 6 12 12M18 6 6 18" />,
+  filtros: <path d="M4 7h16M7 12h10M10 17h4" />,
+  menos: <path d="M6 12h12" />,
+  mas: <path d="M12 6v12M6 12h12" />,
   abajo: <path d="m6 9.5 6 6 6-6" />,
 };
 

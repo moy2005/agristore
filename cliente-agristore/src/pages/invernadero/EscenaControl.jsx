@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import LienzoInvernadero from '../../components/invernadero/LienzoInvernadero.jsx';
+import Interruptor from '../../components/ui/Interruptor.jsx';
 import { crearSimulador } from '../../lib/invernadero/simulador';
 import { tramo } from '../../lib/escena/curvas';
 import { sinMovimiento } from '../../lib/movimiento';
@@ -11,13 +12,13 @@ const GUION = [
   { en: 7.4, orden: { ventiladores: 70 } },
 ];
 
-const Interruptor = ({ nombre, valor, activo, alCambiar }) => (
+const Control = ({ nombre, valor, activo, alCambiar }) => (
   <div className="control">
     <span>
       <b>{nombre}</b>
       <span>{valor}</span>
     </span>
-    <button type="button" role="switch" aria-checked={activo} aria-label={nombre} className="interruptor" onClick={() => alCambiar(!activo)} />
+    <Interruptor activo={activo} alCambiar={alCambiar} aria-label={nombre} />
   </div>
 );
 
@@ -127,8 +128,8 @@ function EscenaControl({ children }) {
             </dd>
           </div>
         </dl>
-        <Interruptor nombre="Ventana" valor={orden.ventana ? 'Abierta' : 'Cerrada'} activo={orden.ventana} alCambiar={(ventana) => pedir({ ventana })} />
-        <Interruptor nombre="Riego" valor={orden.riego ? 'Activo' : 'Inactivo'} activo={orden.riego} alCambiar={(riego) => pedir({ riego })} />
+        <Control nombre="Ventana" valor={orden.ventana ? 'Abierta' : 'Cerrada'} activo={orden.ventana} alCambiar={(ventana) => pedir({ ventana })} />
+        <Control nombre="Riego" valor={orden.riego ? 'Activo' : 'Inactivo'} activo={orden.riego} alCambiar={(riego) => pedir({ riego })} />
         <label className="control">
           <span>
             <b>Ventiladores</b>

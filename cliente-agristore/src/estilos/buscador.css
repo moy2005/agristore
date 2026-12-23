@@ -41,7 +41,8 @@
   color: var(--accion);
 }
 
-.buscador--cabecera {
+.buscador--cabecera,
+.buscador--catalogo {
   flex: 1;
   max-width: 430px;
   height: 48px;
@@ -51,13 +52,20 @@
   font-size: 17px;
 }
 
-.buscador--cabecera input {
+.buscador--cabecera input,
+.buscador--catalogo input {
   padding-left: 18px;
 }
 
-.buscador--cabecera:focus-within {
+.buscador--cabecera:focus-within,
+.buscador--catalogo:focus-within {
   border-color: var(--accion);
   box-shadow: 0 0 0 2px var(--accion);
+}
+
+.buscador--catalogo {
+  max-width: none;
+  height: 50px;
 }
 
 .buscador--portada,

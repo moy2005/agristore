@@ -1,6 +1,6 @@
 // Enlaces de la cabecera y del menú del celular
 export const PUBLICOS = [
-  { a: '/catalog', texto: 'Catálogo' },
+  { a: '/catalog', texto: 'Catálogo', incluye: ['/products/', '/offers'] },
   { a: '/tu-invernadero', texto: 'Tu invernadero' },
   { a: '/contact', texto: 'Contacto' },
 ];

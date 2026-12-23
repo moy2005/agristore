@@ -39,6 +39,7 @@ function Pie() {
   const [pausa, alternarPausa] = usePausa();
   const tienda = [
     ...categoriasDeInicio(categories).map((c) => ({ a: `/catalog?category=${c._id}`, texto: c.name })),
+    { a: '/offers', texto: 'Ofertas' },
     { a: '/catalog', texto: 'Todo el catálogo' },
   ];
 
