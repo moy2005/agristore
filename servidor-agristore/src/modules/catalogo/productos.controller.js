@@ -3,6 +3,7 @@ import Product from './producto.model.js';
 import { ORDENES } from './productos.schema.js';
 import { resolverPaginacion, enviarPagina } from '../../libs/paginacion.js';
 import { palabrasSinAcentos } from '../../libs/busqueda.js';
+import { conOferta, esOferta, ofertaVigente, precioCobrado } from './ofertas.js';
 
 const POPULATE = { path: 'category', select: 'name description' };
 
@@ -26,36 +27,52 @@ const filtroSinAcentos = async (q) => {
     };
 };
 
-// Catálogo público con búsqueda, filtros, orden y paginación opcional
+// Catálogo público con búsqueda, filtros, orden y paginación opcional.
+// Los precios se filtran y ordenan por lo que se cobra: el de oferta, si está vigente.
 export const getProducts = async (req, res) => {
-    const { q, category, minPrice, maxPrice, inStock, featured, sort, page, limit } = req.validatedQuery;
+    const { q, category, minPrice, maxPrice, inStock, onSale, featured, ids, sort, page, limit } = req.validatedQuery;
+    const ahora = new Date();
+    const id = (valor) => new mongoose.Types.ObjectId(valor);
 
     const filtro = {};
-    if (category) filtro.category = category;
-    if (minPrice !== undefined || maxPrice !== undefined) {
-        filtro.price = {};
-        if (minPrice !== undefined) filtro.price.$gte = minPrice;
-        if (maxPrice !== undefined) filtro.price.$lte = maxPrice;
-    }
+    if (category) filtro.category = id(category);
+    if (ids) filtro._id = { $in: ids.map(id) };
     if (inStock === 'true') filtro.stock = { $gt: 0 };
     if (featured === 'true') filtro.featured = true;
+    if (onSale === 'true') Object.assign(filtro, { 'offer.endsAt': { $gt: ahora }, $expr: esOferta(ahora) });
+
+    const cobrado = {};
+    if (minPrice !== undefined) cobrado.$gte = minPrice;
+    if (maxPrice !== undefined) cobrado.$lte = maxPrice;
 
     const pag = resolverPaginacion({ page, limit });
-    const buscar = (condiciones, proyeccion, orden) =>
-        Promise.all([
-            Product.find(condiciones, proyeccion).sort(orden).skip(pag.skip).limit(pag.limit).populate(POPULATE).lean(),
-            Product.countDocuments(condiciones),
+    const buscar = async (condiciones, orden) => {
+        const etapas = [{ $match: condiciones }, { $set: { cobrado: precioCobrado(ahora) } }];
+        if (Object.keys(cobrado).length) etapas.push({ $match: { cobrado } });
+        const [encontrados, [conteo]] = await Promise.all([
+            Product.aggregate([
+                ...etapas,
+                { $sort: orden },
+                { $skip: pag.skip },
+                { $limit: pag.limit },
+                // El listado lleva cuántas reseñas hay; su texto se pide con el producto
+                { $set: { reviewsCount: { $size: { $ifNull: ['$reviews', []] } } } },
+                { $unset: ['reviews', 'cobrado', '__v'] },
+            ]),
+            Product.aggregate([...etapas, { $count: 'total' }]),
         ]);
+        await Product.populate(encontrados, POPULATE);
+        return [encontrados.map((p) => conOferta(p, ahora)), conteo?.total ?? 0];
+    };
 
     let items, total;
     if (q) {
         // Con búsqueda de texto, por defecto se ordena por relevancia
-        const relevancia = { score: { $meta: 'textScore' } };
-        [items, total] = await buscar({ ...filtro, $text: { $search: q } }, relevancia, sort ? ORDENES[sort] : { ...relevancia, _id: 1 });
+        [items, total] = await buscar({ ...filtro, $text: { $search: q } }, sort ? ORDENES[sort] : { score: { $meta: 'textScore' }, _id: 1 });
         const tolerante = total === 0 ? await filtroSinAcentos(q) : null;
-        if (tolerante) [items, total] = await buscar({ ...filtro, ...tolerante }, {}, ORDENES[sort || 'nombre']);
+        if (tolerante) [items, total] = await buscar({ ...filtro, ...tolerante }, ORDENES[sort || 'nombre']);
     } else {
-        [items, total] = await buscar(filtro, {}, ORDENES[sort || 'recientes']);
+        [items, total] = await buscar(filtro, ORDENES[sort || 'recientes']);
     }
 
     enviarPagina(res, items, total, pag);
@@ -64,12 +81,16 @@ export const getProducts = async (req, res) => {
 export const getProduct = async (req, res) => {
     const product = await Product.findById(req.params.id).populate(POPULATE).lean();
     if (!product) return notFound(res);
-    res.json(product);
+    res.json(conOferta(product));
 };
+
+const ofertaNoMenor = (res) =>
+    res.status(400).json({ message: 'El precio de oferta debe ser menor al precio normal', code: 'INVALID_OFFER' });
 
 export const createProduct = async (req, res) => {
     const error = await validarReferencias(req.body);
     if (error) return res.status(404).json({ message: error });
+    if (req.body.offer && req.body.offer.price >= req.body.price) return ofertaNoMenor(res);
 
     const product = await Product.create({ ...req.body, user: req.user.id });
     res.status(201).json(product);
@@ -79,7 +100,15 @@ export const updateProduct = async (req, res) => {
     const error = await validarReferencias(req.body);
     if (error) return res.status(404).json({ message: error });
 
-    const product = await Product.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after', runValidators: true }).populate(POPULATE);
+    const cambios = { ...req.body };
+    if ('price' in cambios || cambios.offer) {
+        const actual = await Product.findById(req.params.id).select('price offer').lean();
+        if (!actual) return notFound(res);
+        const offer = 'offer' in cambios ? cambios.offer : ofertaVigente(actual);
+        if (offer && offer.price >= (cambios.price ?? actual.price)) return ofertaNoMenor(res);
+    }
+
+    const product = await Product.findByIdAndUpdate(req.params.id, cambios, { returnDocument: 'after', runValidators: true }).populate(POPULATE);
     if (!product) return notFound(res);
     res.json(product);
 };

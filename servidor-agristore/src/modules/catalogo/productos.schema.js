@@ -24,12 +24,21 @@ const imagenes = z.preprocess(
 const referencia = (campo) =>
     z.preprocess((value) => (value && typeof value === 'object' && '_id' in value ? String(value._id) : value), objectIdRule(campo));
 
+const oferta = z.object({
+    price: precio,
+    endsAt: z.coerce
+        .date({ error: 'Indica hasta cuándo vale la oferta' })
+        .refine((fecha) => fecha > new Date(), { message: 'La oferta debe terminar en una fecha futura' }),
+});
+
 // Solo estos campos se pueden escribir: rating y reseñas los calcula el servidor
 export const createProductSchema = z.object({
     name: z.string({ error: 'El nombre es requerido' }).trim().min(2).max(120),
     description: z.string({ error: 'La descripción es requerida' }).trim().min(2).max(5000),
     category: referencia('La categoría'),
     price: precio,
+    // null quita la oferta. Que sea menor al precio normal lo revisa el controlador, que conoce ambos
+    offer: oferta.nullable().optional(),
     stock,
     images: imagenes.optional(),
     ficha: z
@@ -47,21 +56,29 @@ export const reviewSchema = z.object({
 });
 
 export const ORDENES = {
-    recientes: { createdAt: -1 },
-    precio_asc: { price: 1, _id: 1 },
-    precio_desc: { price: -1, _id: 1 },
+    recientes: { createdAt: -1, _id: 1 },
+    precio_asc: { cobrado: 1, _id: 1 },
+    precio_desc: { cobrado: -1, _id: 1 },
     mejor_valorados: { rating: -1, _id: 1 },
     nombre: { name: 1, _id: 1 },
 };
 
-// GET /products?q=&category=&minPrice=&maxPrice=&inStock=true&featured=true&sort=&page=&limit=
+// GET /products?q=&category=&minPrice=&maxPrice=&inStock=true&onSale=true&featured=true&ids=a,b&sort=&page=&limit=
 export const listProductsQuerySchema = z.object({
     q: z.string().trim().max(100).optional(),
     category: objectIdRule('La categoría').optional(),
     minPrice: z.coerce.number().min(0).optional(),
     maxPrice: z.coerce.number().min(0).optional(),
     inStock: z.enum(['true', 'false']).optional(),
+    onSale: z.enum(['true', 'false']).optional(),
     featured: z.enum(['true', 'false']).optional(),
+    // Productos concretos, para poner al día el carrito
+    ids: z
+        .string()
+        .max(800)
+        .transform((v) => v.split(',').filter(Boolean))
+        .pipe(z.array(objectIdRule('El producto')).min(1).max(30))
+        .optional(),
     sort: z.enum(Object.keys(ORDENES)).optional(),
     ...paginacionSchema,
 });

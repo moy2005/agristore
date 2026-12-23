@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import Pedido, { TRANSICIONES } from './pedido.model.js';
 import Product from '../catalogo/producto.model.js';
+import { precioVigente } from '../catalogo/ofertas.js';
 import User from '../auth/user.model.js';
 import { transporter } from '../../libs/mailer.js';
 import { logger } from '../../libs/logger.js';
@@ -70,9 +71,10 @@ const escapeHtml = (texto = '') =>
     String(texto).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 // Crea el pedido en una transacción: cada producto descuenta su stock solo si alcanza.
-// Si uno falla, no se descuenta nada ni se crea el pedido. Precios y envío los calcula el servidor.
+// Si uno falla, no se descuenta nada ni se crea el pedido. Precios, ofertas y envío los calcula el servidor.
 export const crearPedido = async (req, res) => {
     const items = agruparItems(req.body.items);
+    const ahora = new Date();
     let pedido;
     try {
         await mongoose.connection.transaction(async (session) => {
@@ -81,7 +83,7 @@ export const crearPedido = async (req, res) => {
                 const product = await Product.findOneAndUpdate(
                     { _id: id, stock: { $gte: quantity } },
                     { $inc: { stock: -quantity } },
-                    { returnDocument: 'after', session, projection: { name: 1, price: 1, images: 1, stock: 1 } },
+                    { returnDocument: 'after', session, projection: { name: 1, price: 1, offer: 1, images: 1, stock: 1 } },
                 );
                 if (!product) {
                     const existente = await Product.findById(id).select('name stock').session(session).lean();
@@ -92,19 +94,24 @@ export const crearPedido = async (req, res) => {
                           })
                         : new PedidoError(404, 'PRODUCT_NOT_FOUND', 'Un producto del carrito ya no existe', { product: id });
                 }
+                const unitPrice = precioVigente(product, ahora);
                 lineas.push({
                     product: product._id,
                     name: product.name,
                     image: product.images?.[0],
-                    unitPrice: product.price,
+                    unitPrice,
                     quantity,
-                    subtotal: redondear(product.price * quantity),
+                    subtotal: redondear(unitPrice * quantity),
                 });
             }
 
             const subtotal = redondear(lineas.reduce((s, l) => s + l.subtotal, 0));
             const envio = subtotal >= ENVIO_GRATIS_DESDE ? 0 : COSTO_ENVIO;
-            const ahora = new Date();
+            const total = redondear(subtotal + envio);
+            // Un precio cambió (por ejemplo, terminó una oferta): se avisa antes de cobrar otra cantidad
+            if (req.body.totalVisto !== undefined && redondear(req.body.totalVisto) !== total) {
+                throw new PedidoError(409, 'PRICE_CHANGED', `El precio de tu carrito cambió: ahora el total es ${fmt(total)}. Revísalo y confirma de nuevo`);
+            }
             [pedido] = await Pedido.create(
                 [
                     {
@@ -113,7 +120,7 @@ export const crearPedido = async (req, res) => {
                         items: lineas,
                         subtotal,
                         envio,
-                        total: redondear(subtotal + envio),
+                        total,
                         direccion: req.body.direccion,
                         pago: { metodo: 'simulado', referencia: `SIM-${crypto.randomUUID().slice(0, 8).toUpperCase()}`, fecha: ahora },
                         historial: [{ estado: 'pagado', fecha: ahora, por: req.user.id }],

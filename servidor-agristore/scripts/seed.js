@@ -38,15 +38,19 @@ try {
         }
 
         let nuevos = 0;
-        for (const { categoria, stock, featured = false, ...p } of productos) {
+        for (const { categoria, stock, featured = false, oferta, ...p } of productos) {
+            // Una oferta vale hasta el final del día, hora del centro de México
+            const offer = oferta ? { price: oferta.price, endsAt: new Date(`${oferta.hasta}T23:59:59-06:00`) } : null;
             const r = await upsert(
                 Product,
                 { name: p.name },
                 { ...p, category: idCategoria[categoria], images: [`/img/productos/${slugDe(p.name)}.webp`] },
-                { stock, featured, user: admin._id },
+                { stock, featured, offer, user: admin._id },
             );
             // Productos cargados antes de que existiera la sección del inicio
             await Product.updateOne({ name: p.name, featured: { $exists: false } }, { $set: { featured } });
+            // …y antes de las ofertas
+            await Product.updateOne({ name: p.name, offer: { $exists: false } }, { $set: { offer } });
             if (!r.lastErrorObject?.updatedExisting) nuevos += 1;
         }
 

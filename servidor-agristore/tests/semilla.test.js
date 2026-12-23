@@ -26,6 +26,12 @@ describe('catálogo inicial', () => {
         }
     });
 
+    it('cada oferta rebaja el precio y tiene fecha de término', () => {
+        for (const { name, price, oferta } of productos.filter((p) => p.oferta)) {
+            assert.ok(oferta.price > 0 && oferta.price < price && /^\d{4}-\d{2}-\d{2}$/.test(oferta.hasta), name);
+        }
+    });
+
     it('cada producto y categoría tiene su imagen en el sitio', () => {
         const faltan = [
             ...productos.map((p) => `productos/${slugDe(p.name)}.webp`),

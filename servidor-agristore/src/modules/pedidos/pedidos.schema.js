@@ -33,6 +33,8 @@ export const crearPedidoSchema = z.object({
         .min(1, { message: 'El carrito está vacío' })
         .max(30, { message: 'Máximo 30 productos distintos por pedido' }),
     direccion: direccionSchema,
+    // Total que vio el cliente. Si ya no coincide, el pedido no se crea (ver crearPedido)
+    totalVisto: z.coerce.number().min(0).max(1_000_000_000).optional(),
 });
 
 export const cambiarEstadoSchema = z.object({

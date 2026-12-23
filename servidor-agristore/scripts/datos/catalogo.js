@@ -59,7 +59,7 @@ export const productos = [
     { name: 'Perlita agrícola', categoria: 'sustratos', price: 239, stock: 80,
       description: 'Mineral expandido que aligera las mezclas y mejora el drenaje. Estéril e inerte, no altera el pH.',
       ficha: f({ 'Granulometría': '2–5 mm', 'Presentación': 'Bulto de 100 L', 'Uso': '20–40 % en mezclas', 'pH': 'Neutro' }) },
-    { name: 'Vermiculita mediana', categoria: 'sustratos', price: 259, stock: 55,
+    { name: 'Vermiculita mediana', categoria: 'sustratos', price: 259, oferta: { price: 233.1, hasta: '2027-01-31' }, stock: 55,
       description: 'Retiene agua y nutrientes y los libera de forma gradual. Excelente para cubrir semillas y enraizar esquejes.',
       ficha: f({ 'Granulometría': '1–4 mm', 'Presentación': 'Bulto de 100 L', 'Uso': 'Cubierta de almácigo y mezclas', 'CIC': 'Alta' }) },
 
@@ -113,7 +113,7 @@ export const productos = [
     { name: 'Manguera de polietileno 16 mm', categoria: 'riego', price: 1150, stock: 35,
       description: 'Línea lateral para riego por goteo, con protección UV para uso a la intemperie.',
       ficha: f({ 'Diámetro': '16 mm', 'Presentación': 'Rollo de 200 m', 'Presión de trabajo': '2.5 bar', 'Material': 'Polietileno de baja densidad' }) },
-    { name: 'Filtro de malla 1"', categoria: 'riego', price: 465, stock: 40,
+    { name: 'Filtro de malla 1"', categoria: 'riego', price: 465, oferta: { price: 395.25, hasta: '2027-01-31' }, stock: 40,
       description: 'Filtro de 120 mesh para proteger goteros y cintillas de arena y sedimentos. Cartucho lavable.',
       ficha: f({ 'Conexión': 'Rosca 1"', 'Malla': '120 mesh', 'Caudal máximo': '5 m³/h', 'Presión máxima': '8 bar' }) },
     { name: 'Microaspersor nebulizador', categoria: 'riego', price: 329, stock: 90,
@@ -127,7 +127,7 @@ export const productos = [
       ficha: f({ 'Conexión': 'Rosca 3/4"', 'Programas': 'Hasta 4 al día', 'Duración': '1 a 240 minutos', 'Alimentación': '2 baterías AA (no incluidas)' }) },
 
     // Herramientas
-    { name: 'Tijera de poda profesional', categoria: 'herramientas', price: 389, stock: 45,
+    { name: 'Tijera de poda profesional', categoria: 'herramientas', price: 389, oferta: { price: 311.2, hasta: '2027-01-15' }, stock: 45,
       description: 'Tijera de corte bypass con hoja de acero templado y mango ergonómico antideslizante. Corta ramas de hasta 2.5 cm.',
       ficha: f({ 'Longitud': '21 cm', 'Corte máximo': '25 mm', 'Hoja': 'Acero SK5', 'Garantía': '1 año' }) },
     { name: 'Aspersora de mochila 16 L', categoria: 'herramientas', price: 1290, stock: 20,
@@ -147,7 +147,7 @@ export const productos = [
     { name: 'Plástico para invernadero calibre 720', categoria: 'invernadero', price: 6890, stock: 8,
       description: 'Película tricapa con filtro UV, antigoteo y difusión de luz del 55 %. Vida útil de 36 meses.',
       ficha: f({ 'Medidas': '10 × 50 m', 'Calibre': '720 (180 micras)', 'Difusión': '55 %', 'Vida útil': '36 meses' }) },
-    { name: 'Malla sombra 50 %', categoria: 'invernadero', price: 2190, stock: 14,
+    { name: 'Malla sombra 50 %', categoria: 'invernadero', price: 2190, oferta: { price: 1861.5, hasta: '2027-01-15' }, stock: 14,
       description: 'Malla tejida de polietileno con protección UV para reducir la radiación y la temperatura en cultivos sensibles.',
       ficha: f({ 'Sombra': '50 %', 'Medidas': '4.2 × 50 m', 'Color': 'Negro', 'Vida útil': '5 años' }) },
     { name: 'Malla antiáfidos 50 mesh', categoria: 'invernadero', price: 3150, stock: 4,
