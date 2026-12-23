@@ -10,8 +10,12 @@ import {
     updateProductRequest,
     deleteProductRequest,
 } from '../api/products';
+import { consultas } from '../consultas/cliente';
 
 const ProductContext = createContext(null);
+
+// Lo que cambia la administración se ve enseguida en la tienda
+const refrescarTienda = () => consultas.invalidateQueries();
 
 export const useProducts = () => {
     const context = useContext(ProductContext);
@@ -32,18 +36,21 @@ export function ProductProvider({ children }) {
 
     const createProduct = useCallback(async (product) => {
         const { data } = await createProductRequest(product);
+        refrescarTienda();
         setProducts((actual) => [...actual, data]);
         return data;
     }, []);
 
     const updateProduct = useCallback(async (id, product) => {
         const { data } = await updateProductRequest(id, product);
+        refrescarTienda();
         setProducts((actual) => actual.map((p) => (p._id === id ? { ...p, ...data } : p)));
         return data;
     }, []);
 
     const deleteProduct = useCallback(async (id) => {
         await deleteProductRequest(id);
+        refrescarTienda();
         setProducts((actual) => actual.filter((p) => p._id !== id));
     }, []);
 
