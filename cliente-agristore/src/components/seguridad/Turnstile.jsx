@@ -4,7 +4,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { TURNSTILE_SITE_KEY } from '../../config/env.js';
 import { cargarTurnstile } from '../../lib/turnstile.js';
-import '../../styles/turnstile.css';
+import '../../estilos/turnstile.css';
 
 const ESPERA_MS = 30_000;
 // Con esCaptcha, mensajeDeError muestra este texto en lugar del genérico de cada formulario
@@ -57,6 +57,7 @@ const Turnstile = forwardRef(function Turnstile({ action }, ref) {
                     action,
                     language: 'es',
                     theme: 'light',
+                    appearance: 'interaction-only', // el recuadro solo aparece si hay que marcarlo
                     callback: (token) => {
                         tokenRef.current = token;
                         casilla(false);
@@ -88,13 +89,13 @@ const Turnstile = forwardRef(function Turnstile({ action }, ref) {
     }, [action]);
 
     return (
-        <div className="turnstile">
+        <div className="turnstile" data-visible={pideCasilla || undefined}>
             <div ref={containerRef} />
-            <p className="turnstile-aviso" role="status">
+            <p role="status">
                 {pideCasilla && 'Marca la casilla para continuar.'}
             </p>
             {loadError && (
-                <p className="turnstile-error" role="alert">
+                <p className="turnstile__error" role="alert">
                     No se pudo cargar la verificación de seguridad. Revisa tu conexión o desactiva el bloqueador de contenido y recarga la página.
                 </p>
             )}

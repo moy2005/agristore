@@ -1,0 +1,23 @@
+/* Casi siempre es invisible: solo ocupa lugar si Cloudflare pide marcar la casilla */
+.turnstile > div {
+  line-height: 0;
+}
+
+.turnstile:not([data-visible]):not(:has(p:not(:empty))) {
+  position: absolute;
+}
+
+.turnstile p {
+  margin-top: 8px;
+  color: var(--gris);
+  font-size: 16px;
+}
+
+.turnstile p:empty {
+  display: none;
+}
+
+.turnstile .turnstile__error {
+  color: var(--peligro);
+  font-weight: 600;
+}

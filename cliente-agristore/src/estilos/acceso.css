@@ -1,0 +1,246 @@
+/* Entrar, crear cuenta y recuperar: formulario a la izquierda y escena en todo el lado derecho.
+   Hasta 900 px la escena es una franja entre la cabecera y el formulario (EscenaAcceso.jsx). */
+.acceso {
+  display: grid;
+  grid-template: 'cabecera escena' auto 'formulario escena' 1fr / minmax(0, 43fr) minmax(0, 57fr);
+  min-height: 100svh;
+}
+
+.acceso__cabecera {
+  grid-area: cabecera;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  height: 84px;
+  max-width: 568px;
+  padding: 0 24px 0 64px;
+  font-size: 17px;
+}
+
+.acceso__cabecera a:first-child {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+/* Fija mientras el formulario se desplaza */
+.escena-acceso {
+  grid-area: escena;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+/* Tono de la escena mientras se descarga */
+.escena-acceso::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 30px;
+  border-radius: 90px 0 0 90px / 50% 0 0 50%;
+  background: var(--rocio);
+  transition: opacity 0.7s;
+}
+
+.escena-acceso:has(canvas[data-listo])::before {
+  opacity: 0;
+}
+
+/* Equipo sin WebGL: la foto quieta */
+.escena-acceso[data-fija]::before {
+  background: var(--imagen);
+}
+
+.acceso main {
+  grid-area: formulario;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 568px;
+  min-height: 0;
+  margin: auto 0;
+  padding: 20px 24px 64px 64px;
+}
+
+.acceso h1 {
+  color: var(--bosque);
+  font-size: clamp(40px, 3.5vw, 50px);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  outline: 0;
+}
+
+.acceso h1 + p {
+  max-width: 32em;
+  margin: 12px 0 30px;
+  color: var(--gris);
+}
+
+.acceso h1 + p b {
+  color: var(--tinta);
+  overflow-wrap: anywhere;
+}
+
+.acceso form {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.acceso__par {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+  align-items: start;
+}
+
+.acceso .acceso__aviso {
+  margin: 0 0 22px;
+  padding: 15px 18px;
+  border-radius: 14px;
+  background: var(--rocio);
+  color: var(--bosque);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.acceso .acceso__aviso--mal {
+  background: #fbe9e4;
+  color: #8a2513;
+}
+
+.acceso__olvido {
+  justify-self: start;
+  margin: -14px 0 -10px !important;
+  padding-block: 10px !important;
+  font-size: 17px;
+}
+
+.acceso .boton {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.acceso .boton:disabled {
+  opacity: 0.8;
+  cursor: progress;
+}
+
+.acceso__nota {
+  margin: -10px 0 22px;
+  color: var(--gris);
+}
+
+.acceso__legal {
+  margin-top: 14px;
+  color: var(--gris);
+  font-size: 16px;
+}
+
+.acceso__legal a {
+  text-underline-offset: 4px;
+}
+
+.acceso__otro {
+  margin-top: 22px;
+  color: var(--gris);
+}
+
+.reglas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 10px;
+  color: var(--gris);
+  font-size: 16px;
+  list-style: none;
+}
+
+.reglas li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reglas li[data-listo] {
+  color: #245a3b;
+  font-weight: 600;
+}
+
+.reglas svg {
+  flex: none;
+}
+
+@media (max-width: 1180px) {
+  .acceso {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .acceso__cabecera {
+    padding-left: 36px;
+  }
+
+  .acceso main {
+    padding-left: 36px;
+  }
+}
+
+@media (max-width: 900px) {
+  .acceso {
+    display: block;
+    min-height: 100svh;
+  }
+
+  .acceso__cabecera {
+    height: 62px;
+    max-width: none;
+    padding: 0 20px;
+  }
+
+  .acceso__cabecera .logo {
+    font-size: 25px;
+  }
+
+  .escena-acceso {
+    position: relative;
+    height: clamp(212px, 32vw, 290px);
+  }
+
+  .acceso--vivero .escena-acceso {
+    height: clamp(168px, 26vw, 240px);
+  }
+
+  .escena-acceso::before {
+    inset: 0 0 12px;
+    border-radius: 0 0 50% 50% / 0 0 26px 26px;
+  }
+
+  .acceso main {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 20px 20px 44px;
+  }
+
+  .acceso h1 {
+    font-size: 36px;
+  }
+
+  .acceso h1 + p {
+    margin: 8px 0 20px;
+  }
+
+  .acceso form {
+    gap: 16px;
+  }
+
+  .acceso__par {
+    gap: 16px 12px;
+  }
+
+  .acceso__olvido {
+    margin-block: -10px -6px !important;
+  }
+}

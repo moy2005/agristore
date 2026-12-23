@@ -483,3 +483,8 @@
 .tienda-modal h2 { margin: 0 0 20px; color: var(--t-texto); font-size: 1.3rem; }
 .tienda-modal .tienda-formulario { grid-template-columns: 1fr; }
 .tienda-acciones { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+
+/* La verificación casi siempre es invisible: el botón guarda su distancia */
+.turnstile + .tienda-boton {
+    margin-top: 16px;
+}
