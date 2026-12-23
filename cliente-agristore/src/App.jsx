@@ -1,3 +1,4 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { ProductProvider } from './context/ProductContext.jsx';
@@ -9,6 +10,7 @@ import { PoliticaProvider } from './context/politicaContext.jsx';
 import { FAQProvider } from './context/preguntasFre.jsx';
 import { UbicacionProvider } from './context/UbicacionContext.jsx';
 import { RedesSocialesProvider } from './context/RedesSociales.jsx';
+import { consultas } from './consultas/cliente.js';
 import { router } from './rutas.jsx';
 
 // Los proveedores no piden datos al montarse: cada página carga lo que necesita
@@ -26,9 +28,15 @@ const proveedores = [
 ];
 
 function App() {
-  return proveedores.reduceRight(
-    (hijos, Proveedor) => <Proveedor>{hijos}</Proveedor>,
-    <RouterProvider router={router} />,
+  return (
+    <QueryClientProvider client={consultas}>
+      {proveedores.reduceRight(
+        (hijos, Proveedor) => (
+          <Proveedor>{hijos}</Proveedor>
+        ),
+        <RouterProvider router={router} />,
+      )}
+    </QueryClientProvider>
   );
 }
 

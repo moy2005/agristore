@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { toast } from "react-toastify";
+import { toast } from "../../lib/avisos";
 import { useProducts } from "../../context/ProductContext";
 import { mensajeDeError } from "../../lib/formato";
 import '../../styles/tableProducts.css';

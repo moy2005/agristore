@@ -84,3 +84,22 @@
     text-underline-offset: 4px;
   }
 }
+
+.tarjeta__oferta {
+  margin-top: 4px;
+  color: var(--gris);
+  font-size: 15.5px;
+}
+
+.tarjeta__oferta b {
+  margin-left: 6px;
+  color: var(--accion-oscuro);
+  font-weight: 700;
+}
+
+/* Lugar de una tarjeta mientras llegan los datos */
+.tarjeta-hueco {
+  aspect-ratio: 1 / 1.42;
+  border-radius: 18px;
+  background: linear-gradient(var(--rocio) 70%, transparent 70%);
+}

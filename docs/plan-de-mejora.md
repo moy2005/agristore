@@ -256,7 +256,7 @@ Diseño aprobado el 2026-12-22. Se construye e integra por partes:
 | Parte | Contenido | Estado |
 |---|---|---|
 | A | Colores, letras, logotipo, iconos, menú, pie, página 404, inicio con entrada animada y «Tu invernadero» | ✅ |
-| B | Tienda: catálogo, producto, ofertas y carrito, con TanStack Query | Pendiente |
+| B | Tienda: catálogo con filtros, producto con reseñas, ofertas con fecha y carrito, con TanStack Query. Cliente HTTP y avisos propios en lugar de axios y react-toastify: JavaScript inicial de 155 a 133 kB (gzip) | ✅ |
 | C | Entrar, crear cuenta y recuperar contraseña (sin palabra secreta) | Pendiente |
 | D | Nosotros, contacto, ubicación con mapa, preguntas y políticas; unir rutas duplicadas | Pendiente |
 | E | Cuenta del cliente y panel del invernadero | Pendiente |

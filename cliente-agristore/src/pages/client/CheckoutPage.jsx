@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { toast } from 'react-toastify';
+import { toast } from '../../lib/avisos';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { createOrderRequest } from '../../api/orders';
-import { getProductRequest } from '../../api/products';
+import { consultas } from '../../consultas/cliente';
+import { pedirPorIds } from '../../consultas/productos';
 import { formatoPrecio, mensajeDeError } from '../../lib/formato';
 import ResumenPedido from '../../components/tienda/ResumenPedido';
 import '../../styles/tienda.css';
@@ -29,7 +30,7 @@ const MENSAJES = {
 };
 
 function CheckoutPage() {
-    const { items, subtotal, envio, total, vaciar, sincronizarProducto } = useCart();
+    const { items, subtotal, envio, total, vaciar, ponerAlDia } = useCart();
     const { user } = useAuth();
     const navigate = useNavigate();
     const [enviando, setEnviando] = useState(false);
@@ -49,20 +50,20 @@ function CheckoutPage() {
             const { data } = await createOrderRequest({
                 items: items.map((i) => ({ product: i._id, quantity: i.quantity })),
                 direccion,
+                totalVisto: total,
             });
             vaciar();
+            consultas.invalidateQueries(); // la compra cambió las existencias
             toast.success(`Pedido ${data.numero} confirmado`);
             navigate(`/cuenta/pedidos/${data._id}`, { replace: true });
         } catch (error) {
             const data = error.response?.data;
-            // Sin existencias suficientes: se actualiza el carrito con lo que hay
-            if (data?.code === 'OUT_OF_STOCK' || data?.code === 'PRODUCT_NOT_FOUND') {
-                try {
-                    const { data: producto } = await getProductRequest(data.product);
-                    sincronizarProducto(producto);
-                } catch {
-                    sincronizarProducto({ _id: data.product, stock: 0 });
-                }
+            // Cambió el precio o ya no alcanza: el carrito se iguala con la tienda antes de confirmar otra vez
+            if (['OUT_OF_STOCK', 'PRODUCT_NOT_FOUND', 'PRICE_CHANGED'].includes(data?.code)) {
+                const ids = items.map((i) => i._id);
+                await pedirPorIds(ids)
+                    .then((productos) => ponerAlDia(productos, ids))
+                    .catch(() => {}); // sin conexión el carrito queda igual y el servidor vuelve a revisar
             }
             toast.error(mensajeDeError(error, 'No se pudo confirmar el pedido'));
             setEnviando(false);

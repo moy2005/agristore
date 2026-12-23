@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getProductsRequest } from '../../api/products';
+import { useProductos } from '../../consultas/productos';
 import { useCategories } from '../../context/CategoryContext';
 import { ENVIO_GRATIS_DESDE, formatoPrecio } from '../../lib/formato';
+import { precioVigente } from '../../lib/precios';
 import EscenaControl from './EscenaControl.jsx';
 import '../../estilos/invernadero.css';
 
@@ -39,19 +39,10 @@ const AMPLIACIONES = [
 
 function InvernaderoPage() {
   const { categories } = useCategories();
-  const [productos, setProductos] = useState([]);
   const categoria = categories.find((c) => /iot/i.test(c.name))?._id;
-
-  useEffect(() => {
-    if (!categoria) return undefined;
-    let vigente = true;
-    getProductsRequest({ category: categoria })
-      .then(({ data }) => vigente && setProductos(data))
-      .catch(() => {}); // sin precios, los botones llevan al catálogo
-    return () => {
-      vigente = false;
-    };
-  }, [categoria]);
+  // Sin precios, los botones llevan al catálogo
+  const { data } = useProductos({ category: categoria }, { enabled: Boolean(categoria) });
+  const productos = data?.productos ?? [];
 
   const kit = productos.find((p) => /^kit\b/i.test(p.name));
   const rutaKit = kit ? `/products/${kit._id}` : '/catalog?q=kit';
@@ -66,7 +57,7 @@ function InvernaderoPage() {
         <h1>Controla tu invernadero desde el celular</h1>
         <p>Mira la temperatura y la humedad, y mueve el riego, los ventiladores y la ventana sin estar ahí.</p>
         <Link to={rutaKit} className="boton">
-          {kit ? `Ver el kit, ${formatoPrecio(kit.price)}` : 'Ver el kit'}
+          {kit ? `Ver el kit, ${formatoPrecio(precioVigente(kit))}` : 'Ver el kit'}
         </Link>
       </EscenaControl>
 
@@ -91,9 +82,9 @@ function InvernaderoPage() {
           <div className="kit__compra">
             <div>
               <h3>{kit.name}</h3>
-              {kit.price >= ENVIO_GRATIS_DESDE && <p>Con envío gratis</p>}
+              {precioVigente(kit) >= ENVIO_GRATIS_DESDE && <p>Con envío gratis</p>}
             </div>
-            <span className="precio">{formatoPrecio(kit.price)}</span>
+            <span className="precio">{formatoPrecio(precioVigente(kit))}</span>
             <Link to={rutaKit} className="boton">
               Ver el kit
             </Link>
@@ -166,7 +157,7 @@ function InvernaderoPage() {
                     </h3>
                     <p>{texto}</p>
                   </div>
-                  <span className="precio">{formatoPrecio(producto.price)}</span>
+                  <span className="precio">{formatoPrecio(precioVigente(producto))}</span>
                 </li>
               ))}
             </ul>

@@ -1,23 +1,13 @@
 import { Link } from 'react-router-dom';
-import { toast } from 'react-toastify';
-import { useAuth } from '../../context/AuthContext';
-import { useCart } from '../../context/CartContext';
 import { formatoPrecio } from '../../lib/formato';
+import { precioVigente, rebaja } from '../../lib/precios';
+import BotonAgregar from './BotonAgregar.jsx';
 import '../../estilos/producto.css';
 
 const POCAS = 5;
 
 function TarjetaProducto({ producto, nivel: Titulo = 'h3' }) {
-  const { user } = useAuth();
-  const { agregar, items } = useCart();
-  const { _id, name, price, stock, images } = producto;
-
-  const agregarAlCarrito = () => {
-    const antes = items.find((i) => i._id === _id)?.quantity || 0;
-    if (agregar(producto, 1) > antes) toast.success(`${name} se agregó al carrito`);
-    else toast.info(`Ya tienes en el carrito todo lo que queda de ${name}`);
-  };
-
+  const { _id, name, price, offer, stock, images } = producto;
   return (
     <article className="tarjeta">
       <div className="tarjeta__foto">{images?.[0] && <img src={images[0]} alt="" loading="lazy" width="900" height="900" />}</div>
@@ -25,19 +15,15 @@ function TarjetaProducto({ producto, nivel: Titulo = 'h3' }) {
         <Link to={`/products/${_id}`}>{name}</Link>
       </Titulo>
       {stock > 0 && stock <= POCAS && <p className="tarjeta__pocas">{stock === 1 ? 'Queda 1' : `Quedan ${stock}`}</p>}
+      {offer && (
+        <p className="tarjeta__oferta">
+          <span className="solo-lectores">Antes </span>
+          <s>{formatoPrecio(price)}</s> <b>−{rebaja(producto)} %</b>
+        </p>
+      )}
       <div className="tarjeta__compra">
-        <span className="precio">{formatoPrecio(price)}</span>
-        {user?.role !== 'admin' && (
-          <button
-            type="button"
-            className="boton-contorno"
-            disabled={stock === 0}
-            onClick={agregarAlCarrito}
-            aria-label={stock === 0 ? `${name}, agotado` : `Agregar ${name} al carrito`}
-          >
-            {stock === 0 ? 'Agotado' : 'Agregar'}
-          </button>
-        )}
+        <span className="precio">{formatoPrecio(precioVigente(producto))}</span>
+        <BotonAgregar producto={producto} />
       </div>
     </article>
   );

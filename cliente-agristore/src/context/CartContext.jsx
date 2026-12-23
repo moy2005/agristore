@@ -1,11 +1,11 @@
 // Carrito guardado en el navegador (localStorage). Solo guarda una copia para mostrar:
 // al confirmar el pedido, el servidor vuelve a leer precios y existencias.
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { compararConTienda, copiaParaCarrito, tope } from '../lib/carrito';
 import { calcularEnvio } from '../lib/formato';
 
 const CLAVE = 'agristore.carrito';
-const MAX_POR_PRODUCTO = 100;
 
 const CartContext = createContext(null);
 
@@ -25,13 +25,12 @@ const leer = () => {
     }
 };
 
-const tope = (stock) => Math.max(0, Math.min(MAX_POR_PRODUCTO, Number.isInteger(stock) ? stock : MAX_POR_PRODUCTO));
-
- 
 export function CartProvider({ children }) {
     const [items, setItems] = useState(leer);
+    const ultimos = useRef(items); // el carrito de este momento, para lo que responde más tarde
 
     useEffect(() => {
+        ultimos.current = items;
         localStorage.setItem(CLAVE, JSON.stringify(items));
     }, [items]);
 
@@ -47,14 +46,7 @@ export function CartProvider({ children }) {
         (producto, cantidad = 1) => {
             const existente = items.find((i) => i._id === producto._id);
             const resultado = Math.min(tope(producto.stock), (existente?.quantity || 0) + cantidad);
-            const item = {
-                _id: producto._id,
-                name: producto.name,
-                price: producto.price,
-                image: producto.images?.[0] || producto.image || '',
-                stock: producto.stock,
-                quantity: resultado,
-            };
+            const item = { ...copiaParaCarrito(producto), quantity: resultado };
             setItems((actuales) => {
                 if (resultado <= 0) return actuales.filter((i) => i._id !== producto._id);
                 return actuales.some((i) => i._id === producto._id)
@@ -77,25 +69,25 @@ export function CartProvider({ children }) {
     const quitar = useCallback((id) => setItems((actuales) => actuales.filter((i) => i._id !== id)), []);
     const vaciar = useCallback(() => setItems([]), []);
 
-    // Actualiza precio y existencias con lo que dice el catálogo
-    const sincronizarProducto = useCallback((producto) => {
-        setItems((actuales) =>
-            actuales
-                .map((i) =>
-                    i._id === producto._id
-                        ? { ...i, name: producto.name, price: producto.price, stock: producto.stock, quantity: Math.min(i.quantity, tope(producto.stock)) }
-                        : i,
-                )
-                .filter((i) => i.quantity > 0),
-        );
+    // Devuelve al carrito algo recién quitado, en su lugar
+    const reponer = useCallback((item, lugar) => {
+        setItems((actuales) => (actuales.some((i) => i._id === item._id) ? actuales : [...actuales.slice(0, lugar), item, ...actuales.slice(lugar)]));
+    }, []);
+
+    // Iguala el carrito con lo que dice la tienda. `consultados` son los ids que se preguntaron: los que
+    // no vinieron en `productos` ya no existen. Devuelve los cambios en palabras, para contarlos.
+    const ponerAlDia = useCallback((productos, consultados) => {
+        const { items: nuevos, cambios } = compararConTienda(ultimos.current, productos, consultados);
+        setItems(nuevos);
+        return cambios;
     }, []);
 
     const valor = useMemo(() => {
         const unidades = items.reduce((s, i) => s + i.quantity, 0);
         const subtotal = Math.round(items.reduce((s, i) => s + i.price * i.quantity, 0) * 100) / 100;
         const envio = calcularEnvio(subtotal);
-        return { items, unidades, subtotal, envio, total: subtotal + envio, agregar, cambiarCantidad, quitar, vaciar, sincronizarProducto };
-    }, [items, agregar, cambiarCantidad, quitar, vaciar, sincronizarProducto]);
+        return { items, unidades, subtotal, envio, total: subtotal + envio, agregar, cambiarCantidad, quitar, reponer, vaciar, ponerAlDia };
+    }, [items, agregar, cambiarCantidad, quitar, reponer, vaciar, ponerAlDia]);
 
     return <CartContext.Provider value={valor}>{children}</CartContext.Provider>;
 }

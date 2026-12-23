@@ -1,9 +1,13 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { useProducto } from '../consultas/productos';
 import { FaTimes, FaStar, FaBox, FaTags, FaCalendarAlt, FaInfoCircle, FaUser, FaImages } from 'react-icons/fa';
 import { MdAttachMoney, MdOutlineRateReview } from 'react-icons/md';
 import '../styles/productDetailsModal.css';
 
-function ProductDetailsModal({ product, onClose }) {
+function ProductDetailsModal({ product: resumen, onClose }) {
+  // La lista no trae las reseñas: se piden al abrir
+  const { data } = useProducto(resumen._id);
+  const product = data ?? resumen;
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   
   const formatDate = (dateString) => {
@@ -106,7 +110,7 @@ function ProductDetailsModal({ product, onClose }) {
               
               <div className="detail-item">
                 <div className="detail-label"><MdOutlineRateReview /> Reseñas:</div>
-                <div className="detail-value">{product.reviews ? product.reviews.length : 0}</div>
+                <div className="detail-value">{product.reviews?.length ?? product.reviewsCount ?? 0}</div>
               </div>
               
               <div className="detail-item">
@@ -151,9 +155,7 @@ function ProductDetailsModal({ product, onClose }) {
                     <div className="review-header">
                       <div className="reviewer-info">
                         <span className="reviewer-name">
-                          {review.user && typeof review.user === "object" && review.user.name
-                            ? review.user.name
-                            : "Usuario"}
+                          {review.userName || "Cliente"}
                         </span>
                         <span className="review-date">{formatDate(review.createdAt)}</span>
                       </div>

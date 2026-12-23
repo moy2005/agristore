@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getProductsRequest } from '../../api/products';
 import { formatoPrecio } from '../../lib/formato';
+import { precioVigente } from '../../lib/precios';
 import Icono from './Icono.jsx';
 import '../../estilos/buscador.css';
 
@@ -9,12 +10,13 @@ const ESPERA_MS = 180;
 const MAXIMO = 6;
 
 // Buscador con sugerencias. Enter o la lupa llevan al catálogo; las flechas recorren la lista.
-// `variante`: cabecera, portada o menu. `alNavegar` avisa cuando se abandona la página.
-function Buscador({ variante = 'cabecera', alNavegar }) {
+// `variante`: cabecera, portada, menu o catalogo. `inicial` es lo que ya se buscó.
+// `alNavegar` avisa cuando se abandona la página.
+function Buscador({ variante = 'cabecera', inicial = '', alNavegar }) {
   const navigate = useNavigate();
   const id = useId();
   const raiz = useRef(null);
-  const [texto, setTexto] = useState('');
+  const [texto, setTexto] = useState(inicial);
   const [resultado, setResultado] = useState({ termino: '', productos: [] });
   const [abierto, setAbierto] = useState(false);
   const [activo, setActivo] = useState(-1);
@@ -51,7 +53,7 @@ function Buscador({ variante = 'cabecera', alNavegar }) {
 
   const irA = (ruta) => {
     setAbierto(false);
-    setTexto('');
+    if (variante !== 'catalogo') setTexto('');
     navigate(ruta);
     alNavegar?.();
   };
@@ -121,7 +123,7 @@ function Buscador({ variante = 'cabecera', alNavegar }) {
               >
                 {p.images?.[0] ? <img src={p.images[0]} alt="" width="52" height="52" /> : <span className="buscador__sin-foto" />}
                 <span>{p.name}</span>
-                <span className="precio">{formatoPrecio(p.price)}</span>
+                <span className="precio">{formatoPrecio(precioVigente(p))}</span>
               </li>
             ))}
           </ul>

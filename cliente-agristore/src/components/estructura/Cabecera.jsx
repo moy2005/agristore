@@ -36,8 +36,8 @@ function Cabecera() {
       {!encima && <Buscador key={pathname} />}
 
       <nav className="cabecera__enlaces" aria-label="Principal">
-        {PUBLICOS.map(({ a, texto }) => (
-          <NavLink key={a} to={a}>
+        {PUBLICOS.map(({ a, texto, incluye = [] }) => (
+          <NavLink key={a} to={a} className={({ isActive }) => (isActive || incluye.some((ruta) => pathname.startsWith(ruta)) ? 'active' : undefined)}>
             {texto}
           </NavLink>
         ))}

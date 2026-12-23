@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import instance from "../../api/axios";
+import instance from "../../api/http";
 import "../../styles/IoTHistorial.css";
 
 const HistorialAcciones = () => {

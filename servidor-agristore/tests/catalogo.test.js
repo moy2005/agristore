@@ -130,6 +130,77 @@ describe('productos', () => {
     });
 });
 
+describe('ofertas', () => {
+    const DIA = 86_400_000;
+    const enDias = (n) => new Date(Date.now() + n * DIA).toISOString();
+    const editar = (id, body) => request('PUT', `/products/${id}`, { token: ctx.adminToken, body });
+    const nombres = async (consulta) => (await request('GET', `/products?category=${ctx.ofertas}&${consulta}`)).body.map((p) => p.name);
+
+    before(async () => {
+        ctx.ofertas = (await request('POST', '/categories', { token: ctx.adminToken, body: { name: testName('Con ofertas'), description: 'x' } })).body._id;
+        const base = { category: ctx.ofertas };
+        ctx.rebajado = await crearProducto({ ...base, name: testName('Rebajado'), price: 500, offer: { price: 100, endsAt: enDias(3) } });
+        ctx.normal = await crearProducto({ ...base, name: testName('Normal'), price: 300 });
+        ctx.vencido = await crearProducto({ ...base, name: testName('Vencido'), price: 400, offer: { price: 50, endsAt: enDias(3) } });
+        // El API no acepta fechas pasadas: se vence directo en la base, como pasaría con el tiempo
+        await mongoose.model('Product').collection.updateOne(
+            { _id: new mongoose.Types.ObjectId(ctx.vencido._id) },
+            { $set: { 'offer.endsAt': new Date(Date.now() - 1000) } },
+        );
+    });
+
+    it('filtra y ordena por el precio que se cobra; una oferta vencida ya no cuenta', async () => {
+        const { rebajado, normal, vencido } = ctx;
+        assert.deepEqual(await nombres('sort=precio_asc'), [rebajado.name, normal.name, vencido.name]);
+        assert.deepEqual(await nombres('sort=precio_desc'), [vencido.name, normal.name, rebajado.name]);
+        assert.deepEqual(await nombres('maxPrice=150'), [rebajado.name]);
+        assert.deepEqual(await nombres('minPrice=350'), [vencido.name]);
+        assert.deepEqual(await nombres('onSale=true'), [rebajado.name]);
+        const { headers } = await request('GET', `/products?category=${ctx.ofertas}&onSale=true&limit=1`);
+        assert.equal(headers.get('x-total-count'), '1');
+    });
+
+    it('entrega la oferta vigente con el precio normal, y null si venció', async () => {
+        const { body: con } = await request('GET', `/products/${ctx.rebajado._id}`);
+        assert.equal(con.price, 500);
+        assert.equal(con.offer.price, 100);
+        assert.equal((await request('GET', `/products/${ctx.vencido._id}`)).body.offer, null);
+        const { body } = await request('GET', `/products?ids=${ctx.vencido._id},${ctx.rebajado._id}&sort=nombre`);
+        assert.deepEqual(body.map((p) => p.offer?.price ?? null), [100, null]);
+    });
+
+    it('rechaza una oferta mayor al precio, terminada, incompleta o que quedaría por encima al bajar el precio', async () => {
+        const id = ctx.normal._id;
+        assert.equal((await editar(id, { offer: { price: 300, endsAt: enDias(1) } })).status, 400);
+        assert.equal((await editar(id, { offer: { price: 100, endsAt: enDias(-1) } })).status, 400);
+        assert.equal((await editar(id, { offer: { price: 100 } })).status, 400);
+        assert.equal((await editar(id, { offer: { price: -5, endsAt: enDias(1) } })).status, 400);
+        assert.equal((await editar(ctx.rebajado._id, { price: 80 })).body.code, 'INVALID_OFFER');
+        // La vencida no estorba para cambiar el precio
+        assert.equal((await editar(ctx.vencido._id, { price: 45 })).status, 200);
+        assert.equal((await editar(ctx.vencido._id, { price: 400 })).status, 200);
+    });
+
+    it('null quita la oferta', async () => {
+        const p = await crearProducto({ name: testName('Temporal'), category: ctx.categoria2, price: 90, offer: { price: 80, endsAt: enDias(1) } });
+        assert.equal((await editar(p._id, { offer: null })).status, 200);
+        assert.equal((await request('GET', `/products/${p._id}`)).body.offer, null);
+    });
+
+    it('el listado cuenta las reseñas sin incluir su texto', async () => {
+        const { body } = await request('GET', `/products?ids=${ctx.urea._id}`);
+        assert.equal(body[0].reviewsCount, 0);
+        assert.ok(!('reviews' in body[0]));
+    });
+
+    it('ids solo acepta identificadores, hasta 30', async () => {
+        const { _id } = ctx.normal;
+        for (const ids of ['', 'abc', `${_id},$ne`, Array(31).fill(_id).join(',')]) {
+            assert.equal((await request('GET', `/products?ids=${encodeURIComponent(ids)}`)).status, 400, ids.slice(0, 30));
+        }
+    });
+});
+
 describe('reseñas', () => {
     it('una reseña por cliente: la segunda actualiza la primera y el promedio se recalcula', async () => {
         const url = `/products/${ctx.urea._id}/reviews`;

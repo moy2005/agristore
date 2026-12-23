@@ -216,6 +216,37 @@ main {
   cursor: default;
 }
 
+.campo {
+  height: 46px;
+  padding: 0 14px;
+  border: 1.5px solid var(--campo);
+  border-radius: 12px;
+  background: #fff;
+  font-size: 17px;
+}
+
+textarea.campo {
+  width: 100%;
+  height: auto;
+  padding-block: 12px;
+  resize: vertical;
+}
+
+.error-campo {
+  color: var(--peligro);
+  font-weight: 650;
+}
+
+.campo::placeholder {
+  color: #5a6b60;
+  opacity: 1;
+}
+
+button.enlace {
+  border: 0;
+  background: none;
+}
+
 .enlace {
   font-weight: 650;
   color: var(--accion);
@@ -325,26 +356,4 @@ main {
     opacity: 0;
     transform: scale(0.6);
   }
-}
-
-/* Avisos breves */
-:root {
-  --toastify-font-family: var(--texto);
-  --toastify-text-color-light: var(--tinta);
-  --toastify-icon-color-success: var(--accion);
-  --toastify-color-progress-success: var(--hoja);
-  --toastify-icon-color-error: var(--peligro);
-  --toastify-color-progress-error: var(--peligro);
-  --toastify-icon-color-info: var(--bosque);
-  --toastify-color-progress-info: var(--bosque);
-  --toastify-icon-color-warning: var(--aviso);
-  --toastify-color-progress-warning: var(--aviso);
-  --toastify-toast-bd-radius: 14px;
-  --toastify-toast-shadow: 0 18px 40px -14px rgb(6 24 15 / 45%);
-}
-
-.Toastify__toast {
-  font-size: 16.5px;
-  font-weight: 600;
-  line-height: 1.35;
 }

@@ -1,0 +1,46 @@
+.cantidad {
+  flex: none;
+  display: flex;
+  height: 60px;
+  border: 1.5px solid var(--campo);
+  border-radius: 16px;
+  font: 600 20px var(--titulos);
+  font-variant-numeric: tabular-nums;
+}
+
+.cantidad:focus-within {
+  border-color: var(--accion);
+}
+
+.cantidad button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--accion);
+}
+
+.cantidad button:disabled {
+  color: #97a99e;
+  cursor: default;
+}
+
+.cantidad input {
+  width: 38px;
+  border: 0;
+  background: none;
+  text-align: center;
+  outline: 0;
+}
+
+.cantidad button:focus-visible {
+  outline-offset: -4px;
+}
+
+@media (max-width: 700px) {
+  .cantidad {
+    height: 52px;
+  }
+}

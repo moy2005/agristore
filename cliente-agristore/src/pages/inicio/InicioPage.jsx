@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getProductsRequest } from '../../api/products';
 import LienzoInvernadero from '../../components/invernadero/LienzoInvernadero.jsx';
 import { Brote } from '../../components/marca/Logo.jsx';
 import TarjetaProducto from '../../components/producto/TarjetaProducto.jsx';
+import { useProductos } from '../../consultas/productos';
 import { useCategories } from '../../context/CategoryContext';
 import { categoriasDeInicio, MAXIMO_EN_INICIO } from '../../lib/categorias';
 import { tramo } from '../../lib/escena/curvas';
 import { COSTO_ENVIO, ENVIO_GRATIS_DESDE, formatoPrecio } from '../../lib/formato';
+import { precioVigente } from '../../lib/precios';
 import Portada from './Portada.jsx';
 import '../../estilos/inicio.css';
 
@@ -40,26 +40,18 @@ const escenaInvernadero = (t) => ({
 
 // Un pedido real del catálogo que alcanza el envío gratis
 const ejemploDeEnvio = (productos) => {
-  const p = productos.find((x) => x.price >= 100 && x.price < ENVIO_GRATIS_DESDE);
+  const p = productos.find((x) => precioVigente(x) >= 100 && precioVigente(x) < ENVIO_GRATIS_DESDE);
   if (!p) return null;
-  const cantidad = Math.ceil(ENVIO_GRATIS_DESDE / p.price);
-  return { nombre: p.name, cantidad, total: formatoPrecio(p.price * cantidad) };
+  const cantidad = Math.ceil(ENVIO_GRATIS_DESDE / precioVigente(p));
+  return { nombre: p.name, cantidad, total: formatoPrecio(precioVigente(p) * cantidad) };
 };
 
 function InicioPage() {
   const { categories, cargado } = useCategories();
-  const [productos, setProductos] = useState(null); // null: todavía no llegan
   const categorias = categoriasDeInicio(categories);
 
-  useEffect(() => {
-    let vigente = true;
-    getProductsRequest({ featured: true, sort: 'precio_asc', page: 1, limit: 4 })
-      .then(({ data }) => vigente && setProductos(data))
-      .catch(() => vigente && setProductos([]));
-    return () => {
-      vigente = false;
-    };
-  }, []);
+  const { data, isError } = useProductos({ featured: true, sort: 'precio_asc', page: 1, limit: 4 });
+  const productos = isError ? [] : data?.productos; // sin definir mientras llegan
 
   const ejemplo = ejemploDeEnvio(productos ?? []);
 
@@ -107,7 +99,7 @@ function InicioPage() {
           <div className="fila-productos" aria-busy={!productos}>
             {productos
               ? productos.map((p) => <TarjetaProducto key={p._id} producto={p} />)
-              : [1, 2, 3, 4].map((n) => <div key={n} className="fila-productos__hueco" />)}
+              : [1, 2, 3, 4].map((n) => <div key={n} className="tarjeta-hueco" />)}
           </div>
         </section>
       )}

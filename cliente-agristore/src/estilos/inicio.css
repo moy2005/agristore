@@ -90,12 +90,6 @@
   gap: 28px;
 }
 
-.fila-productos__hueco {
-  aspect-ratio: 1 / 1.42;
-  border-radius: 18px;
-  background: linear-gradient(var(--rocio) 70%, transparent 70%);
-}
-
 .mosaico__hueco {
   border-radius: 22px;
   background: var(--rocio);

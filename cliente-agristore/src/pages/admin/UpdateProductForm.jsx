@@ -2,8 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { useProducts } from "../../context/ProductContext";
 import { useCategories } from "../../context/CategoryContext";
-import { toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "../../lib/avisos";
 import { FaBox, FaFileAlt, FaTag, FaWarehouse, FaLayerGroup, FaImage, FaTrash } from "react-icons/fa";
 import "../../styles/productForm.css"; 
 

@@ -1,0 +1,52 @@
+.paginas,
+.paginas ol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  list-style: none;
+}
+
+.paginas {
+  margin-top: 56px;
+}
+
+.paginas a,
+.paginas span {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.paginas span {
+  min-width: 0;
+  padding: 0 2px;
+}
+
+.paginas a[aria-current] {
+  background: var(--bosque);
+  color: #fff;
+}
+
+@media (hover: hover) {
+  .paginas a:not([aria-current]):hover {
+    background: var(--rocio);
+  }
+}
+
+@media (max-width: 700px) {
+  .paginas {
+    flex-wrap: wrap;
+    margin-top: 40px;
+  }
+
+  .paginas,
+  .paginas ol {
+    gap: 4px;
+  }
+}

@@ -1,9 +1,8 @@
 import { FaEdit, FaTrash } from 'react-icons/fa';
 import { useEffect, useState } from "react";
 import { usePoliticas } from "../../context/politicaContext"; 
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "../../lib/avisos";
 import { mensajeDeError } from "../../lib/formato";
-import "react-toastify/dist/ReactToastify.css";
 import "../../styles/misionesList.css";
 //import "../../styles/mision.css"; 
 

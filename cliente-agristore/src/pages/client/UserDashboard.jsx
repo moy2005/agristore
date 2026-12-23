@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { toast } from "react-toastify";
+import { toast } from "../../lib/avisos";
 import "../../styles/IoT.css";
 import { useAuth } from "../../context/AuthContext";
 import {

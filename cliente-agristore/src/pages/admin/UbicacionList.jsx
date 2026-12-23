@@ -1,9 +1,8 @@
 import { FaEdit, FaTrash } from 'react-icons/fa';
 import { useEffect, useState } from "react";
 import { useUbicaciones } from "../../context/UbicacionContext";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "../../lib/avisos";
 import { mensajeDeError } from "../../lib/formato";
-import "react-toastify/dist/ReactToastify.css";
 import "../../styles/misionesList.css";
 
 export default function UbicacionList() {
@@ -158,7 +157,6 @@ export default function UbicacionList() {
 
   return (
     <div className="vet-mission-container">
-      <ToastContainer />
 
       <div className="vet-mission-header">
         <h1 className="vet-mission-title">Lista de Ubicaciones</h1>
