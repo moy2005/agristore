@@ -1,9 +1,10 @@
-// Carga el catálogo inicial (categorías y productos) en la base de MONGODB_URI.
+// Carga el catálogo inicial (categorías y productos) y los textos de la tienda en la base de MONGODB_URI.
 //
 //   npm run seed
 //
 // Es idempotente: busca por nombre y actualiza descripción, precio, ficha e imágenes, pero
-// conserva el stock, las reseñas y el rating de los productos que ya existían. Nunca borra.
+// conserva el stock, las reseñas y el rating de los productos que ya existían. Los textos
+// (misión, visión, preguntas y políticas) solo se cargan si no hay ninguno. Nunca borra.
 // Requiere un administrador (npm run crear-admin), que queda como autor de los productos.
 
 import mongoose from 'mongoose';
@@ -11,7 +12,12 @@ import { MONGODB_URI } from '../src/config/env.js';
 import User from '../src/modules/auth/user.model.js';
 import Category from '../src/modules/catalogo/categoria.model.js';
 import Product from '../src/modules/catalogo/producto.model.js';
+import Mision from '../src/modules/empresa/mision.model.js';
+import Vision from '../src/modules/empresa/vision.model.js';
+import FAQ from '../src/modules/empresa/pregunta.model.js';
+import Politica from '../src/modules/empresa/politica.model.js';
 import { categorias, productos, slugDe } from './datos/catalogo.js';
+import { mision, vision, preguntas, politicas } from './datos/contenido.js';
 
 await mongoose.connect(MONGODB_URI);
 const base = mongoose.connection.db.databaseName;
@@ -63,8 +69,22 @@ try {
         const huerfanos = autores.filter((id) => !existentes.has(String(id)));
         if (huerfanos.length) await Product.updateMany({ user: { $in: huerfanos } }, { $set: { user: admin._id } });
 
+        // Textos: solo la primera vez, para no deshacer lo que se edite en el panel
+        const textos = [
+            [Mision, [{ title: 'Misión', description: mision }]],
+            [Vision, [{ title: 'Visión', description: vision }]],
+            [FAQ, preguntas],
+            [Politica, politicas],
+        ];
+        let cargados = 0;
+        for (const [Modelo, lista] of textos) {
+            if (await Modelo.exists({})) continue;
+            await Modelo.create(lista.map((doc) => ({ ...doc, user: admin._id })));
+            cargados += lista.length;
+        }
+
         console.log(`Base: ${base}`);
-        console.log(`Categorías: ${categorias.length} · Productos: ${productos.length} (${nuevos} nuevos)`);
+        console.log(`Categorías: ${categorias.length} · Productos: ${productos.length} (${nuevos} nuevos) · Textos: ${cargados} nuevos`);
     }
 } finally {
     await mongoose.disconnect();

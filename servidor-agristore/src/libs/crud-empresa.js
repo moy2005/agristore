@@ -1,6 +1,6 @@
 // Controladores y rutas de los contenidos institucionales (misión, visión, políticas,
 // preguntas frecuentes, redes sociales y ubicación). Todos siguen el mismo patrón:
-// lectura pública, escritura solo para administradores y actualización validada.
+// lectura pública de lo activo, escritura solo para administradores y actualización validada.
 
 import { Router } from 'express';
 import { z } from 'zod';
@@ -8,33 +8,38 @@ import { authRequired } from '../middlewares/auth.middleware.js';
 import { requireAdmin } from '../middlewares/role.middleware.js';
 import { validateSchema } from '../middlewares/validate.middleware.js';
 
-export const crearRutasEmpresa = ({ ruta, Modelo, nombre, crearSchema, actualizarSchema, conAutor = true }) => {
+export const crearRutasEmpresa = ({ ruta, Modelo, nombre, crearSchema, conAutor = true }) => {
     const noEncontrado = (res) => res.status(404).json({ message: `${nombre} no encontrada`, code: 'NOT_FOUND' });
-    // Los documentos públicos no exponen quién los creó
-    const publico = (consulta) => consulta.select('-user');
+    // Al público solo le llega lo activo, y sin quién lo creó
+    const ACTIVO = { estado: { $ne: false } };
+    const EN_ORDEN = { orden: 1, createdAt: 1 };
+    // Todos estos contenidos pueden activarse o desactivarse con { estado }
+    const conEstado = (schema) => schema.extend({ estado: z.boolean({ error: 'El estado debe ser verdadero o falso' }).optional() });
 
     const router = Router();
     const admin = [authRequired, requireAdmin];
 
     router.get(ruta, async (req, res) => {
-        res.json(await publico(Modelo.find().sort({ createdAt: 1 })));
+        res.json(await Modelo.find(ACTIVO).select('-user').sort(EN_ORDEN));
+    });
+
+    // Para el panel: también lo inactivo
+    router.get(`${ruta}/todos`, ...admin, async (req, res) => {
+        res.json(await Modelo.find().select('-user').sort(EN_ORDEN));
     });
 
     router.get(`${ruta}/:id`, async (req, res) => {
-        const doc = await publico(Modelo.findById(req.params.id));
+        const doc = await Modelo.findOne({ _id: req.params.id, ...ACTIVO }).select('-user');
         if (!doc) return noEncontrado(res);
         res.json(doc);
     });
 
-    router.post(ruta, ...admin, validateSchema(crearSchema), async (req, res) => {
+    router.post(ruta, ...admin, validateSchema(conEstado(crearSchema)), async (req, res) => {
         const doc = await Modelo.create({ ...req.body, ...(conAutor && { user: req.user.id }) });
         res.status(201).json(doc);
     });
 
-    // Todos estos contenidos pueden activarse o desactivarse con { estado }
-    const schemaActualizar = (actualizarSchema ?? crearSchema.partial()).extend({ estado: z.boolean().optional() });
-
-    router.put(`${ruta}/:id`, ...admin, validateSchema(schemaActualizar), async (req, res) => {
+    router.put(`${ruta}/:id`, ...admin, validateSchema(conEstado(crearSchema.partial())), async (req, res) => {
         const doc = await Modelo.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after', runValidators: true });
         if (!doc) return noEncontrado(res);
         res.json(doc);

@@ -4,6 +4,11 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { categorias, productos, slugDe } from '../scripts/datos/catalogo.js';
+import * as contenido from '../scripts/datos/contenido.js';
+import { declaracionSchema, politicaSchema, preguntaSchema } from '../src/modules/empresa/empresa.schema.js';
+import { COSTO_ENVIO, ENVIO_GRATIS_DESDE } from '../src/modules/pedidos/pedidos.controller.js';
+import { REFRESH_DIAS } from '../src/libs/sesion.js';
+import { LECTURA_RETENCION_DIAS } from '../src/modules/iot/lectura.model.js';
 
 const publico = (ruta) => new URL(`../../cliente-agristore/public/img/${ruta}`, import.meta.url);
 
@@ -38,5 +43,23 @@ describe('catálogo inicial', () => {
             ...categorias.map((c) => `categorias/${c.slug}.webp`),
         ].filter((ruta) => !existsSync(publico(ruta)));
         assert.deepEqual(faltan, []);
+    });
+});
+
+describe('textos iniciales', () => {
+    const { mision, vision, preguntas, politicas } = contenido;
+
+    it('cumplen las mismas reglas que el panel', () => {
+        for (const description of [mision, vision]) declaracionSchema.parse({ title: 'Título', description });
+        preguntas.forEach((p) => preguntaSchema.parse(p));
+        politicas.forEach((p) => politicaSchema.parse(p));
+    });
+
+    it('dicen lo mismo que hace el sistema', () => {
+        const pesos = (n) => `$${n.toLocaleString('es-MX')}`;
+        const envio = [preguntas[0].respuesta, politicas.find((p) => p.title === 'Envíos').resumen];
+        envio.forEach((t) => assert.ok(t.includes(`${pesos(COSTO_ENVIO)} `) && t.includes(`${pesos(ENVIO_GRATIS_DESDE)}.`), t));
+        assert.ok(politicas.find((p) => p.title === 'Cookies').description.includes(`${REFRESH_DIAS} días`));
+        assert.ok(politicas.find((p) => p.title === 'Privacidad').description.includes(`${LECTURA_RETENCION_DIAS} días`));
     });
 });
