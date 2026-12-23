@@ -1,13 +1,21 @@
+import { lazy, Suspense } from 'react';
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router-dom';
 import { FaExclamationTriangle } from 'react-icons/fa';
-import NotFoundPage from './NotFoundPage';
 import '../../styles/tienda.css';
+
+const NotFoundPage = lazy(() => import('./NotFoundPage'));
 
 // Error inesperado al cargar o mostrar una página. Tras publicar una versión nueva,
 // los archivos de la anterior dejan de existir: recargar la página lo resuelve.
 function ErrorPage() {
   const error = useRouteError();
-  if (isRouteErrorResponse(error) && error.status === 404) return <NotFoundPage />;
+  if (isRouteErrorResponse(error) && error.status === 404) {
+    return (
+      <Suspense fallback={null}>
+        <NotFoundPage />
+      </Suspense>
+    );
+  }
 
   const versionNueva = /dynamically imported module|Importing a module script failed|Failed to fetch/i.test(
     String(error?.message ?? ''),

@@ -1,0 +1,44 @@
+/* 404 y otros avisos a página completa */
+.perdida {
+  position: relative;
+  background: #d6e8dd;
+}
+
+.perdida .foto-viva {
+  height: 816px;
+}
+
+.perdida > div:last-child {
+  position: absolute;
+  inset: 58px 0 auto;
+  padding: 0 var(--margen);
+  text-align: center;
+}
+
+.perdida h1 {
+  color: var(--bosque);
+  font-size: clamp(38px, 4.3vw, 62px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+.perdida p {
+  margin: 12px 0 24px;
+  color: #234534;
+  font-size: 20px;
+}
+
+@media (max-width: 760px) {
+  .perdida .foto-viva {
+    height: 580px;
+  }
+
+  .perdida > div:last-child {
+    top: 40px;
+  }
+
+  .perdida p {
+    margin: 10px 0 20px;
+    font-size: 17.5px;
+  }
+}

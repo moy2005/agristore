@@ -1,15 +1,19 @@
 import { Link } from 'react-router-dom';
-import { FaSeedling } from 'react-icons/fa';
-import '../../styles/tienda.css';
+import FotoViva from '../../lib/escena/FotoViva.jsx';
+import '../../estilos/estado.css';
+
+const encuadre = (ancho) => (ancho <= 760 ? { an: 1.3, y: 1.07, bruma: 0.7 } : { an: 0.92, y: 1.01, bruma: 0.7 });
 
 function NotFoundPage() {
   return (
-    <section className="tienda-pagina">
-      <div className="tienda-vacio">
-        <FaSeedling aria-hidden="true" />
-        <h1>Esta página no existe</h1>
-        <p>Puede que el enlace esté mal escrito o que la página se haya movido.</p>
-        <Link to="/catalog" className="tienda-boton">Ver el catálogo</Link>
+    <section className="perdida">
+      <FotoViva nombre="perdida" capa encuadre={encuadre} />
+      <div>
+        <h1>No encontramos esta página</h1>
+        <p>Puede que la dirección esté mal escrita o que la página se haya movido.</p>
+        <Link to="/catalog" className="boton">
+          Ver catálogo
+        </Link>
       </div>
     </section>
   );
