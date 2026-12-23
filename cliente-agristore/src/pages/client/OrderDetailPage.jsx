@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { toast } from 'react-toastify';
+import { toast } from '../../lib/avisos';
 import { cancelOrderRequest, getOrderRequest, updateOrderStatusRequest } from '../../api/orders';
 import { useAuth } from '../../context/AuthContext';
 import { ESTADOS_PEDIDO, formatoFecha, formatoPrecio, mensajeDeError } from '../../lib/formato';

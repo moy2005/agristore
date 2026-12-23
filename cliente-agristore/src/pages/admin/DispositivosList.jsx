@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import '../../styles/tableProducts.css';
-import instance from '../../api/axios'; // Ajusta la ruta según la ubicación de tu archivo axios.js
+import instance from '../../api/http';
 
 function DispositivosList() {
     const [dispositivos, setDispositivos] = useState([]);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'react-toastify';
+import { toast } from '../../lib/avisos';
 import Turnstile from '../seguridad/Turnstile';
 import { sendContactRequest } from '../../api/contact';
 import { mensajeDeError } from '../../lib/formato';

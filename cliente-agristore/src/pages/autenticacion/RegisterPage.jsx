@@ -3,8 +3,7 @@ import { useForm } from "react-hook-form";
 import { useAuth } from "../../context/AuthContext";
 import { useNavigate, Link } from "react-router-dom";
 import { FaUser, FaEnvelope, FaLock, FaPhone, FaEye, FaEyeSlash, FaKey } from "react-icons/fa";
-import { toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "../../lib/avisos";
 import "../../styles/register.css";
 import Turnstile from "../../components/seguridad/Turnstile";
 import { useCaptcha } from "../../hooks/useCaptcha";
@@ -27,7 +26,7 @@ function RegisterPage() {
   const navigate = useNavigate();
   const { captchaRef, estado, enviar } = useCaptcha();
 
-  // Mostrar errores del servidor usando toastify
+  // Mostrar errores del servidor como avisos
   useEffect(() => {
     if (!registerErrors) return;
 

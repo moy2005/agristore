@@ -37,4 +37,4 @@ export const mensajeDeError = (error, porDefecto = 'Ocurrió un error. Intenta d
 };
 
 // Lee el total de una respuesta paginada (cabecera X-Total-Count)
-export const totalDe = (res) => Number(res.headers?.['x-total-count'] ?? res.data?.length ?? 0);
+export const totalDe = (res) => Number(res.headers?.get('x-total-count') ?? res.data?.length ?? 0);

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import api from '../api/axios';
+import api from '../api/http';
 
 // Dispositivos IoT del usuario con sesión: lista y alta
 export const useDispositivos = () => {

@@ -1,9 +1,8 @@
 import { FaEdit, FaTrash } from 'react-icons/fa';
 import { useEffect, useState } from "react";
 import { useRedesSociales } from "../../context/RedesSociales";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "../../lib/avisos";
 import { mensajeDeError } from "../../lib/formato";
-import "react-toastify/dist/ReactToastify.css";
 import "../../styles/misionesList.css";
 
 export default function RedesSocialesList() {
@@ -161,7 +160,6 @@ export default function RedesSocialesList() {
 
   return (
     <div className="vet-mission-container">
-      <ToastContainer />
 
       <div className="vet-mission-header">
         <h1 className="vet-mission-title">Lista de Redes Sociales</h1>

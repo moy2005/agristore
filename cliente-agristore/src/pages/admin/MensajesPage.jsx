@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { toast } from 'react-toastify';
+import { toast } from '../../lib/avisos';
 import { deleteMessageRequest, getMessagesRequest, markMessageRequest } from '../../api/contact';
 import { formatoFecha, mensajeDeError, totalDe } from '../../lib/formato';
 import Paginacion from '../../components/tienda/Paginacion';

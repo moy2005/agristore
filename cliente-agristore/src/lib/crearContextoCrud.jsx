@@ -2,7 +2,7 @@
 // Las operaciones relanzan el error para que cada página muestre el mensaje adecuado.
 
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import api from '../api/axios';
+import api from '../api/http';
 
 export function crearContextoCrud({ ruta, nombres }) {
     const Contexto = createContext(null);

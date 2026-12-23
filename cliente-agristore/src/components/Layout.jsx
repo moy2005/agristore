@@ -1,11 +1,9 @@
 import { useEffect } from 'react';
-import { Outlet } from 'react-router-dom';
-import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { Outlet, ScrollRestoration } from 'react-router-dom';
 import { useCategories } from '../context/CategoryContext';
 import Cabecera from './estructura/Cabecera.jsx';
 import Pie from './estructura/Pie.jsx';
-import ScrollAlInicio from './ScrollAlInicio.jsx';
+import Avisos from './ui/Avisos.jsx';
 
 // Estructura común de todas las páginas
 function Layout() {
@@ -21,9 +19,10 @@ function Layout() {
       <a href="#contenido" className="saltar">
         Saltar al contenido
       </a>
-      <ScrollAlInicio />
+      {/* Página nueva: arriba. Al volver atrás: donde se estaba */}
+      <ScrollRestoration />
       <Cabecera />
-      <ToastContainer position="top-right" autoClose={3000} />
+      <Avisos />
       <main id="contenido" tabIndex={-1}>
         <Outlet />
       </main>

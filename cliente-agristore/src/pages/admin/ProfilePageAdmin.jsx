@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { FaEdit } from 'react-icons/fa';
-import { toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "../../lib/avisos";
 import { useAuth } from '../../context/AuthContext';
 import '../../styles/profileClient.css';
 

@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import './../../styles/forgotPassword.css';
-import { toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { toast } from '../../lib/avisos';
 import { API_URL } from '../../config/env.js';
 import Turnstile from '../../components/seguridad/Turnstile';
 import { useCaptcha } from '../../hooks/useCaptcha';
