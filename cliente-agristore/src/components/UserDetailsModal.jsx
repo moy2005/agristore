@@ -1,5 +1,5 @@
 import React from "react";
-import { FaUser, FaEnvelope, FaPhone, FaUserTag, FaKey, FaCalendarAlt, FaCheckCircle, FaTimesCircle } from 'react-icons/fa';
+import { FaUser, FaEnvelope, FaPhone, FaUserTag, FaCalendarAlt, FaCheckCircle, FaTimesCircle } from 'react-icons/fa';
 import { formatoFecha } from '../lib/formato';
 
 function UserDetailsModal({ user, onClose }) {
@@ -62,14 +62,6 @@ function UserDetailsModal({ user, onClose }) {
               <div className="detail-content">
                 <span className="detail-label">Rol</span>
                 <span className="detail-value">{user.role === "admin" ? "Administrador" : "Cliente"}</span>
-              </div>
-            </div>
-
-            <div className="detail-item">
-              <div className="detail-icon"><FaKey /></div>
-              <div className="detail-content">
-                <span className="detail-label">Palabra secreta</span>
-                <span className="detail-value">••••••••</span>
               </div>
             </div>
 

@@ -19,11 +19,11 @@ after(async () => {
 describe('inyección NoSQL', () => {
     for (const body of [
         { email: { $ne: null }, password: { $ne: null } },
-        { email: { $gt: '' }, secretWord: { $gt: '' } },
-        { email: 'a@b.com', 'perfil.role': 'admin' },
+        { email: { $gt: '' }, password: { $gt: '' } },
+        { email: 'a@b.com', password: 'x', 'perfil.role': 'admin' },
     ]) {
         it(`rechaza ${JSON.stringify(body)}`, async () => {
-            const { status, body: res } = await request('POST', '/verify-keyword', { body });
+            const { status, body: res } = await request('POST', '/login', { body });
             assert.equal(status, 400);
             assert.equal(res.code, 'INVALID_INPUT');
         });

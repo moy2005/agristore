@@ -4,10 +4,9 @@ import { precargarTurnstile } from './turnstile';
 const alAcercarse = (cargarPagina) => {
   const precargar = () => {
     precargarTurnstile();
-    cargarPagina().catch(() => {});
+    Promise.all([import('../components/acceso/AccesoLayout.jsx'), cargarPagina()]).catch(() => {});
   };
   return { onPointerEnter: precargar, onFocus: precargar };
 };
 
-export const PRECARGA_LOGIN = alAcercarse(() => import('../pages/autenticacion/LoginPage'));
-export const PRECARGA_REGISTRO = alAcercarse(() => import('../pages/autenticacion/RegisterPage'));
+export const PRECARGA_LOGIN = alAcercarse(() => import('../pages/acceso/EntrarPage.jsx'));

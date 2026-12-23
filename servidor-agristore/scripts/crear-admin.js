@@ -3,7 +3,7 @@
 //
 //   npm run crear-admin -- --email admin@empresa.com --nombre Ana --apellido Pérez --telefono 5512345678
 //
-// La contraseña y la palabra secreta se piden por consola para que no queden en el historial.
+// La contraseña se pide por consola para que no quede en el historial.
 
 import { parseArgs } from 'node:util';
 import readline from 'node:readline';
@@ -55,12 +55,10 @@ try {
         }
     } else {
         const password = await ask('Contraseña (8+ caracteres, mayúscula, minúscula, número y @$!%*?&): ');
-        const secretWord = await ask('Palabra secreta de recuperación: ');
 
         const parsed = registerSchema.safeParse({
             email,
             password,
-            secretWord,
             realName: values.nombre,
             lastName: values.apellido,
             phoneNumber: values.telefono,
@@ -76,7 +74,6 @@ try {
                 lastName: data.lastName,
                 phoneNumber: data.phoneNumber,
                 password: await bcrypt.hash(data.password, 12),
-                secretWord: await bcrypt.hash(data.secretWord.trim().toLowerCase(), 12),
                 role: 'admin',
                 isVerified: true,
             });

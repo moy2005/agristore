@@ -1,0 +1,85 @@
+.campo-texto label {
+  display: block;
+  width: fit-content;
+  margin-bottom: 7px;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.campo-texto__caja {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  border: 1.5px solid var(--campo);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.campo-texto__caja:focus-within {
+  border-color: var(--accion);
+  box-shadow: 0 0 0 3px rgb(28 124 63 / 25%);
+}
+
+.campo-texto[data-error] .campo-texto__caja {
+  border-color: var(--peligro);
+  box-shadow: inset 0 0 0 1px var(--peligro);
+}
+
+.campo-texto[data-error] .campo-texto__caja:focus-within {
+  box-shadow:
+    inset 0 0 0 1px var(--peligro),
+    0 0 0 3px rgb(168 50 31 / 22%);
+}
+
+.campo-texto input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0 17px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  font-size: 18px;
+  outline: 0;
+}
+
+/* El navegador pinta de amarillo o azul lo que rellena solo: se deja en blanco */
+.campo-texto input:autofill {
+  box-shadow: inset 0 0 0 60px #fff;
+  -webkit-text-fill-color: var(--tinta);
+}
+
+.campo-texto button {
+  flex: none;
+  min-height: 44px;
+  margin-right: 6px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--accion);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.campo-texto button:focus-visible {
+  outline-offset: -3px;
+}
+
+.campo-texto__nota {
+  margin-top: 7px;
+  color: var(--gris);
+  font-size: 16px;
+}
+
+.campo-texto__nota[role='alert'] {
+  color: var(--peligro);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .campo-texto button:hover {
+    background: var(--niebla);
+  }
+}

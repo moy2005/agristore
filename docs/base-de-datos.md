@@ -20,7 +20,7 @@ erDiagram
 
 | Colección | Modelo | Contenido |
 |---|---|---|
-| `users` | User | Clientes y administradores. `password`, `secretWord` y `verificationCode` con hash, `select: false`, y nunca salen en las respuestas |
+| `users` | User | Clientes y administradores. `password` y `verificationCode` con hash, `select: false`, y nunca salen en las respuestas |
 | `passwordresets` | PasswordReset | Enlaces de restablecimiento: hash del token, un solo uso, se borran solos a los 30 min |
 | `products` | Product | Catálogo. Las reseñas van embebidas (una por cliente); `rating` es su promedio y lo calcula el servidor |
 | `categories` | Category | Clasificación del catálogo: nombre único, imagen, orden y si aparece en el inicio |

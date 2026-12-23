@@ -211,7 +211,7 @@ Cada fase termina con: pruebas en verde, build correcto, **prueba manual del con
 - Middleware `requireRole('admin')` y comprobación de **propiedad** (usuarios solo editan su perfil; dispositivos solo de su dueño).
 - Usuarios: `password` y `secretWord` con `select: false`; `secretWord` con hash; nunca devolverlos. `updateUser` sin `role` salvo admin, contraseña solo por endpoint dedicado con contraseña actual.
 - Registro: rol forzado a `cliente`; código de verificación con hash, 6 dígitos, intentos máximos.
-- Recuperación: token aleatorio de un solo uso (hash en BD, expira 30 min), respuesta genérica (sin enumeración de usuarios). Palabra secreta conservada pero con hash, límite de intentos y bloqueo temporal.
+- Recuperación: token aleatorio de un solo uso (hash en BD, expira 30 min), respuesta genérica (sin enumeración de usuarios). La palabra secreta se retiró en la fase 8: quien la adivinara obtenía el enlace para cambiar la contraseña.
 - Sesión: cookies `httpOnly` (acceso + refresh rotativo), logout que revoca.
 - Turnstile verificado en servidor en registro, login (tras fallos), recuperación y contacto.
 - Primer admin solo por script (`npm run crear-admin`), nunca por API.
@@ -257,7 +257,7 @@ Diseño aprobado el 2026-12-22. Se construye e integra por partes:
 |---|---|---|
 | A | Colores, letras, logotipo, iconos, menú, pie, página 404, inicio con entrada animada y «Tu invernadero» | ✅ |
 | B | Tienda: catálogo con filtros, producto con reseñas, ofertas con fecha y carrito, con TanStack Query. Cliente HTTP y avisos propios en lugar de axios y react-toastify: JavaScript inicial de 155 a 133 kB (gzip) | ✅ |
-| C | Entrar, crear cuenta y recuperar contraseña (sin palabra secreta) | Pendiente |
+| C | Entrar, crear cuenta y recuperar contraseña con escenas animadas. Se retiró la palabra secreta: la recuperación solo es por correo, con enlace de un solo uso | ✅ |
 | D | Nosotros, contacto, ubicación con mapa, preguntas y políticas; unir rutas duplicadas | Pendiente |
 | E | Cuenta del cliente y panel del invernadero | Pendiente |
 | F | Administración: productos, categorías con imagen, ofertas, usuarios | Pendiente |

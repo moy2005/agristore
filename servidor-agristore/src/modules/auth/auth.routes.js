@@ -9,7 +9,6 @@ import {
     verifyTokenReset,
     forgot_password,
     reset_password,
-    verifyKeyword,
     getUsers,
     getUser,
     deleteUser,
@@ -20,17 +19,13 @@ import { loginLimiter, authLimiter, emailLimiter, sessionLimiter } from '../../m
 import { authRequired } from '../../middlewares/auth.middleware.js';
 import { validateSchema, validateQuery } from '../../middlewares/validate.middleware.js';
 import { requireAdmin, requireSelfOrAdmin } from '../../middlewares/role.middleware.js';
-import { adminCreateUserSchema, updateUserSchema, listUsersQuerySchema, registerSchema, loginSchema, emailSchema, verifyKeywordSchema, resetPasswordSchema } from './auth.schema.js';
+import { adminCreateUserSchema, updateUserSchema, listUsersQuerySchema, registerSchema, loginSchema, emailSchema, resetPasswordSchema } from './auth.schema.js';
 import { verifyTurnstile } from '../../middlewares/turnstile.middleware.js';
 
 const router = Router();
 
-// Rutas de registro y verificación
+// Registro
 router.post('/register', authLimiter, verifyTurnstile('register'), validateSchema(registerSchema), register);
-
-
-
-// Nuevas rutas para el sistema de verificación por código
 
 // Rutas de autenticación
 router.post('/login', loginLimiter, verifyTurnstile('login'), validateSchema(loginSchema), login);
@@ -41,10 +36,7 @@ router.get('/verify', authRequired, verifyToken);
 
 // Rutas de recuperación de contraseña
 router.get('/verifyToken/:token', verifyTokenReset);
-
-
 router.post('/forgot-password', emailLimiter, verifyTurnstile('recover'), validateSchema(emailSchema), forgot_password);
-router.post('/verify-keyword', authLimiter, verifyTurnstile('recover'), validateSchema(verifyKeywordSchema), verifyKeyword);
 router.post('/reset-password', authLimiter, validateSchema(resetPasswordSchema), reset_password);
 router.post('/send-email', emailLimiter, verifyTurnstile('recover'), validateSchema(emailSchema), forgot_password); // alias histórico de /forgot-password
 

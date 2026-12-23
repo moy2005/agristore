@@ -11,7 +11,6 @@ function ProfilePageAdmin() {
     lastName: '',
     email: '',
     phoneNumber: '',
-    secretWord: '',
     currentPassword: '',
     newPassword: '',
     confirmPassword: ''
@@ -25,7 +24,6 @@ function ProfilePageAdmin() {
         lastName: user.lastName || '',
         email: user.email || '',
         phoneNumber: user.phoneNumber || '',
-        secretWord: '',
         currentPassword: '',
         newPassword: '',
         confirmPassword: ''
@@ -127,16 +125,6 @@ function ProfilePageAdmin() {
             value={formData.phoneNumber}
             onChange={handleChange}
             required
-          />
-        </div>
-
-        <div className="admin-form-group">
-          <label>Palabra Secreta</label>
-          <input
-            type="password"
-            name="secretWord"
-            value={formData.secretWord}
-            onChange={handleChange}
           />
         </div>
 

@@ -12,6 +12,7 @@
     "crear-admin": "node scripts/crear-admin.js",
     "simulador": "node scripts/simulador-esp32.js",
     "db:check": "node scripts/db-check.js",
+    "db:migrar": "node scripts/migrar.js",
     "db:respaldo": "node scripts/respaldo.js",
     "db:restaurar": "node scripts/restaurar.js",
     "seed": "node scripts/seed.js"

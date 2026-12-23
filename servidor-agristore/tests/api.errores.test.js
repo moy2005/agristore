@@ -45,7 +45,7 @@ describe('formato de errores', () => {
         esErrorUniforme((await request('GET', '/misiones/abc')).body, 'INVALID_ID');
         esErrorUniforme((await request('GET', '/users', { token: ctx.clienteCookies })).body);
         const repetido = await request('POST', '/register', {
-            body: { email: ctx.cliente.email, password: 'Prueba@2026', realName: 'Ana', lastName: 'Ruiz', phoneNumber: '5512345678', secretWord: 'Maiz 9' },
+            body: { email: ctx.cliente.email, password: 'Prueba@2026', realName: 'Ana', lastName: 'Ruiz', phoneNumber: '5512345678' },
         });
         assert.equal(repetido.status, 409);
         esErrorUniforme(repetido.body, 'EMAIL_IN_USE');

@@ -1,7 +1,8 @@
 // Mapa de rutas de la aplicación. Cada página se descarga solo cuando se visita
 // (carga diferida), así la primera carga no incluye el panel de administración.
 //
-// - Públicas: catálogo, carrito, empresa y autenticación.
+// - Públicas: catálogo, carrito y empresa.
+// - Acceso: entrar, crear cuenta y recuperar contraseña.
 // - /cuenta/*: cliente con sesión (pedidos, dispositivos IoT, perfil).
 // - /admin/*: administración.
 
@@ -40,11 +41,6 @@ export const router = createBrowserRouter([
           { path: 'politicas', lazy: pagina(() => import('./pages/publica/PoliticasPage.jsx')) },
           { path: 'preguntas-frecuentes', lazy: pagina(() => import('./pages/publica/PreguntasFrecuentes.jsx')) },
 
-          // Autenticación
-          { path: 'login', lazy: pagina(() => import('./pages/autenticacion/LoginPage.jsx')) },
-          { path: 'register', lazy: pagina(() => import('./pages/autenticacion/RegisterPage.jsx')) },
-          { path: 'forgot-password', lazy: pagina(() => import('./pages/autenticacion/ForgotPassword.jsx')) },
-          { path: 'reset-password/:token', lazy: pagina(() => import('./pages/autenticacion/ResetPassword.jsx')) },
           { path: 'access-denied', lazy: pagina(() => import('./pages/estado/AccessDeniedPage.jsx')) },
 
           // Cliente
@@ -89,6 +85,18 @@ export const router = createBrowserRouter([
           { path: '*', lazy: pagina(() => import('./pages/estado/NotFoundPage.jsx')) },
         ],
       },
+    ],
+  },
+  // Entrar, crear cuenta y recuperar: sin menú ni pie
+  {
+    lazy: pagina(() => import('./components/acceso/AccesoLayout.jsx')),
+    errorElement: <ErrorPage />,
+    hydrateFallbackElement: <Spinner />,
+    children: [
+      { path: 'login', lazy: pagina(() => import('./pages/acceso/EntrarPage.jsx')) },
+      { path: 'register', lazy: pagina(() => import('./pages/acceso/CrearCuentaPage.jsx')) },
+      { path: 'forgot-password', lazy: pagina(() => import('./pages/acceso/RecuperarPage.jsx')) },
+      { path: 'reset-password/:token', lazy: pagina(() => import('./pages/acceso/ContrasenaNuevaPage.jsx')) },
     ],
   },
 ]);

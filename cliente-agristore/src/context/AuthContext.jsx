@@ -13,7 +13,6 @@ import {
     updateUserRequest,
     deleteUserRequest,
 } from '../api/auth.js';
-import { mensajeDeError } from '../lib/formato.js';
 
 export const AuthContext = createContext(null);
 
@@ -25,7 +24,6 @@ export const useAuth = () => {
 
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
-    const [errors, setErrors] = useState([]);
     const [loading, setLoading] = useState(true);
 
     const verifyToken = useCallback(async () => {
@@ -39,27 +37,9 @@ export const AuthProvider = ({ children }) => {
         }
     }, []);
 
-    const signup = useCallback(async (datos, captchaToken) => {
-        try {
-            const res = await registerRequest(datos, captchaToken);
-            return { success: Boolean(res.data?.success) };
-        } catch (error) {
-            setErrors([mensajeDeError(error, 'No se pudo completar el registro')]);
-            return { success: false };
-        }
-    }, []);
-
-    const signin = useCallback(async (datos, captchaToken) => {
-        try {
-            setLoading(true);
-            const res = await loginRequest(datos, captchaToken);
-            setUser(res.data);
-        } catch (error) {
-            setErrors([mensajeDeError(error, 'No se pudo iniciar sesión')]);
-        } finally {
-            setLoading(false);
-        }
-    }, []);
+    // Crear cuenta y entrar dejan la sesión abierta. Los errores los muestra cada formulario
+    const signup = useCallback(async (datos, captchaToken) => setUser((await registerRequest(datos, captchaToken)).data), []);
+    const signin = useCallback(async (datos, captchaToken) => setUser((await loginRequest(datos, captchaToken)).data), []);
 
     const logout = useCallback(async () => {
         setUser(null);
@@ -90,18 +70,11 @@ export const AuthProvider = ({ children }) => {
         return () => window.removeEventListener('sesion:expirada', alExpirar);
     }, [verifyToken]);
 
-    useEffect(() => {
-        if (errors.length === 0) return undefined;
-        const timer = setTimeout(() => setErrors([]), 5000);
-        return () => clearTimeout(timer);
-    }, [errors]);
-
     const value = useMemo(
         () => ({
             user,
             isAuthenticated: Boolean(user),
             loading,
-            errors,
             signup,
             signin,
             logout,
@@ -111,7 +84,7 @@ export const AuthProvider = ({ children }) => {
             updateUser,
             deleteUser,
         }),
-        [user, loading, errors, signup, signin, logout, verifyToken, getUsers, getUser, updateUser, deleteUser],
+        [user, loading, signup, signin, logout, verifyToken, getUsers, getUser, updateUser, deleteUser],
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

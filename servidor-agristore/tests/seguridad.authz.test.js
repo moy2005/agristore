@@ -36,7 +36,7 @@ describe('registro y roles', () => {
     it('el registro público ignora role: "admin" y crea un cliente', async () => {
         const email = testEmail('escalada');
         const reg = await request('POST', '/register', {
-            body: { email, password: PASSWORD, realName: 'Eva', lastName: 'Lopez', phoneNumber: '5512345678', secretWord: 'semilla', role: 'admin' },
+            body: { email, password: PASSWORD, realName: 'Eva', lastName: 'Lopez', phoneNumber: '5512345678', role: 'admin' },
         });
         assert.equal(reg.status, 201);
         const token = await login(request, email);
@@ -45,7 +45,7 @@ describe('registro y roles', () => {
     });
 
     it('acepta nombres con acentos y ñ, y rechaza símbolos y etiquetas', async () => {
-        const datos = { password: PASSWORD, phoneNumber: '5512345678', secretWord: 'semilla' };
+        const datos = { password: PASSWORD, phoneNumber: '5512345678' };
         const bien = await request('POST', '/register', { body: { ...datos, email: testEmail('acentos'), realName: 'José Ángel', lastName: "Peña O'Farrill" } });
         assert.equal(bien.status, 201, JSON.stringify(bien.body));
         for (const realName of ['<b>Eva</b>', '$ne', '12345', '   ']) {
