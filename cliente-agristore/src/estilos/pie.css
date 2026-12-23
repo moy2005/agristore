@@ -1,0 +1,118 @@
+.pie {
+  padding: 88px var(--margen) 28px;
+  background: var(--bosque);
+  color: #dcebdf;
+}
+
+.pie__columnas {
+  display: grid;
+  grid-template-columns: 1.25fr 1.5fr 1fr 0.8fr;
+  gap: 48px;
+}
+
+.pie__marca .logo {
+  margin-bottom: 18px;
+  gap: 12px;
+  font-size: 32px;
+}
+
+.pie__marca .logo__brote {
+  width: 44px;
+  height: 44px;
+}
+
+.pie__marca p {
+  max-width: 19em;
+}
+
+.pie h2 {
+  margin-bottom: 14px;
+  color: #fff;
+  font-size: 21px;
+}
+
+.pie ul {
+  list-style: none;
+}
+
+.pie__columna--doble ul {
+  columns: 2;
+  column-gap: 32px;
+}
+
+.pie li a {
+  display: block;
+  padding: 7px 0;
+}
+
+.pie a {
+  text-decoration: none;
+}
+
+.pie__final {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  margin-top: 64px;
+  padding-top: 18px;
+  border-top: 1px solid rgb(255 255 255 / 18%);
+  color: #c5dacb;
+  font-size: 16px;
+}
+
+.pie__final span {
+  margin-right: auto;
+}
+
+.pie__final button,
+.pie__final a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border: 0;
+  background: none;
+}
+
+@media (hover: hover) {
+  .pie a:hover,
+  .pie button:hover {
+    color: #fff;
+    text-decoration: underline;
+    text-decoration-color: var(--lima);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .pie__columnas {
+    grid-template-columns: 1fr 1fr;
+    gap: 38px 20px;
+  }
+
+  .pie__marca,
+  .pie__columna--doble {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .pie {
+    padding: 60px 20px 24px;
+  }
+
+  .pie li a {
+    padding: 10px 0;
+  }
+
+  .pie__final {
+    flex-wrap: wrap;
+    gap: 0 28px;
+    margin-top: 40px;
+  }
+
+  .pie__final span {
+    flex-basis: 100%;
+    margin-bottom: 4px;
+  }
+}
