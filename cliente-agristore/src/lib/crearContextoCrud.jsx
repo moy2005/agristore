@@ -1,10 +1,11 @@
 // Crea un contexto con la lista de un recurso del API y sus operaciones CRUD.
+// `rutaLista` sirve cuando la lista completa está en otra dirección (/politicas/todos).
 // Las operaciones relanzan el error para que cada página muestre el mensaje adecuado.
 
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import api from '../api/http';
 
-export function crearContextoCrud({ ruta, nombres }) {
+export function crearContextoCrud({ ruta, rutaLista = ruta, nombres }) {
     const Contexto = createContext(null);
 
     function Proveedor({ children }) {
@@ -13,7 +14,7 @@ export function crearContextoCrud({ ruta, nombres }) {
 
         const obtenerTodos = useCallback(async () => {
             try {
-                const { data } = await api.get(ruta);
+                const { data } = await api.get(rutaLista);
                 setLista(data);
                 return data;
             } finally {

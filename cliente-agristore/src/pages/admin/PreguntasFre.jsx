@@ -4,12 +4,11 @@ import { useFAQs } from "../../context/preguntasFre";
 import { toast } from "../../lib/avisos";
 import { mensajeDeError } from "../../lib/formato";
 import "../../styles/misionesList.css";
-//import "../../styles/mision.css"; 
 
 export default function FAQsList() {
   const { faqs, getFAQs, deleteFAQ, createFAQ, updateFAQ } = useFAQs();
   const [isOpen, setIsOpen] = useState(false);
-  const [faqEdit, setFAQEdit] = useState({ pregunta: "", respuesta: "", estado: true });
+  const [faqEdit, setFAQEdit] = useState({ pregunta: "", respuesta: "", tema: "", orden: 0, estado: true });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -45,13 +44,15 @@ export default function FAQsList() {
       _id: faq._id,
       pregunta: faq.pregunta,
       respuesta: faq.respuesta,
+      tema: faq.tema ?? "",
+      orden: faq.orden ?? 0,
       estado: faq.estado,
     });
     openModal();
   };
 
   const handleCreate = () => {
-    setFAQEdit({ pregunta: "", respuesta: "", estado: true });
+    setFAQEdit({ pregunta: "", respuesta: "", tema: "", orden: 0, estado: true });
     openModal();
   };
 
@@ -63,6 +64,8 @@ export default function FAQsList() {
         await updateFAQ(faqEdit._id, {
           pregunta: faqEdit.pregunta,
           respuesta: faqEdit.respuesta,
+          tema: faqEdit.tema || "General",
+          orden: Number(faqEdit.orden),
           estado: faqEdit.estado,
         });
         toast.success("FAQ actualizada correctamente", {
@@ -72,6 +75,8 @@ export default function FAQsList() {
         await createFAQ({
           pregunta: faqEdit.pregunta,
           respuesta: faqEdit.respuesta,
+          tema: faqEdit.tema || "General",
+          orden: Number(faqEdit.orden),
           estado: faqEdit.estado,
         });
         toast.success("FAQ creada correctamente", {
@@ -162,6 +167,8 @@ export default function FAQsList() {
               <tr>
                 <th>Pregunta</th>
                 <th>Respuesta</th>
+                <th>Tema</th>
+                <th>Orden</th>
                 <th>Estado</th>
                 <th>Acciones</th>
               </tr>
@@ -171,6 +178,8 @@ export default function FAQsList() {
                 <tr key={faq._id}>
                   <td data-label="Pregunta">{faq.pregunta}</td>
                   <td data-label="Respuesta">{faq.respuesta}</td>
+                  <td data-label="Tema">{faq.tema}</td>
+                  <td data-label="Orden">{faq.orden}</td>
                   <td data-label="Estado">{faq.estado ? "Activo" : "Inactivo"}</td>
                   <td data-label="Acciones">
                     <div className="vet-mission-actions">
@@ -225,6 +234,34 @@ export default function FAQsList() {
                     className="vet-mission-form-control vet-mission-textarea-control"
                     value={faqEdit.respuesta}
                     onChange={(e) => setFAQEdit({ ...faqEdit, respuesta: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="vet-mission-form-group">
+                  <label htmlFor="tema" className="vet-mission-form-label">Tema:</label>
+                  <input
+                    id="tema"
+                    type="text"
+                    className="vet-mission-form-control"
+                    value={faqEdit.tema}
+                    onChange={(e) => setFAQEdit({ ...faqEdit, tema: e.target.value })}
+                    list="temas"
+                    placeholder="Compras y envíos"
+                  />
+                  <datalist id="temas">
+                    {[...new Set(faqs.map((f) => f.tema))].map((tema) => <option key={tema} value={tema} />)}
+                  </datalist>
+                </div>
+                <div className="vet-mission-form-group">
+                  <label htmlFor="orden" className="vet-mission-form-label">Orden (primero el número menor):</label>
+                  <input
+                    id="orden"
+                    type="number"
+                    className="vet-mission-form-control"
+                    value={faqEdit.orden}
+                    onChange={(e) => setFAQEdit({ ...faqEdit, orden: e.target.value })}
+                    min={0}
+                    max={999}
                     required
                   />
                 </div>

@@ -3,6 +3,7 @@ import { crearContextoCrud } from '../lib/crearContextoCrud';
 
 const { Proveedor, usar } = crearContextoCrud({
     ruta: '/redes-sociales',
+    rutaLista: '/redes-sociales/todos', // también lo inactivo
     nombres: {
         lista: 'redesSociales',
         obtenerTodos: 'getRedesSociales',
