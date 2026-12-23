@@ -1,7 +1,13 @@
 // Formatos compartidos de la tienda
 
 const moneda = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
-export const formatoPrecio = (n) => moneda.format(Number(n) || 0);
+const monedaEntera = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
+
+// Los precios sin centavos se escriben cortos: $129, $39.50
+export const formatoPrecio = (n) => {
+    const valor = Math.round((Number(n) || 0) * 100) / 100;
+    return (Number.isInteger(valor) ? monedaEntera : moneda).format(valor);
+};
 
 export const formatoFecha = (fecha, conHora = false) =>
     new Date(fecha).toLocaleDateString('es-MX', {
