@@ -10,7 +10,6 @@ import Layout from './components/Layout.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
 import Spinner from './components/Spinner.jsx';
 import ErrorPage from './pages/estado/ErrorPage.jsx';
-import NotFoundPage from './pages/estado/NotFoundPage.jsx';
 
 const pagina = (cargar) => async () => ({ Component: (await cargar()).default });
 
@@ -27,7 +26,8 @@ export const router = createBrowserRouter([
         errorElement: <ErrorPage />,
         children: [
           // Públicas
-          { index: true, lazy: pagina(() => import('./pages/HomePage.jsx')) },
+          { index: true, lazy: pagina(() => import('./pages/inicio/InicioPage.jsx')) },
+          { path: 'tu-invernadero', lazy: pagina(() => import('./pages/invernadero/InvernaderoPage.jsx')) },
           { path: 'catalog', lazy: pagina(() => import('./pages/publica/CatalogPage.jsx')) },
           { path: 'products/:id', lazy: pagina(() => import('./pages/publica/ProductDetailPage.jsx')) },
           { path: 'offers', lazy: pagina(() => import('./pages/publica/OffersPage.jsx')) },
@@ -86,7 +86,7 @@ export const router = createBrowserRouter([
             ],
           },
 
-          { path: '*', element: <NotFoundPage /> },
+          { path: '*', lazy: pagina(() => import('./pages/estado/NotFoundPage.jsx')) },
         ],
       },
     ],
