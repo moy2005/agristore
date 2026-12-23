@@ -24,7 +24,7 @@ La velocidad no se deja para el final. Cada fase que toca el cliente mide antes 
 
 | Qué | Límite | Hoy |
 |---|---|---|
-| JavaScript inicial (gzip) | 160 kB; meta de la fase 8: 120 kB | 156 kB |
+| JavaScript inicial (gzip) | 160 kB; meta de la fase 8: 120 kB | 155 kB |
 | Respuesta al pulsar un botón | Inmediata: el botón dice qué está haciendo | Acceso, registro, recuperación y contacto |
 | Datos por página | Solo lo que se muestra | Portada y menú corregidos |
 
@@ -250,6 +250,21 @@ Cada fase termina con: pruebas en verde, build correcto, **prueba manual del con
 - Hook `useMqtt` reescrito: una conexión, limpieza al desmontar, credenciales obtenidas del backend, estado “sin conexión” visible.
 
 ### Fase 8 — Rediseño con Impeccable + identidad
+
+Diseño aprobado el 2026-12-22. Se construye e integra por partes:
+
+| Parte | Contenido | Estado |
+|---|---|---|
+| A | Colores, letras, logotipo, iconos, menú, pie, página 404, inicio con entrada animada y «Tu invernadero» | ✅ |
+| B | Tienda: catálogo, producto, ofertas y carrito, con TanStack Query | Pendiente |
+| C | Entrar, crear cuenta y recuperar contraseña (sin palabra secreta) | Pendiente |
+| D | Nosotros, contacto, ubicación con mapa, preguntas y políticas; unir rutas duplicadas | Pendiente |
+| E | Cuenta del cliente y panel del invernadero | Pendiente |
+| F | Administración: productos, categorías con imagen, ofertas, usuarios | Pendiente |
+| G | Inicio del administrador y reportes, con exportación a PDF y Excel | Pendiente |
+| H | Limpieza, `DESIGN.md` y revisión final | Pendiente |
+
+Alcance:
 - Ejecutar Impeccable para: dirección visual, sistema de diseño (`DESIGN.md`: color, tipografía, espaciado, componentes), y luego páginas públicas, tienda, dashboard IoT y panel admin.
 - Tipografía: 1 familia de texto + 1 de títulos, *variable* y autoalojadas en woff2 con `font-display: swap` (sustituyen las 12 fuentes decorativas).
 - **Una sola llamada a la acción por página** (inicio: “Ver catálogo”; producto: “Añadir al carrito”; dashboard: el control principal; etc.).
