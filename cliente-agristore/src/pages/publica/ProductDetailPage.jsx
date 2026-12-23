@@ -146,7 +146,6 @@ const ProductDetailPage = () => {
 
             <p className="product-description">{product.description}</p>
 
-            {product.marca && <p className="tienda-nota">Marca: {product.marca.name}</p>}
 
             {product.stock > 0 && user?.role !== "admin" && (
               <div className="tienda-comprar">

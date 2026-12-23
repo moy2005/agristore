@@ -1,0 +1,350 @@
+/* Base visual de AgriStore: letras, colores, medidas y piezas que comparten todas las páginas. */
+
+@font-face {
+  font-family: Gabarito;
+  src: url('/fuentes/gabarito.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Figtree;
+  src: url('/fuentes/figtree.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+/* Arial ajustada al ancho y alto de cada letra: el texto no salta cuando termina de cargar la fuente */
+@font-face {
+  font-family: 'Gabarito respaldo';
+  src: local('Arial');
+  size-adjust: 93.1%;
+  ascent-override: 101%;
+  descent-override: 27.9%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Figtree respaldo';
+  src: local('Arial');
+  size-adjust: 100.3%;
+  ascent-override: 94.8%;
+  descent-override: 24.9%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: light;
+
+  --bosque: #0f3d2a;
+  --accion: #1c7c3f;
+  --accion-oscuro: #16652f;
+  --hoja: #5fb52e;
+  --lima: #c9ec7a;
+  --tinta: #12291d;
+  --gris: #46594e;
+  --campo: #6f9280;
+  --niebla: #f3f7f1;
+  --rocio: #e3efe6;
+  --linea: #cfdfd3;
+  --peligro: #a8321f;
+  --aviso: #8a4a12;
+
+  --titulos: Gabarito, 'Gabarito respaldo', system-ui, sans-serif;
+  --texto: Figtree, 'Figtree respaldo', system-ui, sans-serif;
+
+  --margen: clamp(20px, 4.45vw, 64px);
+  --seccion: clamp(72px, 7.8vw, 112px);
+  --radio: 16px;
+  --radio-grande: 24px;
+  --sombra: 0 18px 40px -24px rgb(15 61 42 / 50%);
+  --salida: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --capa-cabecera: 20;
+  --capa-lista: 30;
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font: 400 18px/1.5 var(--texto);
+  color: var(--tinta);
+  background: #fff;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--titulos);
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+summary {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--lima);
+  color: var(--bosque);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accion);
+  outline-offset: 3px;
+}
+
+/* Sobre fondo oscuro el foco se dibuja en lima */
+.sobre-oscuro :focus-visible {
+  outline-color: var(--lima);
+}
+
+main {
+  min-height: 60vh;
+  outline: 0;
+}
+
+/* ---------- Piezas ---------- */
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.saltar {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 100;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: var(--lima);
+  color: var(--bosque);
+  font-weight: 700;
+  transform: translateY(-200%);
+}
+
+.saltar:focus {
+  transform: none;
+}
+
+.titulo {
+  font-size: clamp(35px, 3.62vw, 52px);
+  line-height: 1.06;
+  letter-spacing: -0.018em;
+  color: var(--bosque);
+}
+
+.precio {
+  font-family: var(--titulos);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  padding: 0 30px;
+  border: 0;
+  border-radius: var(--radio);
+  background: var(--accion);
+  color: #fff;
+  font: 600 21px/1.15 var(--titulos);
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color 0.18s,
+    transform 0.18s var(--salida);
+}
+
+.boton:active {
+  transform: scale(0.975);
+}
+
+.boton-contorno {
+  min-height: 44px;
+  padding: 0 15px;
+  border: 2px solid var(--accion);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--accion);
+  font: 600 17px/1.15 var(--titulos);
+  white-space: nowrap;
+  transition:
+    background-color 0.18s,
+    color 0.18s;
+}
+
+.boton-contorno:disabled {
+  border-color: var(--campo);
+  color: var(--gris);
+  cursor: default;
+}
+
+.enlace {
+  font-weight: 650;
+  color: var(--accion);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  text-decoration-color: rgb(28 124 63 / 35%);
+  transition: text-decoration-color 0.18s;
+}
+
+.enlace:not(p .enlace) {
+  display: inline-block;
+  padding-block: 8px;
+  margin-block: -8px;
+}
+
+.sobre-oscuro .enlace {
+  color: var(--lima);
+  text-decoration-color: rgb(201 236 122 / 50%);
+}
+
+.etiqueta-ejemplo {
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: var(--rocio);
+  color: #245a3b;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+@media (hover: hover) {
+  .boton:hover {
+    background: var(--accion-oscuro);
+  }
+
+  .boton-contorno:hover:not(:disabled) {
+    background: var(--accion);
+    color: #fff;
+  }
+
+  .enlace:hover {
+    text-decoration-color: currentcolor;
+  }
+}
+
+@media (max-width: 700px) {
+  body {
+    font-size: 17px;
+  }
+
+  .boton {
+    width: 100%;
+    min-height: 54px;
+    font-size: 19px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Fotografías con movimiento */
+.foto-viva {
+  position: relative;
+  overflow: hidden;
+}
+
+.foto-viva canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+
+.foto-viva canvas[data-listo] {
+  opacity: 1;
+}
+
+/* Espera de una página */
+.cargando {
+  display: grid;
+  place-items: center;
+  height: 100svh;
+}
+
+.cargando--oscuro {
+  background: var(--bosque);
+}
+
+.cargando svg {
+  width: 64px;
+  transform-origin: 50% 90%;
+  animation: brota 1.5s 0.5s var(--salida) infinite alternate backwards;
+}
+
+@keyframes brota {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* Avisos breves */
+:root {
+  --toastify-font-family: var(--texto);
+  --toastify-text-color-light: var(--tinta);
+  --toastify-icon-color-success: var(--accion);
+  --toastify-color-progress-success: var(--hoja);
+  --toastify-icon-color-error: var(--peligro);
+  --toastify-color-progress-error: var(--peligro);
+  --toastify-icon-color-info: var(--bosque);
+  --toastify-color-progress-info: var(--bosque);
+  --toastify-icon-color-warning: var(--aviso);
+  --toastify-color-progress-warning: var(--aviso);
+  --toastify-toast-bd-radius: 14px;
+  --toastify-toast-shadow: 0 18px 40px -14px rgb(6 24 15 / 45%);
+}
+
+.Toastify__toast {
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}

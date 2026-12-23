@@ -1,0 +1,319 @@
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--bosque);
+  font: 700 29px/1 var(--titulos);
+}
+
+.logo[data-claro] {
+  color: #fff;
+}
+
+.logo__brote {
+  flex: none;
+  width: 38px;
+  height: 38px;
+}
+
+.icono-boton {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+}
+
+.cabecera {
+  position: relative;
+  z-index: var(--capa-cabecera);
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 2.4vw, 34px);
+  height: 84px;
+  padding: 0 calc(var(--margen) - 7px) 0 var(--margen);
+  border-bottom: 1px solid var(--linea);
+  background: #fff;
+  font-weight: 600;
+}
+
+.cabecera a {
+  text-decoration: none;
+}
+
+.cabecera__logo {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border-radius: 8px;
+}
+
+.cabecera__enlaces {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  white-space: nowrap;
+}
+
+.cabecera__enlaces > a,
+.menu-cuenta > button {
+  padding: 10px 0;
+  background: linear-gradient(currentcolor, currentcolor) 0 calc(100% - 6px) / 0 3px no-repeat;
+  transition: background-size 0.25s var(--salida);
+}
+
+.cabecera__enlaces > a.active {
+  background-image: linear-gradient(var(--accion), var(--accion));
+  background-size: 100% 3px;
+}
+
+.cabecera__carrito span {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 21px;
+  background: var(--lima);
+  color: var(--bosque);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 21px;
+  text-align: center;
+}
+
+.cabecera__menu {
+  display: none;
+}
+
+/* Encima de una escena */
+.cabecera--encima {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 104px;
+  border: 0;
+  background: none;
+  color: #fff;
+}
+
+.cabecera--encima .logo {
+  gap: 10px;
+  font-size: 31px;
+}
+
+.cabecera--encima .logo__brote {
+  width: 42px;
+  height: 42px;
+}
+
+.cabecera--encima .cabecera__enlaces {
+  gap: clamp(22px, 2.7vw, 38px);
+  margin-left: auto;
+}
+
+.cabecera--encima .cabecera__enlaces > a.active {
+  background-image: linear-gradient(var(--lima), var(--lima));
+}
+
+/* Si la escena no llegó a mostrarse (por ejemplo, un error), la cabecera pone su propio fondo */
+body:not(:has(.portada, .control-escena)) .cabecera--encima {
+  position: relative;
+  background: var(--bosque);
+}
+
+/* Menú de la cuenta */
+.menu-cuenta {
+  position: relative;
+}
+
+.menu-cuenta > button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  font-weight: 600;
+}
+
+.menu-cuenta svg {
+  transition: transform 0.2s var(--salida);
+}
+
+.menu-cuenta > button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.menu-cuenta ul {
+  position: absolute;
+  z-index: var(--capa-lista);
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 226px;
+  padding: 8px;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--tinta);
+  box-shadow: 0 24px 50px -18px rgb(6 24 15 / 55%);
+  list-style: none;
+}
+
+.menu-cuenta li > * {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  font-weight: 600;
+  text-align: left;
+}
+
+.menu-cuenta li a.active {
+  background: var(--rocio);
+}
+
+.menu-cuenta__salir {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--linea);
+}
+
+/* Menú del celular */
+.menu-movil {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0 0 40px;
+  border: 0;
+  background: var(--bosque);
+  color: #fff;
+  overflow-y: auto;
+}
+
+.menu-movil[open] {
+  animation: menu-entra 0.28s var(--salida);
+}
+
+@keyframes menu-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+.menu-movil__barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 62px;
+  padding: 0 8px 0 20px;
+}
+
+.menu-movil .buscador {
+  margin: 12px 20px 22px;
+}
+
+.menu-movil ul {
+  list-style: none;
+}
+
+.menu-movil nav {
+  padding: 0 20px;
+}
+
+.menu-movil a,
+.menu-movil li button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  background: none;
+  text-align: left;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.menu-movil a.active {
+  color: var(--lima);
+}
+
+.menu-movil__principal {
+  margin-bottom: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgb(255 255 255 / 18%);
+}
+
+.menu-movil__principal a {
+  min-height: 56px;
+  font: 700 29px/1.1 var(--titulos);
+}
+
+.menu-movil h2 {
+  margin: 4px 0;
+  font-size: 21px;
+}
+
+@media (hover: hover) {
+  .cabecera__enlaces > a:hover,
+  .menu-cuenta > button:hover {
+    background-size: 100% 3px;
+  }
+
+  .menu-cuenta li > *:hover {
+    background: var(--niebla);
+  }
+}
+
+@media (max-width: 1080px) {
+  .cabecera:not(.cabecera--encima) .cabecera__enlaces > a[href='/contact'] {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .cabecera,
+  .cabecera--encima {
+    height: 62px;
+    gap: 0;
+    padding: 0 12px 0 20px;
+  }
+
+  .cabecera--encima {
+    height: 70px;
+  }
+
+  .cabecera__enlaces,
+  .cabecera > .buscador {
+    display: none;
+  }
+
+  .cabecera__logo {
+    margin-right: auto;
+  }
+
+  .cabecera__menu {
+    display: grid;
+  }
+
+  .logo,
+  .cabecera--encima .logo {
+    gap: 8px;
+    font-size: 25px;
+  }
+
+  .logo__brote,
+  .cabecera--encima .logo__brote {
+    width: 34px;
+    height: 34px;
+  }
+}

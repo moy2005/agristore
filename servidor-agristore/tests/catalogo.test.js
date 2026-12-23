@@ -11,7 +11,7 @@ const ctx = {};
 const crearProducto = async (datos) => {
     const { status, body } = await request('POST', '/products', {
         token: ctx.adminToken,
-        body: { description: 'Producto de prueba', category: ctx.categoria, marca: ctx.marca, price: 100, stock: 10, ...datos },
+        body: { description: 'Producto de prueba', category: ctx.categoria, price: 100, stock: 10, ...datos },
     });
     assert.equal(status, 201, JSON.stringify(body));
     return body;
@@ -28,7 +28,6 @@ before(async () => {
 
     ctx.categoria = (await request('POST', '/categories', { token: ctx.adminToken, body: { name: testName('Fertilizantes'), description: 'x' } })).body._id;
     ctx.categoria2 = (await request('POST', '/categories', { token: ctx.adminToken, body: { name: testName('Semillas'), description: 'x' } })).body._id;
-    ctx.marca = (await request('POST', '/marcas', { token: ctx.adminToken, body: { name: testName('Marca'), description: 'x' } })).body._id;
 
     ctx.urea = await crearProducto({ name: testName('Urea granulada 46%'), description: 'Fertilizante nitrogenado de alta concentración', price: 450, stock: 3 });
     ctx.tomate = await crearProducto({ name: testName('Semilla de tomate saladette'), category: ctx.categoria2, price: 89.9, stock: 0 });
@@ -72,7 +71,7 @@ describe('productos', () => {
     });
 
     it('rechaza precios negativos, stock decimal e ids mal formados', async () => {
-        const base = { name: testName('Malo'), description: 'x', category: ctx.categoria, marca: ctx.marca };
+        const base = { name: testName('Malo'), description: 'x', category: ctx.categoria };
         assert.equal((await request('POST', '/products', { token: ctx.adminToken, body: { ...base, price: -1, stock: 1 } })).status, 400);
         assert.equal((await request('POST', '/products', { token: ctx.adminToken, body: { ...base, price: 1, stock: 1.5 } })).status, 400);
         assert.equal((await request('POST', '/products', { token: ctx.adminToken, body: { ...base, category: 'abc', price: 1, stock: 1 } })).status, 400);
@@ -87,10 +86,32 @@ describe('productos', () => {
         assert.equal(disponibles.body.length, 0);
     });
 
+    it('separa los productos elegidos para el inicio', async () => {
+        const elegido = await crearProducto({ name: testName('Elegido para el inicio'), category: ctx.categoria2, featured: true });
+        const { body } = await request('GET', `/products?category=${ctx.categoria2}&featured=true`);
+        assert.deepEqual(body.map((p) => p._id), [elegido._id]);
+        // Un valor que no es sí o no se rechaza: no debe devolver todo el catálogo
+        assert.equal((await request('GET', '/products?featured=quizas')).status, 400);
+    });
+
     it('busca por texto en nombre y descripción', async () => {
         const { body } = await request('GET', `/products?q=nitrogenado&category=${ctx.categoria}`);
         assert.equal(body.length, 1);
         assert.equal(body[0].name, ctx.urea.name);
+    });
+
+    it('la búsqueda ignora acentos, acepta palabras incompletas y encuentra por categoría', async () => {
+        const buscar = async (q, extra = '') => (await request('GET', `/products?q=${encodeURIComponent(q)}${extra}`)).body.map((p) => p._id);
+        const riego = await crearProducto({ name: testName('Válvula xilópalo'), description: 'Producción automática', category: ctx.categoria2 });
+        assert.deepEqual(await buscar('xilopalo'), [riego._id]);
+        assert.deepEqual(await buscar('XILÓP valvu'), [riego._id]);
+        assert.deepEqual(await buscar('xilopalo', `&category=${ctx.categoria}`), []);
+        // Los símbolos se buscan tal cual: no se interpretan como expresión regular
+        for (const q of ['.*', '(a+)+$', '[x', 'xilop.lo', '\\']) {
+            const { status, body } = await request('GET', `/products?q=${encodeURIComponent(q)}`);
+            assert.equal(status, 200, q);
+            assert.ok(!body.some((p) => p._id === riego._id), q);
+        }
     });
 
     it('pagina con page y limit e informa el total en X-Total-Count', async () => {
@@ -103,7 +124,7 @@ describe('productos', () => {
         assert.equal((await request('GET', '/products?sort=$where')).status, 400);
     });
 
-    it('la marca y la categoría pobladas solo traen nombre y descripción', async () => {
+    it('la categoría poblada solo trae nombre y descripción', async () => {
         const { body } = await request('GET', `/products/${ctx.urea._id}`);
         assert.deepEqual(Object.keys(body.category).sort(), ['_id', 'description', 'name']);
     });

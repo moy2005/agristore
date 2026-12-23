@@ -1,0 +1,67 @@
+import { Link } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { useCategories } from '../../context/CategoryContext';
+import { categoriasDeInicio } from '../../lib/categorias';
+import { usePausa } from '../../lib/movimiento';
+import Logo from '../marca/Logo.jsx';
+import { deCuenta } from './enlaces';
+import '../../estilos/pie.css';
+
+const AGRISTORE = [
+  { a: '/tu-invernadero', texto: 'Tu invernadero' },
+  { a: '/nosotros', texto: 'Nosotros' },
+  { a: '/contact', texto: 'Contacto' },
+  { a: '/location', texto: 'Ubicación' },
+  { a: '/preguntas-frecuentes', texto: 'Preguntas frecuentes' },
+];
+
+const VISITANTE = [
+  { a: '/login', texto: 'Entrar' },
+  { a: '/register', texto: 'Crear cuenta' },
+];
+
+const Columna = ({ titulo, enlaces, doble }) => (
+  <div className={doble ? 'pie__columna pie__columna--doble' : 'pie__columna'}>
+    <h2>{titulo}</h2>
+    <ul>
+      {enlaces.map(({ a, texto }) => (
+        <li key={a}>
+          <Link to={a}>{texto}</Link>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
+function Pie() {
+  const { user } = useAuth();
+  const { categories } = useCategories();
+  const [pausa, alternarPausa] = usePausa();
+  const tienda = [
+    ...categoriasDeInicio(categories).map((c) => ({ a: `/catalog?category=${c._id}`, texto: c.name })),
+    { a: '/catalog', texto: 'Todo el catálogo' },
+  ];
+
+  return (
+    <footer className="pie sobre-oscuro">
+      <div className="pie__columnas">
+        <div className="pie__marca">
+          <Logo claro />
+          <p>Insumos para el campo y control de invernaderos, en un solo lugar.</p>
+        </div>
+        <Columna titulo="Tienda" enlaces={tienda} doble />
+        <Columna titulo="AgriStore" enlaces={AGRISTORE} />
+        <Columna titulo={user?.role === 'admin' ? 'Administración' : 'Tu cuenta'} enlaces={user ? deCuenta(user) : VISITANTE} />
+      </div>
+      <div className="pie__final">
+        <span>© {new Date().getFullYear()} AgriStore</span>
+        <button type="button" onClick={alternarPausa} aria-pressed={pausa}>
+          {pausa ? 'Activar animaciones' : 'Pausar animaciones'}
+        </button>
+        <Link to="/politicas">Políticas de la tienda</Link>
+      </div>
+    </footer>
+  );
+}
+
+export default Pie;

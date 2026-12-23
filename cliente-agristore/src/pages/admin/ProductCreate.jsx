@@ -2,17 +2,15 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useProducts } from "../../context/ProductContext";
 import { useCategories } from "../../context/CategoryContext";
-import { useMarcas } from "../../context/MarcaContext";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { FaBox, FaFileAlt, FaTag, FaWarehouse, FaLayerGroup, FaTrademark, FaImage } from "react-icons/fa";
+import { FaBox, FaFileAlt, FaTag, FaWarehouse, FaLayerGroup, FaImage } from "react-icons/fa";
 import "../../styles/productForm.css";
 
 function ProductCreate() {
   const navigate = useNavigate();
   const { createProduct } = useProducts();
   const { categories, getCategories } = useCategories();
-  const { marcas, getMarcas } = useMarcas();
 
   const [product, setProduct] = useState({
     name: "",
@@ -20,15 +18,13 @@ function ProductCreate() {
     price: "",
     stock: "",
     category: "",
-    marca: "",
     images: ["", "", "", ""],
   });
 
   useEffect(() => {
     // Carga de apoyo: si falla, la lista queda vacía y la página sigue funcionando
     getCategories().catch(() => {});
-    getMarcas().catch(() => {});
-  }, [getCategories, getMarcas]);
+  }, [getCategories]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -59,7 +55,6 @@ function ProductCreate() {
       images: product.images || [], 
       user: product.user, 
       category: product.category, 
-      marca: product.marca, 
     };
 
 
@@ -119,19 +114,6 @@ function ProductCreate() {
                 <option value="">Seleccionar Categoría</option>
                 {categories && categories.map((category) => (
                   <option key={category._id} value={category._id}>{category.name}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="input-group">
-            <label className="input-label">Marca</label>
-            <div className="input-with-icon">
-              <div className="input-icon"><FaTrademark /></div>
-              <select name="marca" value={product.marca} onChange={handleChange} className="input-field" required>
-                <option value="">Seleccionar Marca</option>
-                {marcas && marcas.map((marca) => (
-                  <option key={marca._id} value={marca._id}>{marca.name}</option>
                 ))}
               </select>
             </div>

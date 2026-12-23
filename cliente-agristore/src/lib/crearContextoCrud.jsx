@@ -9,11 +9,16 @@ export function crearContextoCrud({ ruta, nombres }) {
 
     function Proveedor({ children }) {
         const [lista, setLista] = useState([]);
+        const [cargado, setCargado] = useState(false); // ya respondió el API, con datos o con error
 
         const obtenerTodos = useCallback(async () => {
-            const { data } = await api.get(ruta);
-            setLista(data);
-            return data;
+            try {
+                const { data } = await api.get(ruta);
+                setLista(data);
+                return data;
+            } finally {
+                setCargado(true);
+            }
         }, []);
 
         const obtener = useCallback(async (id) => (await api.get(`${ruta}/${id}`)).data, []);
@@ -38,13 +43,14 @@ export function crearContextoCrud({ ruta, nombres }) {
         const value = useMemo(
             () => ({
                 [nombres.lista]: lista,
+                cargado,
                 [nombres.obtenerTodos]: obtenerTodos,
                 [nombres.obtener]: obtener,
                 [nombres.crear]: crear,
                 [nombres.actualizar]: actualizar,
                 [nombres.borrar]: borrar,
             }),
-            [lista, obtenerTodos, obtener, crear, actualizar, borrar],
+            [lista, cargado, obtenerTodos, obtener, crear, actualizar, borrar],
         );
 
         return <Contexto.Provider value={value}>{children}</Contexto.Provider>;

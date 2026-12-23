@@ -1,8 +1,8 @@
 import axios from "./axios";
 
 // Peticiones relacionadas con productos
-// params: q, category, marca, minPrice, maxPrice, inStock, sort, page, limit
-export const getProductsRequest = (params) => axios.get("/products", { params });
+// params: q, category, minPrice, maxPrice, inStock, sort, page, limit
+export const getProductsRequest = (params, opciones) => axios.get("/products", { ...opciones, params });
 
 export const getProductRequest = (id) => axios.get(`/products/${id}`);
 

@@ -31,7 +31,7 @@ export const registerSchema = z.object({
         message: 'El nombre real debe tener al menos 2 caracteres',
     }).max(50, {
         message: 'El nombre real no debe superar los 50 caracteres',
-    }).regex(/^[a-zA-Z\s]+$/, {
+    }).regex(/^\p{L}[\p{L}\p{M}\s'’.-]*$/u, {
         message: 'El nombre real solo puede contener letras y espacios',
     }),
 
@@ -39,7 +39,7 @@ export const registerSchema = z.object({
         message: 'El apellido debe tener al menos 2 caracteres',
     }).max(50, {
         message: 'El apellido no debe superar los 50 caracteres',
-    }).regex(/^[a-zA-Z\s]+$/, {
+    }).regex(/^\p{L}[\p{L}\p{M}\s'’.-]*$/u, {
         message: 'El apellido solo puede contener letras y espacios',
     }),
 

@@ -44,6 +44,16 @@ describe('registro y roles', () => {
         assert.equal(profile.body.role, 'cliente');
     });
 
+    it('acepta nombres con acentos y ñ, y rechaza símbolos y etiquetas', async () => {
+        const datos = { password: PASSWORD, phoneNumber: '5512345678', secretWord: 'semilla' };
+        const bien = await request('POST', '/register', { body: { ...datos, email: testEmail('acentos'), realName: 'José Ángel', lastName: "Peña O'Farrill" } });
+        assert.equal(bien.status, 201, JSON.stringify(bien.body));
+        for (const realName of ['<b>Eva</b>', '$ne', '12345', '   ']) {
+            const mal = await request('POST', '/register', { body: { ...datos, email: testEmail('simbolos'), realName, lastName: 'Lopez' } });
+            assert.equal(mal.status, 400, realName);
+        }
+    });
+
     it('un cliente no puede darse el rol de administrador', async () => {
         const { status } = await request('PUT', `/users/${ctx.ana.id}`, { token: ctx.anaToken, body: { role: 'admin' } });
         assert.equal(status, 403);

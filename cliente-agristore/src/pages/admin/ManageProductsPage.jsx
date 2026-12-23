@@ -5,7 +5,7 @@ import { useProducts } from "../../context/ProductContext";
 import { mensajeDeError } from "../../lib/formato";
 import '../../styles/tableProducts.css';
 import ProductDetailsModal from "../../components/ProductDetailsModal";
-import { FaPlus, FaEdit, FaTrash, FaEye, FaStar, FaBox, FaTags, FaTrademark } from 'react-icons/fa';
+import { FaPlus, FaEdit, FaTrash, FaEye, FaStar, FaBox, FaTags } from 'react-icons/fa';
 import { MdAttachMoney, MdOutlineRateReview } from 'react-icons/md';
 
 function ProductTable() {
@@ -40,8 +40,7 @@ function ProductTable() {
 
   const filteredProducts = products.filter((product) =>
     product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (product.category && typeof product.category === "object" && product.category.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
-    (product.marca && typeof product.marca === "object" && product.marca.name.toLowerCase().includes(searchTerm.toLowerCase()))
+    (product.category && typeof product.category === "object" && product.category.name.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
   // Lógica de paginación
@@ -126,7 +125,6 @@ function ProductTable() {
               <th><span className="th-content"><MdAttachMoney /> Precio</span></th>
               <th><span className="th-content"><FaBox /> Stock</span></th>
               <th><span className="th-content"><FaTags /> Categoría</span></th>
-              <th><span className="th-content"><FaTrademark /> Marca</span></th>
               <th>Acciones</th>
             </tr>
           </thead>
@@ -140,13 +138,6 @@ function ProductTable() {
                   {product.category
                     ? (typeof product.category === "object" && product.category.name
                       ? product.category.name
-                      : "No especificada")
-                    : "No especificada"}
-                </td>
-                <td>
-                  {product.marca
-                    ? (typeof product.marca === "object" && product.marca.name
-                      ? product.marca.name
                       : "No especificada")
                     : "No especificada"}
                 </td>

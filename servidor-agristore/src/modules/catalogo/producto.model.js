@@ -46,11 +46,8 @@ const productSchema = new mongoose.Schema(
             ref: 'Category',
             required: true,
         },
-        marca: {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: 'Marca',
-            required: true,
-        },
+        // Aparece en "Para tu próxima siembra", en el inicio
+        featured: { type: Boolean, default: false },
         // Promedio de las reseñas, lo calcula el servidor
         rating: { type: Number, default: 0, min: 0, max: 5 },
         reviews: { type: [reviewSchema], default: [] },
@@ -69,7 +66,6 @@ const productSchema = new mongoose.Schema(
 // Búsqueda por texto (nombre pesa más que la descripción) y filtros del catálogo
 productSchema.index({ name: 'text', description: 'text' }, { weights: { name: 5, description: 1 }, default_language: 'spanish', name: 'productos_texto' });
 productSchema.index({ category: 1, price: 1 });
-productSchema.index({ marca: 1 });
 productSchema.index({ price: 1 });
 productSchema.index({ createdAt: -1 });
 

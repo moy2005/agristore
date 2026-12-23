@@ -22,7 +22,7 @@ const direccion = {
 const crearProducto = async (datos) => {
     const { status, body } = await request('POST', '/products', {
         token: ctx.adminToken,
-        body: { description: 'Producto de prueba', category: ctx.categoria, marca: ctx.marca, ...datos },
+        body: { description: 'Producto de prueba', category: ctx.categoria, ...datos },
     });
     assert.equal(status, 201, JSON.stringify(body));
     return body;
@@ -41,7 +41,6 @@ before(async () => {
     ctx.betoToken = await login(request, ctx.beto.email);
 
     ctx.categoria = (await request('POST', '/categories', { token: ctx.adminToken, body: { name: testName('Riego'), description: 'x' } })).body._id;
-    ctx.marca = (await request('POST', '/marcas', { token: ctx.adminToken, body: { name: testName('Marca'), description: 'x' } })).body._id;
 
     ctx.cinta = await crearProducto({ name: testName('Cinta de goteo'), price: 899.5, stock: 10 });
     ctx.gotero = await crearProducto({ name: testName('Gotero autocompensado'), price: 12.25, stock: 100 });

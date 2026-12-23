@@ -2,7 +2,6 @@ import { RouterProvider } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { ProductProvider } from './context/ProductContext.jsx';
 import { CategoryProvider } from './context/CategoryContext.jsx';
-import { MarcaProvider } from './context/MarcaContext.jsx';
 import { CartProvider } from './context/CartContext.jsx';
 import { MisionProvider } from './context/misionContext.jsx';
 import { VisionProvider } from './context/visionContext.jsx';
@@ -17,7 +16,6 @@ const proveedores = [
   AuthProvider,
   ProductProvider,
   CategoryProvider,
-  MarcaProvider,
   MisionProvider,
   VisionProvider,
   PoliticaProvider,
