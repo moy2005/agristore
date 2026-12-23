@@ -18,6 +18,7 @@ const TRAZOS = {
   filtros: <path d="M4 7h16M7 12h10M10 17h4" />,
   menos: <path d="M6 12h12" />,
   mas: <path d="M12 6v12M6 12h12" />,
+  derecha: <path d="m9.5 6 6 6-6 6" />,
   abajo: <path d="m6 9.5 6 6 6-6" />,
 };
 

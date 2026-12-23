@@ -1,0 +1,161 @@
+.nosotros-portada {
+  position: relative;
+}
+
+.nosotros-portada .foto-viva {
+  height: clamp(800px, 55.6vw, 1000px);
+  background-color: #cfe0d6;
+}
+
+.nosotros-portada > div:last-child {
+  position: absolute;
+  inset: 64px 0 auto;
+  padding: 0 var(--margen);
+  text-align: center;
+}
+
+.nosotros-portada h1 {
+  color: var(--bosque);
+  font-size: clamp(42px, 5.3vw, 76px);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+.nosotros-portada p {
+  max-width: 31em;
+  margin: 20px auto 0;
+  color: #234534;
+  font-size: 21px;
+  line-height: 1.45;
+}
+
+.nosotros-rumbo {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 88px;
+  align-items: start;
+  padding: 96px var(--margen) 104px;
+}
+
+.nosotros-rumbo h2 {
+  margin-bottom: 12px;
+  color: var(--accion);
+  font-size: 27px;
+}
+
+.nosotros-rumbo p {
+  color: var(--bosque);
+  font: 600 44px/1.14 var(--titulos);
+  letter-spacing: -0.015em;
+}
+
+.nosotros-rumbo div + div p {
+  font-size: 29px;
+  line-height: 1.24;
+  letter-spacing: -0.008em;
+}
+
+.nosotros-rumbo .consultado p {
+  font: inherit;
+  letter-spacing: 0;
+}
+
+.nosotros-rumbo .consultado--hueco i {
+  height: 34px;
+}
+
+.nosotros-trabajo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--niebla);
+}
+
+.nosotros-trabajo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 660px;
+  object-fit: cover;
+}
+
+.nosotros-trabajo > div {
+  align-self: center;
+  padding: 88px var(--margen) 88px 80px;
+}
+
+.nosotros-trabajo dl {
+  margin: 28px 0 36px;
+}
+
+.nosotros-trabajo dl div {
+  padding: 22px 0;
+  border-top: 1px solid var(--linea);
+}
+
+.nosotros-trabajo dt {
+  color: var(--bosque);
+  font: 700 24px/1.2 var(--titulos);
+}
+
+.nosotros-trabajo dd {
+  max-width: 32em;
+  margin-top: 4px;
+  color: var(--gris);
+}
+
+@media (max-width: 1000px) {
+  .nosotros-rumbo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+    padding: 64px var(--margen) 72px;
+  }
+
+  .nosotros-rumbo p {
+    font-size: clamp(30px, 4.4vw, 40px);
+    line-height: 1.16;
+  }
+
+  .nosotros-rumbo div + div p {
+    font-size: clamp(24px, 3.4vw, 29px);
+  }
+
+  .nosotros-trabajo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nosotros-trabajo img {
+    height: auto;
+    min-height: 0;
+    max-height: 560px;
+    aspect-ratio: 1 / 0.86;
+  }
+
+  .nosotros-trabajo > div {
+    align-self: auto;
+    padding: 52px var(--margen) 64px;
+  }
+}
+
+@media (max-width: 700px) {
+  .nosotros-portada .foto-viva {
+    height: 620px;
+  }
+
+  .nosotros-portada > div:last-child {
+    top: 34px;
+  }
+
+  .nosotros-portada p {
+    margin-top: 12px;
+    font-size: 17.5px;
+  }
+
+  .nosotros-rumbo h2 {
+    margin-bottom: 8px;
+    font-size: 22px;
+  }
+
+  .nosotros-trabajo dt {
+    font-size: 21px;
+  }
+}
