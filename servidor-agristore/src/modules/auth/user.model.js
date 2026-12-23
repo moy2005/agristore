@@ -30,12 +30,6 @@ const userSchema = new mongoose.Schema(
             required: true,
             select: false,
         },
-        // Hash bcrypt de la palabra secreta de recuperación
-        secretWord: {
-            type: String,
-            required: true,
-            select: false,
-        },
         isVerified: {
             type: Boolean,
             default: false
@@ -66,7 +60,7 @@ const userSchema = new mongoose.Schema(
 userSchema.set('toJSON', {
     transform: (doc, ret) => {
         delete ret.password;
-        delete ret.secretWord;
+        delete ret.secretWord; // cuentas anteriores a `npm run db:migrar`
         delete ret.verificationCode;
         delete ret.verificationCodeExpires;
         delete ret.__v;

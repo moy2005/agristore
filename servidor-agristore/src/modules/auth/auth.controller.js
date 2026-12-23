@@ -15,12 +15,11 @@ import { iniciarSesion, renovarSesion, cerrarSesion, borrarCookies, revocarSesio
 
 const BCRYPT_ROUNDS = 12;
 const sha256 = (value) => crypto.createHash('sha256').update(String(value)).digest('hex');
-const normalizeSecret = (value) => String(value).trim().toLowerCase();
 
 // Hash de una contraseña que no existe: el login tarda lo mismo exista o no la cuenta
 const HASH_FALSO = bcrypt.hashSync('contraseña-inexistente', BCRYPT_ROUNDS);
 
-// Datos públicos de la cuenta (nunca contraseñas, palabra secreta ni códigos)
+// Datos públicos de la cuenta (nunca contraseñas ni códigos)
 const datosDeUsuario = (user) => ({
     id: user._id,
     realName: user.realName,
@@ -35,22 +34,22 @@ const datosDeUsuario = (user) => ({
 const correoEnUso = (res) => res.status(409).json({ message: 'El correo ya está en uso', code: 'EMAIL_IN_USE' });
 const noEncontrado = (res) => res.status(404).json({ message: 'Usuario no encontrado', code: 'USER_NOT_FOUND' });
 
-// Registro público: siempre crea clientes
+// Registro público: siempre crea clientes y deja la sesión abierta
 export const register = async (req, res) => {
-    const { email, password, realName, lastName, phoneNumber, secretWord } = req.body;
+    const { email, password, realName, lastName, phoneNumber } = req.body;
     if (await User.exists({ email })) return correoEnUso(res);
 
-    await User.create({
+    const user = await User.create({
         email,
         password: await bcrypt.hash(password, BCRYPT_ROUNDS),
         realName,
         lastName,
         phoneNumber,
-        secretWord: await bcrypt.hash(normalizeSecret(secretWord), BCRYPT_ROUNDS),
         role: 'cliente',
         isVerified: true,
     });
-    res.status(201).json({ message: 'Usuario registrado exitosamente', success: true });
+    await iniciarSesion(req, res, user);
+    res.status(201).json(datosDeUsuario(user));
 };
 
 // Inicio de sesión: un solo mensaje para correo inexistente o contraseña incorrecta (no revela qué cuentas existen)
@@ -118,7 +117,7 @@ export const getUsers = async (req, res) => {
 };
 
 export const createUser = async (req, res) => {
-    const { realName, lastName, email, phoneNumber, password, secretWord, role } = req.body;
+    const { realName, lastName, email, phoneNumber, password, role } = req.body;
     if (await User.exists({ email })) return correoEnUso(res);
 
     const user = await User.create({
@@ -127,7 +126,6 @@ export const createUser = async (req, res) => {
         email,
         phoneNumber,
         password: await bcrypt.hash(password, BCRYPT_ROUNDS),
-        secretWord: await bcrypt.hash(normalizeSecret(secretWord), BCRYPT_ROUNDS),
         role,
         isVerified: true,
     });
@@ -143,7 +141,7 @@ export const getUser = async (req, res) => {
 export const updateUser = async (req, res) => {
     const isAdmin = req.user.role === 'admin';
     const isSelf = req.user.id === req.params.id;
-    const { realName, lastName, email, phoneNumber, secretWord, currentPassword, newPassword, role } = req.body;
+    const { realName, lastName, email, phoneNumber, currentPassword, newPassword, role } = req.body;
 
     // Solo un administrador puede cambiar roles
     if (role !== undefined && !isAdmin) {
@@ -163,7 +161,6 @@ export const updateUser = async (req, res) => {
     if (phoneNumber) user.phoneNumber = phoneNumber;
     const cambioDeRol = role !== undefined && role !== user.role;
     if (role !== undefined) user.role = role;
-    if (secretWord) user.secretWord = await bcrypt.hash(normalizeSecret(secretWord), BCRYPT_ROUNDS);
 
     if (newPassword) {
         // El propio usuario confirma su contraseña actual; un administrador puede restablecer la de otro
@@ -277,19 +274,4 @@ export const reset_password = async (req, res) => {
     }
 
     res.status(200).json({ message: 'Contraseña actualizada con éxito' });
-};
-
-// Recuperación con palabra secreta: si coincide, devuelve el enlace de un solo uso
-export const verifyKeyword = async (req, res) => {
-    const { email, secretWord } = req.body;
-    const user = await User.findOne({ email: email.toLowerCase() }).select('+secretWord');
-
-    const secretOk = user ? await bcrypt.compare(normalizeSecret(secretWord), user.secretWord) : false;
-    if (!secretOk) {
-        // Mismo mensaje si no existe la cuenta o si la palabra es incorrecta
-        return res.status(401).json({ message: 'Correo o palabra clave incorrectos', code: 'INVALID_CREDENTIALS' });
-    }
-
-    const resetUrl = await createResetLink(user._id);
-    return res.status(200).json({ message: '¡Excelente!', URL: resetUrl });
 };

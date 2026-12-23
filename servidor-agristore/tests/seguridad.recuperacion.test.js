@@ -3,12 +3,29 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
+import { transporter } from '../src/libs/mailer.js';
 import { startServer, createUserInDb, login, cleanup, testEmail } from './helpers.js';
 
 let request, stop;
 const ctx = {};
 
-const tokenFromUrl = (url) => url.split('/reset-password/')[1];
+// El enlace solo llega por correo: se lee del último mensaje enviado
+const correos = [];
+const enviar = transporter.sendMail.bind(transporter);
+transporter.sendMail = (mensaje) => {
+    correos.push(mensaje);
+    return enviar(mensaje);
+};
+// Ojo con el límite de 5 correos por hora al agregar pruebas
+const pedirEnlace = async () => {
+    const { status, body } = await request('POST', '/forgot-password', { body: { email: ctx.user.email } });
+    assert.equal(status, 200);
+    const mensaje = correos.at(-1);
+    assert.equal(mensaje.to, ctx.user.email);
+    const token = mensaje.html.match(/\/reset-password\/([\w-]+)"/)[1];
+    assert.ok(!JSON.stringify(body).includes(token), 'el enlace no viaja en la respuesta');
+    return token;
+};
 
 before(async () => {
     ({ request, stop } = await startServer());
@@ -30,14 +47,6 @@ describe('respuestas sin enumeración de cuentas', () => {
         assert.equal(noExiste.status, 200);
         assert.equal(existe.body.message, noExiste.body.message);
     });
-
-    it('verify-keyword responde igual si la cuenta no existe o la palabra es incorrecta', async () => {
-        const noExiste = await request('POST', '/verify-keyword', { body: { email: testEmail('fantasma'), secretWord: 'palabra secreta' } });
-        const incorrecta = await request('POST', '/verify-keyword', { body: { email: ctx.user.email, secretWord: 'otra palabra' } });
-        assert.equal(noExiste.status, 401);
-        assert.equal(incorrecta.status, 401);
-        assert.equal(noExiste.body.message, incorrecta.body.message);
-    });
 });
 
 describe('enlace de restablecimiento', () => {
@@ -48,8 +57,9 @@ describe('enlace de restablecimiento', () => {
     });
 
     it('el enlace funciona una sola vez y no sirve como token de sesión', async () => {
-        const { body } = await request('POST', '/verify-keyword', { body: { email: ctx.user.email, secretWord: 'Palabra Secreta' } });
-        const token = tokenFromUrl(body.URL);
+        const token = await pedirEnlace();
+        // En la base solo queda el hash del token
+        assert.equal(await mongoose.connection.db.collection('passwordresets').findOne({ tokenHash: token }), null);
 
         assert.equal((await request('GET', `/verifyToken/${token}`)).status, 200);
         assert.equal((await request('GET', '/profile', { token })).status, 401);
@@ -64,16 +74,9 @@ describe('enlace de restablecimiento', () => {
     });
 
     it('pedir un enlace nuevo invalida el anterior', async () => {
-        const a = await request('POST', '/verify-keyword', { body: { email: ctx.user.email, secretWord: 'palabra secreta' } });
-        const b = await request('POST', '/verify-keyword', { body: { email: ctx.user.email, secretWord: 'palabra secreta' } });
-        assert.equal((await request('GET', `/verifyToken/${tokenFromUrl(a.body.URL)}`)).status, 400);
-        assert.equal((await request('GET', `/verifyToken/${tokenFromUrl(b.body.URL)}`)).status, 200);
-    });
-
-    it('en la base solo se guarda el hash del token', async () => {
-        const { body } = await request('POST', '/verify-keyword', { body: { email: ctx.user.email, secretWord: 'palabra secreta' } });
-        const token = tokenFromUrl(body.URL);
-        const found = await mongoose.connection.db.collection('passwordresets').findOne({ tokenHash: token });
-        assert.equal(found, null);
+        const anterior = await pedirEnlace();
+        const nuevo = await pedirEnlace();
+        assert.equal((await request('GET', `/verifyToken/${anterior}`)).status, 400);
+        assert.equal((await request('GET', `/verifyToken/${nuevo}`)).status, 200);
     });
 });

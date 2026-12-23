@@ -56,7 +56,6 @@ export const createUserInDb = async ({ role = 'cliente', email = testEmail(role)
         email,
         phoneNumber: '5500000000',
         password: await bcrypt.hash(PASSWORD, 10),
-        secretWord: await bcrypt.hash('palabra secreta', 10),
         role,
         isVerified: true,
         createdAt: new Date(),
