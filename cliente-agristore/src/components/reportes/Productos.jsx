@@ -3,10 +3,11 @@ import { numero, pesos, plural } from '../../lib/reportes/textos';
 import Existencias from '../admin/Existencias.jsx';
 import { Barra, Celda, Fila } from '../admin/Tabla.jsx';
 import ListaDelReporte from './ListaDelReporte.jsx';
+import Foto from '../ui/Foto.jsx';
 
 const POCOS = 12;
 
-export const FotoDeProducto = ({ imagen }) => <Celda de="foto">{imagen ? <img src={imagen} alt="" width="72" height="72" loading="lazy" /> : <i />}</Celda>;
+export const FotoDeProducto = ({ imagen }) => <Celda de="foto">{imagen ? <Foto src={imagen} ancho={72} loading="lazy" /> : <i />}</Celda>;
 
 export const NombreDeProducto = ({ id, nombre }) => (
   <Celda de="nombre">

@@ -3,6 +3,7 @@ import BotonAgregar from '../../components/producto/BotonAgregar.jsx';
 import { useProductos } from '../../consultas/productos';
 import { formatoPrecio, mensajeDeError } from '../../lib/formato';
 import { rebaja, terminaOferta } from '../../lib/precios';
+import Foto from '../../components/ui/Foto.jsx';
 import '../../estilos/ofertas.css';
 
 function OfertasPage() {
@@ -36,7 +37,7 @@ function OfertasPage() {
           {!ofertas && [1, 2, 3, 4].map((n) => <li key={n} className="oferta oferta--hueco" />)}
           {ofertas?.map((p) => (
             <li key={p._id} className="oferta">
-              <img src={p.images?.[0]} alt="" loading="lazy" width="900" height="900" />
+              <Foto src={p.images?.[0]} ancho={900} sizes="(max-width: 900px) 118px, 252px" loading="lazy" />
               <div>
                 <h2>
                   <Link to={`/products/${p._id}`}>{p.name}</Link>

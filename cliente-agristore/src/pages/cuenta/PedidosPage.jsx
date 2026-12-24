@@ -5,6 +5,7 @@ import Icono from '../../components/ui/Icono.jsx';
 import { useMisPedidos } from '../../consultas/pedidos';
 import { ESTADOS_PEDIDO, formatoPrecio } from '../../lib/formato';
 import { formatoDiaMes } from '../../lib/tiempo';
+import Foto from '../../components/ui/Foto.jsx';
 
 const POR_PAGINA = 10;
 
@@ -17,7 +18,7 @@ const Fila = ({ pedido }) => (
   <li>
     <Link to={`/cuenta/pedidos/${pedido._id}`} className="fila-pedido">
       <span className="fila-pedido__fotos">
-        {pedido.items.slice(0, 3).map((i) => (i.image ? <img key={i.product} src={i.image} alt="" width="76" height="76" loading="lazy" /> : <i key={i.product} />))}
+        {pedido.items.slice(0, 3).map((i) => (i.image ? <Foto key={i.product} src={i.image} ancho={76} loading="lazy" /> : <i key={i.product} />))}
       </span>
       <span className="fila-pedido__texto">
         <b>{tituloDe(pedido.items)}</b>
@@ -37,7 +38,7 @@ const Fila = ({ pedido }) => (
 
 const SinPedidos = () => (
   <div className="cuenta__vacio">
-    <img src="/img/productos/charola-de-germinacion-200-cavidades.webp" alt="" width="220" height="220" />
+    <Foto src="/img/productos/charola-de-germinacion-200-cavidades.webp" ancho={220} />
     <h2>Aún no has comprado</h2>
     <p>Cuando hagas un pedido, aquí verás en qué va.</p>
     <Link to="/catalog" className="boton">

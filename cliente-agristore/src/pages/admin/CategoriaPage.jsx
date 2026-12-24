@@ -17,6 +17,7 @@ import { useEliminarCategoria, useGuardarCategoria } from '../../consultas/admin
 import { useCategorias } from '../../consultas/categorias';
 import { toast } from '../../lib/avisos';
 import { MAXIMO_EN_INICIO } from '../../lib/categorias';
+import Foto from '../../components/ui/Foto.jsx';
 import { limpio } from '../../lib/correo';
 import { mensajeDeError } from '../../lib/formato';
 import { prepararFoto, subirFoto } from '../../lib/imagenes';
@@ -32,7 +33,7 @@ const VistaPrevia = ({ nombre, foto, guardada }) => (
     <div className="cuadro-categoria">
       <div>
         {foto && <img src={foto.url} alt="" style={estiloDeRecorte(calcularRecorte(foto))} />}
-        {!foto && guardada && <img src={guardada} alt="" className="cuadro-categoria__entera" />}
+        {!foto && guardada && <Foto src={guardada} ancho={326} alto={326} className="cuadro-categoria__entera" />}
         {!foto && !guardada && <Brote />}
       </div>
       <b>{nombre.trim() || 'Nombre'}</b>

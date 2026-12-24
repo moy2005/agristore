@@ -3,6 +3,7 @@ import Consultado from '../../components/info/Consultado.jsx';
 import { useInicio } from '../../consultas/admin';
 import { cambio, conMayuscula, mesCorto, mesLargo, mesMini, numero, pesos, pesosCortos } from '../../lib/reportes/textos';
 import { formatoDia } from '../../lib/tiempo';
+import Foto from '../../components/ui/Foto.jsx';
 import '../../estilos/inicio-admin.css';
 
 // Cómo va el mes contra el anterior a esta misma altura
@@ -125,7 +126,7 @@ const MasVendido = ({ productos }) => (
     <ol>
       {productos.map((p) => (
         <li key={p.id}>
-          {p.imagen ? <img src={p.imagen} alt="" loading="lazy" /> : <i />}
+          {p.imagen ? <Foto src={p.imagen} ancho={320} loading="lazy" /> : <i />}
           <b>
             {numero(p.piezas)} <small>{p.piezas === 1 ? 'pieza' : 'piezas'}</small>
           </b>

@@ -3,6 +3,7 @@ import { useOrden } from '../../hooks/useOrden';
 import { mensajeDeError } from '../../lib/formato';
 import { abrirFoto, prepararFoto, subirFoto, TIPOS } from '../../lib/imagenes';
 import Icono from '../ui/Icono.jsx';
+import Foto from '../ui/Foto.jsx';
 
 const MAXIMO = 10;
 
@@ -52,7 +53,7 @@ function Fotos({ fotos, alCambiar, alSubir }) {
         {ordenados.map((url, i) => (
           <li key={url} data-orden={url} data-arrastrando={arrastrando === url || undefined}>
             <button {...asa(url, `la foto ${i + 1}`)} className="fotos__asa">
-              <img src={url} alt="" width="148" height="148" draggable="false" />
+              <Foto src={url} ancho={148} draggable="false" />
             </button>
             {i === 0 && <em>Principal</em>}
             <button type="button" className="fotos__quitar" aria-label={`Quitar la foto ${i + 1}`} onClick={() => alCambiar((actuales) => actuales.filter((u) => u !== url))}>

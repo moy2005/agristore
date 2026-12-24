@@ -11,6 +11,7 @@ import { useProductos } from '../../consultas/productos';
 import { useFiltros } from '../../hooks/useFiltros';
 import { formatoPrecio } from '../../lib/formato';
 import { precioVigente } from '../../lib/precios';
+import Foto from '../../components/ui/Foto.jsx';
 
 function ProductosPage() {
   const { leer, pagina, hay, poner } = useFiltros();
@@ -63,7 +64,7 @@ function ProductosPage() {
           <Tabla tipo="productos" etiqueta="Productos" columnas={['', 'Nombre', 'Categoría', 'Precio', 'Existencias', '']}>
             {productos.map((p) => (
               <Fila key={p._id}>
-                <Celda de="foto">{p.images?.[0] ? <img src={p.images[0]} alt="" width="56" height="56" loading="lazy" /> : <i />}</Celda>
+                <Celda de="foto">{p.images?.[0] ? <Foto src={p.images[0]} ancho={56} loading="lazy" /> : <i />}</Celda>
                 <Celda de="nombre">
                   <Principal a={p._id}>{p.name}</Principal>
                 </Celda>

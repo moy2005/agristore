@@ -1,18 +1,19 @@
 import { Link } from 'react-router-dom';
-import { formatoPrecio } from '../../lib/formato';
+import { formatoPrecio, juntarMedida } from '../../lib/formato';
 import { precioVigente, rebaja } from '../../lib/precios';
 import BotonAgregar from './BotonAgregar.jsx';
+import Foto from '../ui/Foto.jsx';
 import '../../estilos/producto.css';
 
 const POCAS = 5;
 
-function TarjetaProducto({ producto, nivel: Titulo = 'h3' }) {
+function TarjetaProducto({ producto, nivel: Titulo = 'h3', sizes = '(max-width: 760px) 45vw, (max-width: 1500px) 260px, 21vw' }) {
   const { _id, name, price, offer, stock, images } = producto;
   return (
     <article className="tarjeta">
-      <div className="tarjeta__foto">{images?.[0] && <img src={images[0]} alt="" loading="lazy" width="900" height="900" />}</div>
+      <div className="tarjeta__foto">{images?.[0] && <Foto src={images[0]} ancho={900} sizes={sizes} loading="lazy" />}</div>
       <Titulo>
-        <Link to={`/products/${_id}`}>{name}</Link>
+        <Link to={`/products/${_id}`}>{juntarMedida(name)}</Link>
       </Titulo>
       {stock > 0 && stock <= POCAS && <p className="tarjeta__pocas">{stock === 1 ? 'Queda 1' : `Quedan ${stock}`}</p>}
       {offer && (

@@ -10,6 +10,7 @@ import { useCart } from '../../context/CartContext';
 import { toast } from '../../lib/avisos';
 import { limpio } from '../../lib/correo';
 import { formatoPrecio, mensajeDeError } from '../../lib/formato';
+import Foto from '../../components/ui/Foto.jsx';
 import '../../estilos/pago.css';
 
 // Mismas reglas que el servidor (direccionSchema en pedidos.schema.js)
@@ -63,7 +64,7 @@ const Lineas = ({ items }) => (
   <ul className="pago__lineas">
     {items.map((i) => (
       <li key={i._id}>
-        {i.image ? <img src={i.image} alt="" width="56" height="56" /> : <i />}
+        {i.image ? <Foto src={i.image} ancho={56} /> : <i />}
         <div>
           {i.name}
           <span>

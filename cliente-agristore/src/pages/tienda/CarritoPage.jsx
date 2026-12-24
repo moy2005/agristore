@@ -7,6 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { cerrarGrupo, toast } from '../../lib/avisos';
 import { ENVIO_GRATIS_DESDE, formatoPrecio } from '../../lib/formato';
+import Foto from '../../components/ui/Foto.jsx';
 import '../../estilos/carrito.css';
 
 const POCAS = 5;
@@ -86,7 +87,7 @@ function CarritoPage() {
   if (items.length === 0) {
     return (
       <section className="carrito carrito--vacio">
-        <img src="/img/productos/charola-de-germinacion-200-cavidades.webp" alt="" width="900" height="900" />
+        <Foto src="/img/productos/charola-de-germinacion-200-cavidades.webp" ancho={900} sizes="(max-width: 760px) 92vw, 520px" />
         <div>
           {avisoDeCambios}
           <h1 className="titulo">Tu carrito está vacío</h1>
@@ -107,7 +108,7 @@ function CarritoPage() {
         <ul className="carrito__lista">
           {items.map((item, i) => (
             <li key={item._id}>
-              {item.image ? <img src={item.image} alt="" width="112" height="112" /> : <span className="carrito__sin-foto" />}
+              {item.image ? <Foto src={item.image} ancho={112} /> : <span className="carrito__sin-foto" />}
               <div className="carrito__nombre">
                 <h2>
                   <Link to={`/products/${item._id}`}>{item.name}</Link>

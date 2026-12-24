@@ -19,6 +19,7 @@ import { toast } from '../../lib/avisos';
 import { limpio } from '../../lib/correo';
 import { formatoPrecio, mensajeDeError } from '../../lib/formato';
 import { diaDe, finDelDia, leerPrecio, rebaja } from '../../lib/precios';
+import Foto from '../../components/ui/Foto.jsx';
 import '../../estilos/producto.css';
 
 const MAXIMO_DATOS = 15;
@@ -56,7 +57,7 @@ function VistaPrevia({ control }) {
     <aside className="vista-previa">
       <h2>Así se verá en el catálogo</h2>
       <div className="tarjeta">
-        <div className="tarjeta__foto">{images[0] && <img src={images[0]} alt="" width="900" height="900" />}</div>
+        <div className="tarjeta__foto">{images[0] && <Foto src={images[0]} ancho={900} sizes="320px" />}</div>
         <h3>{name.trim() || 'Nombre del producto'}</h3>
         {stock !== '' && quedan > 0 && quedan <= POCAS && <p className="tarjeta__pocas">{quedan === 1 ? 'Queda 1' : `Quedan ${quedan}`}</p>}
         {oferta && (

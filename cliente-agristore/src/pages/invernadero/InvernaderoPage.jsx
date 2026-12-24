@@ -4,6 +4,7 @@ import { useCategorias } from '../../consultas/categorias';
 import { ENVIO_GRATIS_DESDE, formatoPrecio } from '../../lib/formato';
 import { precioVigente } from '../../lib/precios';
 import EscenaControl from './EscenaControl.jsx';
+import Foto from '../../components/ui/Foto.jsx';
 import '../../estilos/invernadero.css';
 
 // Piezas de la foto, con su lugar en ella
@@ -145,7 +146,7 @@ function InvernaderoPage() {
 
       {ampliaciones.length > 0 && (
         <section className="ampliar">
-          <img src="/img/categorias/kits-iot.webp" alt="" loading="lazy" width="900" height="900" />
+          <Foto src="/img/categorias/kits-iot.webp" ancho={900} sizes="(max-width: 760px) 92vw, 46vw" loading="lazy" />
           <div>
             <h2 className="titulo">Amplíalo cuando lo necesites</h2>
             <ul>

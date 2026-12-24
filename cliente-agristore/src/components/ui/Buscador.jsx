@@ -4,6 +4,7 @@ import { getProductsRequest } from '../../api/products';
 import { formatoPrecio } from '../../lib/formato';
 import { precioVigente } from '../../lib/precios';
 import Icono from './Icono.jsx';
+import Foto from './Foto.jsx';
 import '../../estilos/buscador.css';
 
 const ESPERA_MS = 180;
@@ -121,7 +122,7 @@ function Buscador({ variante = 'cabecera', inicial = '', alNavegar }) {
                 onPointerDown={(e) => e.preventDefault()}
                 onClick={() => irA(`/products/${p._id}`)}
               >
-                {p.images?.[0] ? <img src={p.images[0]} alt="" width="52" height="52" /> : <span className="buscador__sin-foto" />}
+                {p.images?.[0] ? <Foto src={p.images[0]} ancho={52} /> : <span className="buscador__sin-foto" />}
                 <span>{p.name}</span>
                 <span className="precio">{formatoPrecio(precioVigente(p))}</span>
               </li>
