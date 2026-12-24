@@ -259,7 +259,7 @@ Diseño aprobado el 2026-12-22. Se construye e integra por partes:
 | B | Tienda: catálogo con filtros, producto con reseñas, ofertas con fecha y carrito, con TanStack Query. Cliente HTTP y avisos propios en lugar de axios y react-toastify: JavaScript inicial de 155 a 133 kB (gzip) | ✅ |
 | C | Entrar, crear cuenta y recuperar contraseña con escenas animadas. Se retiró la palabra secreta: la recuperación solo es por correo, con enlace de un solo uso | ✅ |
 | D | Nosotros, Contacto, Ubicación, Preguntas y Políticas. El mapa usa OpenStreetMap con los colores de la tienda y sin clave; los textos iniciales se cargan con el seed y se editan en el panel | ✅ |
-| E | Cuenta del cliente y panel del invernadero | Pendiente |
+| E | Cuenta del cliente: pedidos con seguimiento, datos (cambiar el correo pide la contraseña) y finalizar compra. Panel del invernadero que confirma cada cambio con lo que reporta el equipo, gráficas de 24 horas, historial y ajustes | ✅ |
 | F | Administración: productos, categorías con imagen, ofertas, usuarios | Pendiente |
 | G | Inicio del administrador y reportes, con exportación a PDF y Excel | Pendiente |
 | H | Limpieza, `DESIGN.md` y revisión final | Pendiente |
