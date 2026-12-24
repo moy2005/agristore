@@ -1,0 +1,32 @@
+.segmento {
+  display: inline-flex;
+  flex: none;
+  padding: 4px;
+  border-radius: 14px;
+  background: #dbe8dd;
+}
+
+.segmento button {
+  min-width: 84px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: #38503f;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.segmento [aria-pressed='true'] {
+  background: #fff;
+  color: var(--bosque);
+  box-shadow: 0 1px 4px rgb(15 61 42 / 20%);
+}
+
+@media (hover: hover) {
+  .segmento [aria-pressed='false']:hover {
+    color: var(--bosque);
+    background: rgb(255 255 255 / 45%);
+  }
+}
