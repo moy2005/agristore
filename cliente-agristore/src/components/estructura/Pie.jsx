@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { useCategories } from '../../context/CategoryContext';
+import { useCategorias } from '../../consultas/categorias';
 import { categoriasDeInicio } from '../../lib/categorias';
 import { usePausa } from '../../lib/movimiento';
 import Logo from '../marca/Logo.jsx';
@@ -35,10 +35,10 @@ const Columna = ({ titulo, enlaces, doble }) => (
 
 function Pie() {
   const { user } = useAuth();
-  const { categories } = useCategories();
+  const { categorias } = useCategorias();
   const [pausa, alternarPausa] = usePausa();
   const tienda = [
-    ...categoriasDeInicio(categories).map((c) => ({ a: `/catalog?category=${c._id}`, texto: c.name })),
+    ...categoriasDeInicio(categorias).map((c) => ({ a: `/catalog?category=${c._id}`, texto: c.name })),
     { a: '/offers', texto: 'Ofertas' },
     { a: '/catalog', texto: 'Todo el catálogo' },
   ];

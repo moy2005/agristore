@@ -3,7 +3,7 @@ import Movimientos from '../../components/dispositivos/Movimientos.jsx';
 import Consultado from '../../components/info/Consultado.jsx';
 import { EquipoNoEsta } from '../../components/info/NoEsta.jsx';
 import Migas from '../../components/ui/Migas.jsx';
-import { useDispositivo, useHistorial } from '../../consultas/dispositivos';
+import { useDispositivo, useHistorial, useListaDeEquipos } from '../../consultas/dispositivos';
 import { ACCIONES } from '../../lib/invernadero/equipo';
 import { inicioDelDia, tituloDelDia } from '../../lib/tiempo';
 import '../../estilos/cuenta-suelta.css';
@@ -34,6 +34,7 @@ function HistorialPage() {
   const [params] = useSearchParams();
   const accion = params.get('accion') in ACCIONES ? params.get('accion') : undefined;
   const { data: dispositivo } = useDispositivo(macAddress);
+  const lista = useListaDeEquipos();
   const { data, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useHistorial(macAddress, accion);
   if (dispositivo === null) {
     return (
@@ -47,7 +48,7 @@ function HistorialPage() {
 
   return (
     <section className="cuenta-suelta">
-      <Migas pasos={[['Mis dispositivos', '/cuenta/dispositivos'], [dispositivo?.name ?? 'Panel', `/cuenta/dispositivos/${encodeURIComponent(macAddress)}`], ['Historial']]} />
+      <Migas pasos={[lista, [dispositivo?.name ?? 'Panel', `${lista[1]}/${encodeURIComponent(macAddress)}`], ['Historial']]} />
       <h1>Historial</h1>
       <nav className="historial__filtros" aria-label="Filtrar movimientos">
         {FILTROS.map(([clave, texto]) => (
@@ -58,8 +59,8 @@ function HistorialPage() {
       </nav>
       <div className="historial">
         <Consultado consulta={{ data: movimientos, error, refetch }} vacio="Todavía no hay movimientos. Aquí verás cada vez que se mueva la ventana, el riego o el ventilador.">
-          {(lista) =>
-            porDia(lista).map(([dia, delDia], i, dias) => (
+          {(todos) =>
+            porDia(todos).map(([dia, delDia], i, dias) => (
               <section key={dia}>
                 <header>
                   <h2>{tituloDelDia(dia)}</h2>

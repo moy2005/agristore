@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
-import { useGenerarClave, useQuitarDispositivo, useRenombrar } from '../../consultas/dispositivos';
+import { Link, useNavigate } from 'react-router-dom';
+import { useGenerarClave, useListaDeEquipos, useQuitarDispositivo, useRenombrar } from '../../consultas/dispositivos';
 import { toast } from '../../lib/avisos';
 import { mensajeDeError } from '../../lib/formato';
 import { REGLAS_NOMBRE_DE_EQUIPO } from '../../lib/reglas';
@@ -51,7 +51,9 @@ function Ajustes({ dispositivo }) {
   const { mutateAsync: generar } = useGenerarClave(dispositivo._id);
   const { mutateAsync: quitar } = useQuitarDispositivo(dispositivo._id);
   const cerrar = () => setAbierto(null);
-  const { name, macAddress, hasKey, keyPrefix } = dispositivo;
+  const { name, macAddress, hasKey, keyPrefix, user: dueno } = dispositivo;
+  const [, lista] = useListaDeEquipos();
+  const deAdmin = lista.startsWith('/admin');
 
   return (
     <div className="ajustes">
@@ -68,6 +70,17 @@ function Ajustes({ dispositivo }) {
           <dt>Código (MAC)</dt>
           <dd>{macAddress}</dd>
         </div>
+        {deAdmin && (
+          <div>
+            <dt>Dueño</dt>
+            <dd>{dueno ? `${dueno.realName} ${dueno.lastName}` : 'Sin dueño'}</dd>
+            {dueno && (
+              <Link to={`/admin/usuarios/${dueno._id}`} className="enlace">
+                Ver cuenta
+              </Link>
+            )}
+          </div>
+        )}
         <div>
           <dt>Clave del equipo</dt>
           <dd>{hasKey ? `${keyPrefix}…` : 'Sin clave'}</dd>
@@ -76,10 +89,10 @@ function Ajustes({ dispositivo }) {
           </button>
         </div>
         <div>
-          <dt>Quitar de tu cuenta</dt>
-          <dd>Dejarás de verlo y de controlarlo</dd>
-          <button type="button" className="enlace enlace--peligro" aria-label="Quitar equipo de tu cuenta" onClick={() => setAbierto('quitar')}>
-            Quitar
+          <dt>{deAdmin ? 'Eliminar equipo' : 'Quitar de tu cuenta'}</dt>
+          <dd>{deAdmin ? 'Su dueño dejará de verlo y de controlarlo' : 'Dejarás de verlo y de controlarlo'}</dd>
+          <button type="button" className="enlace enlace--peligro" aria-label={deAdmin ? 'Eliminar equipo' : 'Quitar equipo de tu cuenta'} onClick={() => setAbierto('quitar')}>
+            {deAdmin ? 'Eliminar' : 'Quitar'}
           </button>
         </div>
       </dl>
@@ -103,16 +116,16 @@ function Ajustes({ dispositivo }) {
       {clave && <DialogoClave nombre={name} clave={clave} alCerrar={() => setClave(null)} />}
       {abierto === 'quitar' && (
         <Confirmar
-          titulo={`¿Quitar ${name}?`}
-          texto="Dejarás de verlo y de controlarlo. También se borran sus lecturas y su historial, y no se pueden recuperar."
-          si="Quitar equipo"
-          haciendo="Quitando…"
+          titulo={`¿${deAdmin ? 'Eliminar' : 'Quitar'} ${name}?`}
+          texto={`${deAdmin ? 'Su dueño dejará de verlo y de controlarlo.' : 'Dejarás de verlo y de controlarlo.'} También se borran sus lecturas y su historial, y no se pueden recuperar.`}
+          si={deAdmin ? 'Eliminar equipo' : 'Quitar equipo'}
+          haciendo={deAdmin ? 'Eliminando…' : 'Quitando…'}
           peligro
           alCerrar={cerrar}
           alConfirmar={async () => {
             await quitar();
-            toast.success(`${name} ya no está en tu cuenta`);
-            navigate('/cuenta/dispositivos', { replace: true });
+            toast.success(deAdmin ? `${name} se eliminó` : `${name} ya no está en tu cuenta`);
+            navigate(lista, { replace: true });
           }}
         />
       )}

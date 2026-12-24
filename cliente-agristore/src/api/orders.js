@@ -6,6 +6,6 @@ export const getOrderRequest = (id, opciones) => api.get(`/orders/${id}`, opcion
 export const cancelOrderRequest = (id) => api.post(`/orders/${id}/cancel`);
 
 // Administración
-export const getOrdersRequest = (params) => api.get('/orders', { params });
+export const getOrdersRequest = (params, opciones) => api.get('/orders', { ...opciones, params });
 export const updateOrderStatusRequest = (id, estado, nota) => api.patch(`/orders/${id}/status`, { estado, ...(nota && { nota }) });
 export const getSummaryRequest = (params) => api.get('/reports/summary', { params });

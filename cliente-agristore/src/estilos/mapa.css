@@ -1,0 +1,73 @@
+/* Controles y marcador del mapa: página Ubicación y administración */
+:is(.ubicacion, .mapa-elegir) .maplibregl-canvas:focus-visible {
+  outline: 3px solid var(--accion);
+  outline-offset: -3px;
+}
+
+:is(.ubicacion, .mapa-elegir) .maplibregl-ctrl-attrib {
+  color: #35543f;
+  font-size: 13px;
+}
+
+:is(.ubicacion, .mapa-elegir) .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+
+:is(.ubicacion, .mapa-elegir) .maplibregl-ctrl-top-right .maplibregl-ctrl {
+  margin: 20px 20px 0 0;
+}
+
+:is(.ubicacion, .mapa-elegir) .maplibregl-ctrl-group {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+:is(.ubicacion, .mapa-elegir) .maplibregl-ctrl-group button {
+  width: 44px;
+  height: 44px;
+}
+
+:is(.ubicacion, .mapa-elegir) .maplibregl-cooperative-gesture-screen {
+  background: rgb(15 61 42 / 62%);
+  font: 600 20px/1.3 var(--texto);
+}
+
+.marcador svg {
+  display: block;
+  filter: drop-shadow(0 10px 8px rgb(15 61 42 / 33%));
+}
+
+.marcador:focus-visible {
+  border-radius: 10px;
+  outline: 3px solid var(--accion);
+  outline-offset: 3px;
+}
+
+.mapa-elegir {
+  height: 432px;
+  border-radius: 20px;
+  background: #dfeade;
+  overflow: hidden;
+}
+
+.mapa-elegir.maplibregl-map {
+  font: 16px/1.4 var(--texto);
+}
+
+.mapa-elegir .marcador {
+  cursor: grab;
+}
+
+.mapa-elegir .marcador:active {
+  cursor: grabbing;
+}
+
+.mapa-elegir .maplibregl-ctrl-top-right .maplibregl-ctrl {
+  margin: 14px 14px 0 0;
+}
+
+@media (max-width: 860px) {
+  .mapa-elegir {
+    height: 300px;
+  }
+}

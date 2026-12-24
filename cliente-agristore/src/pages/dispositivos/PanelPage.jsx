@@ -7,7 +7,7 @@ import Movimientos from '../../components/dispositivos/Movimientos.jsx';
 import Consultado from '../../components/info/Consultado.jsx';
 import { EquipoNoEsta } from '../../components/info/NoEsta.jsx';
 import Migas from '../../components/ui/Migas.jsx';
-import { useDispositivo, useEstado, useGrafica, useMovimientosDesde } from '../../consultas/dispositivos';
+import { useDispositivo, useEstado, useGrafica, useListaDeEquipos, useMovimientosDesde } from '../../consultas/dispositivos';
 import { useAhora } from '../../hooks/useAhora';
 import { useControles } from '../../hooks/useControles';
 import { antiguedad, enLinea, MEDIDAS } from '../../lib/invernadero/equipo';
@@ -20,7 +20,7 @@ const ULTIMOS = 5;
 
 // El invernadero queda en el hueco entre el título y los controles; en el celular, al centro
 const vista = (W, H) => {
-  if (W <= 900) return { VX: W / 2 + 8, HO: H * 0.61, FO: Math.min(H * 0.59, W * 0.5) };
+  if (window.innerWidth <= 900) return { VX: W / 2 + 8, HO: H * 0.61, FO: Math.min(H * 0.59, W * 0.5) };
   const FO = Math.min(H * 0.7, 450);
   const controles = W - Math.max(20, Math.min(64, W * 0.0445)) - 380;
   return { VX: Math.min(W * 0.486, controles - FO * 0.52 - 16), HO: H * 0.578, FO };
@@ -115,6 +115,7 @@ function Panel({ dispositivo }) {
   const ahora = useAhora(1000);
   const conectado = enLinea(estado, ahora);
   const controles = useControles(mac, estado);
+  const lista = useListaDeEquipos();
 
   return (
     <>
@@ -122,7 +123,7 @@ function Panel({ dispositivo }) {
         <EscenaEquipo key={estado ? 'con-datos' : 'sin-datos'} controles={controles.mostrado} conectado={conectado} vista={vista} />
         <div className="panel__velo" />
         <div className="panel__texto">
-          <Migas pasos={[['Mis dispositivos', '/cuenta/dispositivos'], ['Panel']]} />
+          <Migas pasos={[lista, ['Panel']]} />
           <h1>{dispositivo.name}</h1>
           <Conexion estado={estado} sinRed={sinRed} ahora={ahora} />
         </div>
@@ -142,11 +143,12 @@ function Panel({ dispositivo }) {
 function PanelPage() {
   const { macAddress } = useParams();
   const { data: dispositivo, error, refetch } = useDispositivo(macAddress);
+  const lista = useListaDeEquipos();
 
   if (dispositivo) return <Panel key={macAddress} dispositivo={dispositivo} />;
   return (
     <section className="cuenta-suelta">
-      <Migas pasos={[['Mis dispositivos', '/cuenta/dispositivos'], ['Panel']]} />
+      <Migas pasos={[lista, ['Panel']]} />
       {dispositivo === null ? (
         <EquipoNoEsta />
       ) : (

@@ -7,6 +7,15 @@ import { z } from 'zod';
 import { authRequired } from '../middlewares/auth.middleware.js';
 import { requireAdmin } from '../middlewares/role.middleware.js';
 import { validateSchema } from '../middlewares/validate.middleware.js';
+import { objectIdRule } from './paginacion.js';
+
+const ordenSchema = z.object({
+    ids: z
+        .array(objectIdRule(), { error: 'Envía la lista en su nuevo orden' })
+        .min(1)
+        .max(300)
+        .refine((ids) => new Set(ids).size === ids.length, { message: 'Hay un elemento repetido' }),
+});
 
 export const crearRutasEmpresa = ({ ruta, Modelo, nombre, crearSchema, conAutor = true }) => {
     const noEncontrado = (res) => res.status(404).json({ message: `${nombre} no encontrada`, code: 'NOT_FOUND' });
@@ -15,6 +24,8 @@ export const crearRutasEmpresa = ({ ruta, Modelo, nombre, crearSchema, conAutor 
     const EN_ORDEN = { orden: 1, createdAt: 1 };
     // Todos estos contenidos pueden activarse o desactivarse con { estado }
     const conEstado = (schema) => schema.extend({ estado: z.boolean({ error: 'El estado debe ser verdadero o falso' }).optional() });
+
+    const seOrdena = Boolean(Modelo.schema.path('orden'));
 
     const router = Router();
     const admin = [authRequired, requireAdmin];
@@ -35,9 +46,22 @@ export const crearRutasEmpresa = ({ ruta, Modelo, nombre, crearSchema, conAutor 
     });
 
     router.post(ruta, ...admin, validateSchema(conEstado(crearSchema)), async (req, res) => {
-        const doc = await Modelo.create({ ...req.body, ...(conAutor && { user: req.user.id }) });
+        // Sin un lugar indicado, lo nuevo entra al final
+        const ultimo = seOrdena && req.body.orden === undefined ? await Modelo.findOne().sort({ orden: -1 }).select('orden').lean() : null;
+        const doc = await Modelo.create({ ...(ultimo && { orden: ultimo.orden + 1 }), ...req.body, ...(conAutor && { user: req.user.id }) });
         res.status(201).json(doc);
     });
+
+    // Recibe los ids en su nuevo orden
+    if (seOrdena) {
+        router.patch(`${ruta}/orden`, ...admin, validateSchema(ordenSchema), async (req, res) => {
+            const { matchedCount } = await Modelo.bulkWrite(
+                req.body.ids.map((id, i) => ({ updateOne: { filter: { _id: id }, update: { $set: { orden: i + 1 } } } })),
+            );
+            if (matchedCount < req.body.ids.length) return noEncontrado(res);
+            res.sendStatus(204);
+        });
+    }
 
     router.put(`${ruta}/:id`, ...admin, validateSchema(conEstado(crearSchema.partial())), async (req, res) => {
         const doc = await Modelo.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after', runValidators: true });

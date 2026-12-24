@@ -6,7 +6,7 @@ import '../../estilos/info.css';
 function Consultado({ consulta, vacio, children }) {
   const { data, error, refetch } = consulta;
 
-  if (data) return data.length ? children(data) : <p className="consultado">{vacio}</p>;
+  if (data) return data.length === 0 ? <p className="consultado">{vacio}</p> : children(data);
   if (error) {
     return (
       <div className="consultado" role="alert">

@@ -82,7 +82,7 @@ function ReportsPage() {
                                     <tr key={p._id}>
                                         <td>{p.name}</td>
                                         <td className={p.stock === 0 ? 'tienda-agotado' : undefined}>{p.stock === 0 ? 'Agotado' : p.stock}</td>
-                                        <td><Link to={`/admin/productos/${p._id}/editar`}>Editar</Link></td>
+                                        <td><Link to={`/admin/productos/${p._id}`}>Editar</Link></td>
                                     </tr>
                                 ))}
                             </tbody>

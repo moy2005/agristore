@@ -6,6 +6,8 @@ import api from './http';
 const mac = (macAddress) => encodeURIComponent(macAddress);
 
 export const getDispositivosUsuarioRequest = (userId, opciones) => api.get(`/usuarios/${userId}/dispositivos`, opciones);
+// Administración: los de todas las cuentas
+export const getDispositivosRequest = (opciones) => api.get('/dispositivos', opciones);
 export const crearDispositivoRequest = (dispositivo) => api.post('/dispositivos', dispositivo);
 export const cambiarDispositivoRequest = (id, cambios) => api.put(`/dispositivos/${id}`, cambios);
 export const quitarDispositivoRequest = (id) => api.delete(`/dispositivos/${id}`);

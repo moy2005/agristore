@@ -6,6 +6,10 @@ const HORA = 60 * MIN;
 const soloHora = new Intl.DateTimeFormat('es-MX', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const soloDia = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'long' });
 
+const mesYAnio = new Intl.DateTimeFormat('es-MX', { month: 'long', year: 'numeric' });
+// «noviembre de 2026»
+export const formatoMes = (fecha) => mesYAnio.format(new Date(fecha));
+
 export const inicioDelDia = (fecha = new Date()) => new Date(new Date(fecha).setHours(0, 0, 0, 0));
 
 // 0 si es hoy, 1 si fue ayer… (se redondea porque un día con cambio de horario no dura 24 h)
@@ -46,6 +50,9 @@ export const momento = (fecha) => {
   if (dias === 0) return `las ${formatoHora(fecha)}`;
   return dias === 1 ? `ayer a las ${formatoHora(fecha)}` : `el ${formatoDiaMes(fecha)}`;
 };
+
+// Igual, sin la hora: «desde hace 14 minutos», «desde ayer», «desde el 3 de diciembre»
+export const desdeCuandoCorto = (ms) => desdeCuando(ms).replace(/ a las \S+$/, '');
 
 // «desde hace 14 minutos», «desde ayer a las 18:10»
 export const desdeCuando = (ms) => (ms < HORA ? `desde hace ${duracion(ms)}` : `desde ${momento(Date.now() - ms)}`);

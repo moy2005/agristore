@@ -4,6 +4,7 @@ import MapaTienda from '../../components/info/MapaTienda.jsx';
 import { useContenido } from '../../consultas/contenido';
 import FotoViva from '../../lib/escena/FotoViva.jsx';
 import { mensajeDeError } from '../../lib/formato';
+import '../../estilos/mapa.css';
 import '../../estilos/ubicacion.css';
 
 const encuadre = (W, H) => ({ an: Math.max(1.06, (2 * H) / W), y: 1.03, fza: 0.62 });

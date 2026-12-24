@@ -34,5 +34,10 @@ export const MQTT_PASSWORD = process.env.MQTT_PASSWORD || ''; // vacío si el br
 // Cloudflare Turnstile (anti-bots en formularios públicos). Obligatoria en producción.
 export const TURNSTILE_SECRET_KEY = process.env.TURNSTILE_SECRET_KEY || '';
 
+// Cloudinary guarda las fotos que se suben desde el panel. Sin las tres variables, la tienda funciona igual
+// y el panel avisa que aún no se pueden subir fotos.
+const { CLOUDINARY_CLOUD_NAME: nube, CLOUDINARY_API_KEY: clave, CLOUDINARY_API_SECRET: secreto } = process.env;
+export const CLOUDINARY = nube && clave && secreto ? { nube, clave, secreto } : null;
+
 // IoT: con true, el API rechaza telemetría sin cabecera X-Device-Key (activar cuando todo el firmware la envíe)
 export const IOT_REQUIRE_DEVICE_KEY = process.env.IOT_REQUIRE_DEVICE_KEY === 'true';

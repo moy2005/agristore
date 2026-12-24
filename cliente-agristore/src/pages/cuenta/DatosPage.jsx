@@ -52,7 +52,7 @@ function Datos() {
         etiqueta="Correo electrónico"
         type="email"
         autoComplete="email"
-        ayuda="Con este correo entras y te avisamos de tus pedidos."
+        ayuda={user.role === 'admin' ? 'Con este correo entras.' : 'Con este correo entras y te avisamos de tus pedidos.'}
         error={errors.email?.message}
         {...register('email', REGLAS_CORREO)}
       />

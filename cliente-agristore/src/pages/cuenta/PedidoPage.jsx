@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
+import { EntregaDePedido, ProductosDePedido } from '../../components/cuenta/PartesDePedido.jsx';
 import Seguimiento from '../../components/cuenta/Seguimiento.jsx';
 import Consultado from '../../components/info/Consultado.jsx';
 import { PedidoNoEsta } from '../../components/info/NoEsta.jsx';
@@ -9,7 +10,7 @@ import Migas from '../../components/ui/Migas.jsx';
 import { useCancelarPedido, usePedido } from '../../consultas/pedidos';
 import { useAuth } from '../../context/AuthContext';
 import { toast } from '../../lib/avisos';
-import { formatoFecha, formatoPrecio } from '../../lib/formato';
+import { formatoFecha } from '../../lib/formato';
 import { formatoDiaHora } from '../../lib/tiempo';
 import '../../estilos/cuenta-suelta.css';
 import '../../estilos/pedido.css';
@@ -20,47 +21,6 @@ const TITULOS = {
   entregado: 'Entregamos tu pedido',
   cancelado: 'Este pedido se canceló',
 };
-
-const Productos = ({ items }) => (
-  <>
-    <h2>Productos</h2>
-    <ul className="pedido__productos">
-      {items.map((i) => (
-        <li key={i.product}>
-          {i.image ? <img src={i.image} alt="" width="84" height="84" loading="lazy" /> : <i />}
-          <div>
-            <h3>
-              <Link to={`/products/${i.product}`}>{i.name}</Link>
-            </h3>
-            <p>
-              {i.quantity} × {formatoPrecio(i.unitPrice)}
-            </p>
-          </div>
-          <span className="precio">{formatoPrecio(i.subtotal)}</span>
-        </li>
-      ))}
-    </ul>
-  </>
-);
-
-const Entrega = ({ direccion: d }) => (
-  <>
-    <h2>Entrega</h2>
-    <address>
-      <b>{d.nombre}</b>, {d.telefono}
-      <br />
-      {[d.calle, d.colonia].filter(Boolean).join(', ')}
-      <br />
-      {d.cp} {d.ciudad}, {d.estado}
-      {d.referencias && (
-        <>
-          <br />
-          Referencias: {d.referencias}
-        </>
-      )}
-    </address>
-  </>
-);
 
 // Lo que se puede hacer según el estado: cancelar solo antes del envío
 function Acciones({ pedido }) {
@@ -108,8 +68,8 @@ function Acciones({ pedido }) {
 const Detalle = ({ pedido }) => (
   <div className="pedido__columnas">
     <div>
-      <Productos items={pedido.items} />
-      <Entrega direccion={pedido.direccion} />
+      <ProductosDePedido items={pedido.items} />
+      <EntregaDePedido direccion={pedido.direccion} />
     </div>
     <Resumen subtotal={pedido.subtotal} envio={pedido.envio} total={pedido.total}>
       {pedido.pago?.referencia && <p>Pago simulado, referencia {pedido.pago.referencia}.</p>}
