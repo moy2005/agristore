@@ -42,7 +42,7 @@ erDiagram
 | `sesiones` | `tokenHash` único, `user`, `familia`, `expiresAt` TTL | Renovar, revocar y borrar al expirar |
 | `products` | texto `name` (peso 5) + `description`, en español | `GET /products?q=` |
 | `products` | `{ category, price }`, `price`, `createdAt`, `stock` | Filtros y orden del catálogo, y productos por agotarse |
-| `pedidos` | `numero` único, `{ user, createdAt }`, `{ estado, createdAt }`, `items.product` | Mis pedidos, panel por estado y reportes |
+| `pedidos` | `numero` único, `{ user, createdAt }`, `{ estado, createdAt }`, `createdAt`, `items.product` | Mis pedidos, panel por estado y reportes por periodo |
 | `mensajes` | `createdAt` (orden) y TTL de 1 año | Bandeja de contacto |
 | `categories` | `name` único | Evitar duplicados |
 | `dispositivos` | `macAddress` único, `keyHash` único disperso | Registro y autenticación del ESP32 |
