@@ -64,7 +64,7 @@ Los índices se declaran en los modelos. `npm run db:check` compara los declarad
 
 ## Fotos
 
-Las fotos de productos y categorías viven en Cloudinary; en la base solo está su dirección.
+Las fotos de productos y categorías viven en Cloudinary; en la base solo está su dirección. Se guardan en `agristore/productos` y `agristore/categorias`: Cloudinary crea las carpetas con la primera foto de cada una.
 
 1. El navegador recorta la foto, la reduce a 1600 px como máximo y la convierte a WebP. Así también se pierden sus datos ocultos, como el lugar donde se tomó.
 2. Pide un permiso con `POST /images/permission` (solo administradores, `carpeta`: `productos` o `categorias`).

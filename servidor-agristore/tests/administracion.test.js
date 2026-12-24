@@ -180,11 +180,13 @@ describe('subida de fotos', () => {
         const { url, campos } = crearPermiso(cuenta, 'categorias', ahora);
         assert.equal(url, 'https://api.cloudinary.com/v1_1/tienda/image/upload');
         assert.match(campos.public_id, /^agristore\/categorias\/[\da-f-]{36}$/);
+        assert.equal(campos.asset_folder, 'agristore/categorias');
+        assert.equal(crearPermiso(cuenta, 'productos', ahora).campos.asset_folder, 'agristore/productos');
         assert.equal(campos.overwrite, 'false');
         assert.equal(campos.timestamp, String(ahora / 1000));
         assert.ok(!JSON.stringify(campos).includes(cuenta.secreto));
         const { signature, api_key: _clave, ...firmados } = campos;
-        const texto = `allowed_formats=${firmados.allowed_formats}&overwrite=false&public_id=${firmados.public_id}&timestamp=${firmados.timestamp}${cuenta.secreto}`;
+        const texto = `allowed_formats=${firmados.allowed_formats}&asset_folder=agristore/categorias&overwrite=false&public_id=${firmados.public_id}&timestamp=${firmados.timestamp}${cuenta.secreto}`;
         assert.equal(signature, crypto.createHash('sha1').update(texto).digest('hex'));
         assert.notEqual(campos.public_id, crearPermiso(cuenta, 'categorias', ahora).campos.public_id);
     });
