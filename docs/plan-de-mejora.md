@@ -17,6 +17,7 @@
 | 5 MongoDB | ✅ | `db:check` (índices, tamaño frente a M0), respaldo y restauración, índices del catálogo y del historial, validación en modelos y rutas, listados con filtros y paginación opcional (`X-Total-Count`), compras en transacción con precio del servidor, una reseña por cliente sin datos personales y `docs/base-de-datos.md`. El módulo `empresa` ya se unificó en la fase 2. **Pedidos con carrito:** en la fase 6 |
 | 6 Tienda | ✅ | `npm run seed` (12 categorías y 63 productos con ficha técnica), carrito persistente, pago simulado, pedidos en transacción (precio y envío del servidor), Mis pedidos, gestión de pedidos con estados e historial, cancelación que devuelve el stock, reportes (ingresos por mes, más vendidos, stock bajo), contacto propio con Turnstile y campo trampa, y bandeja de mensajes. Los pedidos reemplazan la compra individual. **Imágenes:** propias por producto y por categoría en `/img/productos` e `/img/categorias` (WebP, servidas por la CDN de Netlify); las nuevas se cargan desde el panel |
 | 7 Frontend | ✅ | Sesión en cookies httpOnly con renovación rotativa y revocación (sin `localStorage` ni `express-session`), errores `{ message, code }` en todo el API, React 19 y Vite 8, rutas `/cuenta/*` y `/admin/*` con carga diferida, páginas 404, de error y sin acceso, un solo cliente HTTP, contextos CRUD con una fábrica común, 9 dependencias menos, sin CDN y lint en cero. **Pasa a la fase 8:** TanStack Query, formularios con esquemas zod compartidos y carpetas por *feature* (cada página se rehace ahí, así no se reescribe dos veces); alta de usuarios desde el panel; quitar `react-toastify` y unificar los iconos con el sistema de diseño |
+| 8 Rediseño | ✅ | Identidad propia, 63 productos con foto, todas las páginas públicas, la cuenta, el panel del invernadero y la administración, en ocho partes (detalle más abajo). Guía en `cliente-agristore/DESIGN.md` |
 
 ### Rendimiento: se revisa en cada fase
 
@@ -24,7 +25,8 @@ La velocidad no se deja para el final. Cada fase que toca el cliente mide antes 
 
 | Qué | Límite | Hoy |
 |---|---|---|
-| JavaScript inicial (gzip) | 160 kB; meta de la fase 8: 120 kB | 155 kB |
+| JavaScript inicial (gzip) | 160 kB; meta de la fase 8: 120 kB | 122 kB |
+| Fotos del catálogo en celular | Solo el tamaño que se ve | 12 productos: de 51 a 113 kB según la pantalla (antes, 169 kB siempre) |
 | Respuesta al pulsar un botón | Inmediata: el botón dice qué está haciendo | Acceso, registro, recuperación y contacto |
 | Datos por página | Solo lo que se muestra | Portada y menú corregidos |
 
@@ -262,7 +264,7 @@ Diseño aprobado el 2026-12-22. Se construye e integra por partes:
 | E | Cuenta del cliente: pedidos con seguimiento, datos (cambiar el correo pide la contraseña) y finalizar compra. Panel del invernadero que confirma cada cambio con lo que reporta el equipo, gráficas de 24 horas, historial y ajustes | ✅ |
 | F | Administración con menú propio: pedidos, productos con fotos y ofertas, categorías con imagen y orden, usuarios, dispositivos, mensajes y contenido (incluida la ubicación con marcador). Las fotos se recortan y comprimen en el navegador y suben directo a Cloudinary con permiso firmado. Se retiraron el panel anterior y sus contextos | ✅ |
 | G | Inicio del administrador con lo más importante en grande y reportes de ventas, productos, clientes e inventario por año o últimos 12 meses, con gráficas de línea con volumen y comparación de hasta tres categorías. Se exportan a PDF con diseño y a Excel con fórmulas, eligiendo secciones, gráficas o tablas, y con opción de ocultar los nombres de los clientes. El generador del PDF solo se descarga al usarlo | ✅ |
-| H | Limpieza, `DESIGN.md` y revisión final | Pendiente |
+| H | Páginas de error y sin acceso con el diseño nuevo; se retiraron los últimos estilos anteriores y `react-icons`. Las fotos se descargan según el tamaño de la pantalla y las escenas en AVIF. `crear-admin` oculta la contraseña y la pide de nuevo si no cumple. Revisión de todas las páginas en celular, tableta y escritorio. Guía de diseño en `cliente-agristore/DESIGN.md` | ✅ |
 
 Alcance:
 - Ejecutar Impeccable para: dirección visual, sistema de diseño (`DESIGN.md`: color, tipografía, espaciado, componentes), y luego páginas públicas, tienda, dashboard IoT y panel admin.
