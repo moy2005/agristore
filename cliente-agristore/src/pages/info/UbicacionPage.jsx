@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import DatosEstructurados from '../../components/cabeza/DatosEstructurados.jsx';
 import MapaTienda from '../../components/info/MapaTienda.jsx';
 import { useContenido } from '../../consultas/contenido';
+import { deLugares } from '../../lib/datosEstructurados';
 import FotoViva from '../../lib/escena/FotoViva.jsx';
 import { mensajeDeError } from '../../lib/formato';
 import '../../estilos/mapa.css';
@@ -58,6 +60,7 @@ function UbicacionPage() {
 
   return (
     <section className="ubicacion" aria-busy={!lugares && !error}>
+      {lugares?.length > 0 && <DatosEstructurados datos={deLugares(lugares)} />}
       {lugar && <MapaTienda key={lugar._id} latitud={lugar.latitud} longitud={lugar.longitud} />}
       {(error || lugares?.length === 0) && <FotoViva nombre="campo" encuadre={encuadre} className="ubicacion__fondo" />}
       <div className="ubicacion__ficha">

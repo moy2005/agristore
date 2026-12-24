@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useProductos } from '../../consultas/productos';
 import { useCategorias } from '../../consultas/categorias';
+import { rutaDeProducto } from '../../lib/direcciones';
 import { ENVIO_GRATIS_DESDE, formatoPrecio } from '../../lib/formato';
 import { precioVigente } from '../../lib/precios';
 import EscenaControl from './EscenaControl.jsx';
@@ -46,7 +47,7 @@ function InvernaderoPage() {
   const productos = data?.productos ?? [];
 
   const kit = productos.find((p) => /^kit\b/i.test(p.name));
-  const rutaKit = kit ? `/products/${kit._id}` : '/catalog?q=kit';
+  const rutaKit = kit ? rutaDeProducto(kit) : '/catalog?q=kit';
   const ampliaciones = AMPLIACIONES.flatMap(({ busca, texto }) => {
     const producto = productos.find((p) => p !== kit && busca.test(p.name));
     return producto ? [{ producto, texto }] : [];
@@ -154,7 +155,7 @@ function InvernaderoPage() {
                 <li key={producto._id}>
                   <div>
                     <h3>
-                      <Link to={`/products/${producto._id}`}>{producto.name}</Link>
+                      <Link to={rutaDeProducto(producto)}>{producto.name}</Link>
                     </h3>
                     <p>{texto}</p>
                   </div>

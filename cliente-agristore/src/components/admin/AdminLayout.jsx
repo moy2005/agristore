@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router-dom';
+import { CabezaDeRuta } from '../cabeza/Cabeza.jsx';
 import { usePendientes } from '../../consultas/admin';
 import { useAuth } from '../../context/AuthContext';
 import { ADMIN } from '../estructura/enlaces';
@@ -115,6 +116,7 @@ function AdminLayout() {
       <a href="#contenido" className="saltar">
         Saltar al contenido
       </a>
+      <CabezaDeRuta />
       <ScrollRestoration />
       <Avisos />
       <aside className="admin__menu admin__menu--fijo sobre-oscuro">

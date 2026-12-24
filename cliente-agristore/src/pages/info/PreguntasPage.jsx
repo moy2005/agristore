@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
+import DatosEstructurados from '../../components/cabeza/DatosEstructurados.jsx';
 import Consultado from '../../components/info/Consultado.jsx';
 import IndiceSecciones from '../../components/info/IndiceSecciones.jsx';
 import Icono from '../../components/ui/Icono.jsx';
 import { useContenido } from '../../consultas/contenido';
 import { ancla } from '../../lib/ancla';
+import { dePreguntas } from '../../lib/datosEstructurados';
 import '../../estilos/preguntas.css';
 
 // Los temas salen en el orden de su primera pregunta
@@ -24,6 +26,7 @@ function PreguntasPage() {
 
   return (
     <>
+      {temas.length > 0 && <DatosEstructurados datos={[dePreguntas(consulta.data)]} />}
       <section className="preguntas">
         <div className="preguntas__indice">
           <h1>Preguntas frecuentes</h1>

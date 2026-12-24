@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import BotonAgregar from '../../components/producto/BotonAgregar.jsx';
 import { useProductos } from '../../consultas/productos';
+import { rutaDeProducto } from '../../lib/direcciones';
 import { formatoPrecio, mensajeDeError } from '../../lib/formato';
 import { rebaja, terminaOferta } from '../../lib/precios';
 import Foto from '../../components/ui/Foto.jsx';
@@ -40,7 +41,7 @@ function OfertasPage() {
               <Foto src={p.images?.[0]} ancho={900} sizes="(max-width: 900px) 118px, 252px" loading="lazy" />
               <div>
                 <h2>
-                  <Link to={`/products/${p._id}`}>{p.name}</Link>
+                  <Link to={rutaDeProducto(p)}>{p.name}</Link>
                 </h2>
                 <p className="oferta__precio">
                   <span className="precio">{formatoPrecio(p.offer.price)}</span>

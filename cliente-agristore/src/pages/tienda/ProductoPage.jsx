@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import Cabeza from '../../components/cabeza/Cabeza.jsx';
+import DatosEstructurados from '../../components/cabeza/DatosEstructurados.jsx';
 import Estrellas from '../../components/producto/Estrellas.jsx';
 import Migas from '../../components/ui/Migas.jsx';
 import Cantidad from '../../components/tienda/Cantidad.jsx';
@@ -7,7 +9,11 @@ import { useProducto, useProductos } from '../../consultas/productos';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { toast } from '../../lib/avisos';
+import { resumir } from '../../lib/cabeza';
+import { deMigas, deProducto } from '../../lib/datosEstructurados';
+import { idDeProducto, rutaDeCategoria, rutaDeProducto } from '../../lib/direcciones';
 import { COSTO_ENVIO, ENVIO_GRATIS_DESDE, formatoPrecio, mensajeDeError } from '../../lib/formato';
+import { fotoParaCompartir, LADO_COMPARTIR } from '../../lib/fotos';
 import { precioVigente, rebaja, terminaOferta } from '../../lib/precios';
 import Resenas from './Resenas.jsx';
 import Foto from '../../components/ui/Foto.jsx';
@@ -29,7 +35,7 @@ function Compra({ producto }) {
   if (user?.role === 'admin') return null;
   if (producto.stock === 0) {
     return (
-      <Link to={`/catalog?category=${producto.category?._id ?? ''}`} className="boton detalle__alterno">
+      <Link to={producto.category ? rutaDeCategoria(producto.category) : '/catalog'} className="boton detalle__alterno">
         Ver productos parecidos
       </Link>
     );
@@ -122,6 +128,7 @@ function SinProducto({ error, alReintentar }) {
   const noExiste = [400, 404].includes(error.response?.status);
   return (
     <section className="detalle detalle--vacio">
+      <Cabeza titulo={noExiste ? 'Producto no disponible' : 'Producto'} sinIndexar={noExiste} />
       <h1 className="titulo">{noExiste ? 'Este producto ya no está' : 'No pudimos cargar el producto'}</h1>
       <p>{noExiste ? 'Puede que se haya retirado de la tienda.' : mensajeDeError(error, 'Revisa tu conexión e inténtalo de nuevo.')}</p>
       {noExiste ? (
@@ -138,7 +145,7 @@ function SinProducto({ error, alReintentar }) {
 }
 
 function ProductoPage() {
-  const { id } = useParams();
+  const id = idDeProducto(useParams().id);
   const { data: producto, error, refetch } = useProducto(id);
 
   if (error && !producto) return <SinProducto error={error} alReintentar={() => refetch()} />;
@@ -156,13 +163,22 @@ function ProductoPage() {
     );
   }
 
-  const { name, price, offer, stock, description, category, ficha, reviews, rating } = producto;
+  const { name, price, offer, stock, description, category, ficha, reviews, rating, images } = producto;
+  const ruta = rutaDeProducto(producto);
+  const pasos = [['Catálogo', '/catalog'], ...(category ? [[category.name, rutaDeCategoria(category)]] : [])];
 
   return (
     // La clave reinicia cantidad y foto al pasar de un producto a otro
     <article key={id}>
+      <Cabeza
+        titulo={name}
+        descripcion={resumir(description)}
+        ruta={ruta}
+        imagen={images?.[0] && { src: fotoParaCompartir(images[0]), ancho: LADO_COMPARTIR, alto: LADO_COMPARTIR, alt: name }}
+      />
+      <DatosEstructurados datos={[deProducto(producto), deMigas([...pasos, [name, ruta]])]} />
       <div className="detalle">
-        <Migas pasos={[['Catálogo', '/catalog'], ...(category ? [[category.name, `/catalog?category=${category._id}`]] : [])]} />
+        <Migas pasos={pasos} />
         <div className="detalle__columnas">
           <Fotos producto={producto} />
           <div>

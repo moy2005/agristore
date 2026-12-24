@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getProductsRequest } from '../../api/products';
+import { rutaDeProducto } from '../../lib/direcciones';
 import { formatoPrecio } from '../../lib/formato';
 import { precioVigente } from '../../lib/precios';
 import Icono from './Icono.jsx';
@@ -61,7 +62,7 @@ function Buscador({ variante = 'cabecera', inicial = '', alNavegar }) {
 
   const buscar = (e) => {
     e.preventDefault();
-    if (visible && productos[activo]) irA(`/products/${productos[activo]._id}`);
+    if (visible && productos[activo]) irA(rutaDeProducto(productos[activo]));
     else irA(termino ? `/catalog?q=${encodeURIComponent(termino)}` : '/catalog');
   };
 
@@ -120,7 +121,7 @@ function Buscador({ variante = 'cabecera', inicial = '', alNavegar }) {
                 role="option"
                 aria-selected={i === activo}
                 onPointerDown={(e) => e.preventDefault()}
-                onClick={() => irA(`/products/${p._id}`)}
+                onClick={() => irA(rutaDeProducto(p))}
               >
                 {p.images?.[0] ? <Foto src={p.images[0]} ancho={52} /> : <span className="buscador__sin-foto" />}
                 <span>{p.name}</span>

@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Interruptor from '../../components/ui/Interruptor.jsx';
+import { rutaDeCategoria } from '../../lib/direcciones';
 import { conCambios } from './filtros';
 
 // Se aplica al salir del campo o con Enter, no en cada tecla
@@ -30,7 +31,7 @@ function CampoPrecio({ etiqueta, vacio, valor = '', alCambiar }) {
 
 function Filtros({ params, filtros, categorias, alCambiar }) {
   const id = useId();
-  const aCategoria = (category) => ({ search: conCambios(params, { category }).toString() });
+  const aCategoria = (c) => ({ pathname: c._id ? rutaDeCategoria(c) : '/catalog', search: conCambios(params, {}).toString() });
   const opciones = [{ _id: undefined, name: 'Todas' }, ...categorias];
 
   // Si los precios quedan al revés, se acomodan de menor a mayor
@@ -47,7 +48,7 @@ function Filtros({ params, filtros, categorias, alCambiar }) {
         <ul className="filtros__categorias">
           {opciones.map((c) => (
             <li key={c._id ?? 'todas'}>
-              <Link to={aCategoria(c._id)} preventScrollReset aria-current={filtros.category === c._id ? 'true' : undefined}>
+              <Link to={aCategoria(c)} preventScrollReset aria-current={filtros.category === c._id ? 'true' : undefined}>
                 {c.name}
               </Link>
             </li>
