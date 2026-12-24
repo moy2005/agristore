@@ -49,8 +49,3 @@ export const listarPedidosSchema = z.object({
 });
 
 export const misPedidosSchema = z.object({ ...paginacionSchema });
-
-export const resumenSchema = z.object({
-    meses: z.coerce.number().int().min(1).max(24).default(12),
-    umbralStock: z.coerce.number().int().min(0).max(1000).default(5),
-});

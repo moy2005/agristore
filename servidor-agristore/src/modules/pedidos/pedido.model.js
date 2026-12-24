@@ -81,6 +81,7 @@ const pedidoSchema = new mongoose.Schema(
 
 pedidoSchema.index({ user: 1, createdAt: -1 });
 pedidoSchema.index({ estado: 1, createdAt: -1 });
+pedidoSchema.index({ createdAt: -1 });
 pedidoSchema.index({ 'items.product': 1 });
 
 export default mongoose.model('Pedido', pedidoSchema);
