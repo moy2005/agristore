@@ -3,7 +3,7 @@ import '../../estilos/dialogo.css';
 
 // Ventana sobre la página; en el celular sube desde abajo. <dialog> se encarga del foco y de lo de atrás.
 // `fijo` evita cerrarla por accidente (Escape o tocar fuera). `children` recibe la función que la cierra.
-function Dialogo({ titulo, texto, fijo = false, alCerrar, children }) {
+function Dialogo({ titulo, texto, fijo = false, clase = '', alCerrar, children }) {
   const dialogo = useRef(null);
   const id = useId();
 
@@ -18,7 +18,7 @@ function Dialogo({ titulo, texto, fijo = false, alCerrar, children }) {
   return (
     <dialog
       ref={dialogo}
-      className="dialogo"
+      className={`dialogo ${clase}`.trim()}
       aria-labelledby={`${id}-titulo`}
       aria-describedby={texto ? `${id}-texto` : undefined}
       onClose={alCerrar}

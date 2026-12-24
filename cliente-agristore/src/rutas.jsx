@@ -83,7 +83,7 @@ export const router = createBrowserRouter([
             errorElement: <ErrorPage />,
             children: [
               { index: true, lazy: pagina(() => import('./pages/admin/InicioPage.jsx')) },
-              { path: 'reportes', lazy: pagina(() => import('./pages/admin/ReportsPage.jsx')) },
+              { path: 'reportes', lazy: pagina(() => import('./pages/admin/ReportesPage.jsx')) },
               { path: 'pedidos', lazy: pagina(() => import('./pages/admin/PedidosPage.jsx')) },
               { path: 'pedidos/:id', lazy: pagina(() => import('./pages/admin/PedidoPage.jsx')) },
               { path: 'productos', lazy: pagina(() => import('./pages/admin/ProductosPage.jsx')) },

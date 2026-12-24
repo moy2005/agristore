@@ -261,7 +261,7 @@ Diseño aprobado el 2026-12-22. Se construye e integra por partes:
 | D | Nosotros, Contacto, Ubicación, Preguntas y Políticas. El mapa usa OpenStreetMap con los colores de la tienda y sin clave; los textos iniciales se cargan con el seed y se editan en el panel | ✅ |
 | E | Cuenta del cliente: pedidos con seguimiento, datos (cambiar el correo pide la contraseña) y finalizar compra. Panel del invernadero que confirma cada cambio con lo que reporta el equipo, gráficas de 24 horas, historial y ajustes | ✅ |
 | F | Administración con menú propio: pedidos, productos con fotos y ofertas, categorías con imagen y orden, usuarios, dispositivos, mensajes y contenido (incluida la ubicación con marcador). Las fotos se recortan y comprimen en el navegador y suben directo a Cloudinary con permiso firmado. Se retiraron el panel anterior y sus contextos | ✅ |
-| G | Inicio del administrador y reportes, con exportación a PDF y Excel | Pendiente |
+| G | Inicio del administrador con lo más importante en grande y reportes de ventas, productos, clientes e inventario por año o últimos 12 meses, con gráficas de línea con volumen y comparación de hasta tres categorías. Se exportan a PDF con diseño y a Excel con fórmulas, eligiendo secciones, gráficas o tablas, y con opción de ocultar los nombres de los clientes. El generador del PDF solo se descarga al usarlo | ✅ |
 | H | Limpieza, `DESIGN.md` y revisión final | Pendiente |
 
 Alcance:

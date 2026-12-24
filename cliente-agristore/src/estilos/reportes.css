@@ -1,0 +1,652 @@
+/* Reportes. Las medidas dependen del ancho del trabajo, no de la ventana: el menú también ocupa */
+.reporte {
+  container-type: inline-size;
+}
+
+.reporte__acciones {
+  display: flex;
+  gap: 12px;
+}
+
+.reporte__acciones .campo {
+  height: 50px;
+  font-weight: 600;
+}
+
+.reporte__vista {
+  transition: opacity 0.2s;
+}
+
+.reporte__vista[aria-busy='true'] {
+  opacity: 0.5;
+}
+
+.reporte__vista h2 {
+  font-size: 34px;
+  line-height: 1.1;
+}
+
+.junto {
+  white-space: nowrap;
+}
+
+.cifras {
+  display: grid;
+  grid-template-columns: 1.35fr 0.8fr 1fr 0.8fr;
+  margin: 6px 0 34px;
+}
+
+.cifras > div {
+  padding: 4px 0 4px 32px;
+  border-left: 1px solid var(--linea);
+}
+
+.cifras > div:first-child {
+  padding-left: 0;
+  border: 0;
+}
+
+.cifras dt {
+  color: var(--gris);
+  font-size: 18px;
+}
+
+.cifras dd {
+  color: var(--bosque);
+  font: 700 min(60px, calc(60cqi / var(--letras))) / 1.08 var(--titulos);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+.cifras small {
+  display: block;
+  color: var(--gris);
+  font: 400 17px/1.5 var(--texto);
+  letter-spacing: 0;
+}
+
+/* ---------- Ventas por mes y categoría ---------- */
+
+.ventas-mes {
+  margin: 0 calc(-1 * var(--lado));
+  padding: 34px var(--lado) 30px;
+  background: var(--niebla);
+}
+
+.ventas-mes__cabeza {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.reporte :is(.ventas-mes, .reporte__mitades) p {
+  margin-top: 6px;
+  color: var(--gris);
+  font-size: 19px;
+}
+
+.reporte :is(.ventas-mes, .reporte__mitades) p b {
+  color: var(--tinta);
+}
+
+.ventas-mes .linea {
+  margin: 14px 0 6px;
+}
+
+.fichas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 20px;
+}
+
+.fichas button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--campo);
+  border-radius: 12px;
+  background: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 0.18s,
+    color 0.18s;
+}
+
+.fichas [aria-pressed='true'] {
+  border-color: var(--bosque);
+  background: var(--bosque);
+  color: #fff;
+}
+
+.fichas button:disabled {
+  border-color: var(--linea);
+  background: none;
+  color: #5a6b60;
+  cursor: default;
+}
+
+.calor {
+  width: 100%;
+  margin-top: 22px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  table-layout: fixed;
+}
+
+.calor thead th {
+  height: 36px;
+  color: var(--gris);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.calor th:first-child {
+  width: 190px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.calor tbody th {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.calor td {
+  height: 41px;
+  padding: 0;
+  font-size: 15.5px;
+  text-align: center;
+}
+
+.calor td i {
+  display: block;
+  margin: 2px;
+  border-radius: 7px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 37px;
+}
+
+.calor--ancha :is(th, td):last-child {
+  width: 96px;
+  text-align: right;
+}
+
+.calor--angosta {
+  display: none;
+}
+
+.reporte .ventas-mes .calor ~ p {
+  margin-top: 8px;
+  font-size: 16px;
+}
+
+/* ---------- Cuándo compran y estados ---------- */
+
+.reporte__mitades {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 56px;
+  padding: 52px 0;
+}
+
+.reporte__mitades .segmento {
+  margin: 18px 0 8px;
+}
+
+.apilada {
+  display: flex;
+  gap: 3px;
+  height: 64px;
+  margin: 26px 0 10px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.apilada i {
+  flex: 1 1 0;
+  min-width: 12px;
+}
+
+[data-estado='entregado']:is(i) {
+  background: var(--accion);
+}
+
+[data-estado='enviado']:is(i) {
+  background: var(--hoja);
+}
+
+[data-estado='pagado']:is(i) {
+  background: var(--lima);
+}
+
+[data-estado='cancelado']:is(i) {
+  background: var(--peligro);
+}
+
+.estados-pedidos {
+  list-style: none;
+}
+
+.estados-pedidos li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 0;
+  font-size: 19px;
+}
+
+.estados-pedidos li + li {
+  border-top: 1px solid var(--linea);
+}
+
+.estados-pedidos i {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+
+.estados-pedidos a {
+  text-decoration: none;
+}
+
+.estados-pedidos a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.estados-pedidos b {
+  font: 700 26px/1 var(--titulos);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Tablas ---------- */
+
+.reporte__tabla {
+  padding-bottom: 8px;
+}
+
+.reporte__tabla .tabla {
+  margin-top: 18px;
+  font-size: 18px;
+}
+
+.reporte__nota {
+  margin-top: 6px;
+  color: var(--gris);
+  font-size: 19px;
+}
+
+.reporte__mas {
+  margin-top: 22px;
+}
+
+.reporte__elegir {
+  margin-bottom: 30px;
+}
+
+.barra > i {
+  display: block;
+  min-width: 2px;
+  height: 16px;
+  border-radius: 0 5px 5px 0;
+  background: var(--accion);
+}
+
+.barra--duracion {
+  border-radius: 0 5px 5px 0;
+  background: var(--rocio);
+}
+
+.barra--duracion[data-urge] > i {
+  background: #b8651f;
+}
+
+.reporte__tabla
+  :is(
+    .celda-ingresos,
+    .celda-pedidos,
+    .celda-articulos,
+    .celda-promedio,
+    .celda-cambio,
+    .celda-piezas,
+    .celda-existencias,
+    .celda-fecha,
+    .celda-recientes,
+    .celda-alcanza,
+    [data-columna='Ingresos'],
+    [data-columna='Pedidos'],
+    [data-columna='Artículos'],
+    [data-columna='Promedio'],
+    [data-columna='Contra el anterior'],
+    [data-columna='Total'],
+    [data-columna='Piezas'],
+    [data-columna='Existencias'],
+    [data-columna='Última compra'],
+    [data-columna^='Vendidas'],
+    [data-columna='Alcanza para']
+  ) {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.reporte__tabla .celda-ingresos {
+  font-weight: 700;
+}
+
+.tabla--meses {
+  --columnas: 150px minmax(0, 1fr) 120px 90px 100px 110px 150px;
+}
+
+.tabla--meses .barra > i {
+  height: 20px;
+}
+
+.tabla--meses .fila:last-child {
+  border-top: 2px solid var(--bosque);
+  border-bottom: 0;
+  font: 700 20px/1.5 var(--titulos);
+}
+
+[data-cambio='1'] {
+  color: #17693a;
+}
+
+[data-cambio='-1'] {
+  color: #8a2513;
+}
+
+.tabla--mas-vendidos {
+  --columnas: 28px 72px minmax(0, 1.3fr) minmax(0, 1fr) 118px 80px 130px;
+}
+
+.tabla--compradores {
+  --columnas: 28px minmax(0, 1fr) minmax(0, 1.3fr) 130px 90px 150px;
+}
+
+.tabla--inventario {
+  --columnas: 72px minmax(0, 1.3fr) 120px 170px minmax(0, 0.7fr) 190px;
+}
+
+.reporte__tabla .celda-lugar {
+  color: var(--gris);
+  font-variant-numeric: tabular-nums;
+}
+
+.reporte__tabla :is(img, .celda-foto > i) {
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+}
+
+:is(.tabla--mas-vendidos, .tabla--compradores) .celda-ingresos {
+  font: 700 23px/1.3 var(--titulos);
+}
+
+.frase {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  margin: 0 calc(-1 * var(--lado)) 44px;
+  padding: 34px var(--lado);
+  background: var(--rocio);
+}
+
+.frase b {
+  color: var(--bosque);
+  font: 700 104px/0.9 var(--titulos);
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+.frase p {
+  max-width: 26em;
+  font-size: 24px;
+  line-height: 1.35;
+}
+
+@media (hover: hover) {
+  .fichas button:not(:disabled, [aria-pressed='true']):hover {
+    background: var(--rocio);
+  }
+
+  .estados-pedidos a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+}
+
+@container (max-width: 1040px) {
+  .cifras dd {
+    font-size: min(46px, calc(58cqi / var(--letras)));
+  }
+
+  .cifras > div {
+    padding-left: 22px;
+  }
+
+  .calor--ancha {
+    display: none;
+  }
+
+  .calor--angosta {
+    display: table;
+  }
+
+  .calor--angosta th:first-child {
+    width: 64px;
+  }
+
+  .tabla--meses {
+    --columnas: 130px minmax(0, 1fr) 110px 80px 130px;
+  }
+
+  .tabla--meses :is(.celda-articulos, .celda-promedio, [data-columna='Artículos'], [data-columna='Promedio']) {
+    display: none;
+  }
+
+  .tabla--mas-vendidos {
+    --columnas: 28px 72px minmax(0, 1fr) 110px 70px 120px;
+  }
+
+  .tabla--compradores {
+    --columnas: 28px minmax(0, 1fr) 120px 80px 130px;
+  }
+
+  .tabla--inventario {
+    --columnas: 72px minmax(0, 1fr) 110px 160px 170px;
+  }
+
+  :is(.tabla--mas-vendidos, .tabla--compradores, .tabla--inventario) :is(.barra, .tabla__titulos > i) {
+    display: none;
+  }
+}
+
+@container (max-width: 820px) {
+  .reporte__vista h2 {
+    font-size: 27px;
+  }
+
+  .cifras {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 18px 0;
+    margin-bottom: 28px;
+  }
+
+  .cifras > div {
+    padding-left: 18px;
+  }
+
+  .cifras > div:nth-child(odd) {
+    padding: 4px 14px 4px 0;
+    border: 0;
+  }
+
+  .cifras dd {
+    font-size: min(39px, calc(88cqi / var(--letras)));
+  }
+
+  .cifras :is(dt, small) {
+    font-size: 16px;
+  }
+
+  .ventas-mes {
+    padding-block: 26px 22px;
+  }
+
+  .ventas-mes__cabeza {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .reporte__vista .segmento {
+    display: flex;
+    align-self: stretch;
+  }
+
+  .reporte__vista .segmento button {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .reporte :is(.ventas-mes, .reporte__mitades) p,
+  .reporte__nota {
+    font-size: 17.5px;
+  }
+
+  /* Las categorías se deslizan de lado: doce en renglones empujarían todo lo demás */
+  .fichas {
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin: 14px calc(-1 * var(--lado)) 0;
+    padding: 3px var(--lado);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .calor td {
+    height: 30px;
+    font-size: 15px;
+  }
+
+  .calor td i {
+    line-height: 27px;
+  }
+
+  .calor thead th {
+    height: 30px;
+    font-size: 14.5px;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .calor--angosta th:first-child {
+    width: 46px;
+  }
+
+  .reporte__mitades {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    padding: 36px 0;
+  }
+
+  .frase {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding-block: 26px;
+  }
+
+  .frase b {
+    font-size: 80px;
+  }
+
+  .frase p {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 860px) {
+  .reporte .encabezado {
+    flex-wrap: wrap;
+  }
+
+  .reporte__acciones,
+  .reporte__acciones .campo {
+    flex: 1;
+  }
+
+  .reporte__acciones .campo {
+    min-width: 0;
+    height: 46px;
+  }
+
+  .tabla--meses .fila {
+    grid-template-columns: 78px minmax(0, 1fr) auto;
+    gap: 0 12px;
+  }
+
+  .tabla--meses :is(.celda-pedidos, .celda-cambio) {
+    display: none;
+  }
+
+  .tabla--meses .solo-ancho {
+    display: none;
+  }
+
+  :is(.tabla--mas-vendidos, .tabla--inventario) .fila {
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+  }
+
+  .reporte__tabla :is(img, .celda-foto > i) {
+    width: 64px;
+    height: 64px;
+  }
+
+  :is(.tabla--mas-vendidos, .tabla--inventario) .celda-foto {
+    grid-row: 1 / 3;
+  }
+
+  :is(.tabla--mas-vendidos, .tabla--compradores) :is(.celda-lugar, .celda-piezas, .celda-pedidos),
+  .tabla--inventario .celda-recientes {
+    display: none;
+  }
+
+  .reporte__tabla :is(.celda-existencias, .celda-fecha) {
+    grid-area: 2 / 2 / auto / -1;
+    color: var(--gris);
+    font-size: 16px;
+    text-align: left;
+  }
+
+  .tabla--compradores .celda-fecha {
+    grid-area: 2 / 1;
+  }
+
+  .tabla--compradores .celda-ingresos {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .tabla--inventario .celda-alcanza {
+    grid-area: 1 / 3;
+    max-width: 104px;
+    font-weight: 650;
+    line-height: 1.25;
+  }
+
+  .solo-angosto + .alcanza {
+    text-transform: lowercase;
+  }
+}

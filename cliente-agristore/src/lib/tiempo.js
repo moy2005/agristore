@@ -23,10 +23,10 @@ export const formatoDiaMes = (fecha) => {
   return f.getFullYear() === new Date().getFullYear() ? dia : `${dia} de ${f.getFullYear()}`;
 };
 
-export const formatoDiaHora = (fecha) => {
-  const dia = ['Hoy', 'Ayer'][diasAtras(fecha)] ?? formatoDiaMes(fecha);
-  return `${dia}, ${formatoHora(fecha)}`;
-};
+// «Hoy», «Ayer», «3 de diciembre»
+export const formatoDia = (fecha) => ['Hoy', 'Ayer'][diasAtras(fecha)] ?? formatoDiaMes(fecha);
+
+export const formatoDiaHora = (fecha) => `${formatoDia(fecha)}, ${formatoHora(fecha)}`;
 
 // Título de un grupo de días: «Hoy, 22 de diciembre»
 export const tituloDelDia = (fecha) => {

@@ -99,7 +99,11 @@ function MenuAbierto({ alCerrar }) {
   );
 }
 
-const ES_PANEL = /^\/admin\/dispositivos\/[^/]+\/?$/;
+// El panel de un invernadero va de borde a borde; Inicio y Reportes usan todo el ancho
+const claseDe = (ruta) => {
+  if (/^\/admin\/dispositivos\/[^/]+\/?$/.test(ruta)) return 'trabajo trabajo--completo';
+  return /^\/admin(\/reportes)?\/?$/.test(ruta) ? 'trabajo trabajo--ancho' : 'trabajo';
+};
 
 // Administración: menú fijo a un lado y el trabajo al otro, sin la cabecera ni el pie de la tienda
 function AdminLayout() {
@@ -128,8 +132,7 @@ function AdminLayout() {
         </button>
       </header>
       {abierto && <MenuAbierto alCerrar={() => setAbierto(false)} />}
-      {/* El panel de un invernadero va de borde a borde */}
-      <main id="contenido" tabIndex={-1} className={ES_PANEL.test(pathname) ? 'trabajo trabajo--completo' : 'trabajo'}>
+      <main id="contenido" tabIndex={-1} className={claseDe(pathname)}>
         <Outlet />
       </main>
     </div>

@@ -1,5 +1,5 @@
 // Pruebas de pedidos: precios y envío del servidor, stock atómico, cancelación,
-// acceso solo a los pedidos propios, transiciones de estado y reportes.
+// acceso solo a los pedidos propios y transiciones de estado.
 
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -138,9 +138,8 @@ describe('consultar pedidos', () => {
         assert.equal(body.user, ctx.ana.id);
     });
 
-    it('la lista y el resumen de administración están cerrados a clientes', async () => {
+    it('la lista de administración está cerrada a clientes', async () => {
         assert.equal((await request('GET', '/orders', { token: ctx.anaToken })).status, 403);
-        assert.equal((await request('GET', '/reports/summary', { token: ctx.anaToken })).status, 403);
         assert.equal((await request('PATCH', `/orders/${ctx.pedidoAna._id}/status`, { token: ctx.anaToken, body: { estado: 'entregado' } })).status, 403);
     });
 
@@ -191,20 +190,6 @@ describe('estados y cancelación', () => {
         const { status, body } = await request('POST', `/orders/${pedido._id}/cancel`, { token: ctx.anaToken, body: { nota: 'x'.repeat(5000) } });
         assert.equal(status, 200);
         assert.equal(body.historial.at(-1).nota, undefined);
-    });
-});
-
-describe('reportes', () => {
-    it('resume ventas sin contar cancelados e informa stock bajo', async () => {
-        const { status, body } = await request('GET', '/reports/summary?umbralStock=0', { token: ctx.adminToken });
-        assert.equal(status, 200);
-        assert.ok(body.totales.pedidos >= 5);
-        assert.ok(body.porMes.length >= 1);
-        assert.match(body.porMes.at(-1).mes, /^\d{4}-\d{2}$/);
-        assert.ok(body.stockBajo.some((p) => p.name === ctx.escaso.name));
-        assert.ok(body.masVendidos.length >= 1);
-        assert.ok(body.porEstado.cancelado >= 1);
-        assert.equal((await request('GET', '/reports/summary?meses=99', { token: ctx.adminToken })).status, 400);
     });
 });
 

@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { fileURLToPath } from 'node:url'
 
 // Genera dist/_redirects para Netlify: /api/* se reenvía al servidor (mismo origen para las
 // cookies de sesión) y el resto de rutas sirve index.html. API_ORIGIN no empieza por VITE_,
@@ -25,6 +26,10 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
     plugins: [react(), redireccionesNetlify(env.API_ORIGIN)],
+    resolve: {
+      // jsPDF los trae para convertir HTML en PDF; los reportes se dibujan en SVG y no los usan
+      alias: Object.fromEntries(['html2canvas', 'dompurify', 'canvg'].map((nombre) => [nombre, fileURLToPath(new URL('./src/lib/vacio.js', import.meta.url))])),
+    },
     server: {
       // Compila la aplicación al arrancar para que la primera visita no espere
       warmup: { clientFiles: ['./src/main.jsx', './src/components/*.jsx', './src/pages/**/*.jsx'] },

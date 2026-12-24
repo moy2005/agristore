@@ -1,0 +1,93 @@
+/* Gráfica de línea con volumen (components/graficas) */
+.linea {
+  position: relative;
+  border-radius: 12px;
+}
+
+.linea[role='slider'] {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.linea svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+/* La línea se dibuja de izquierda a derecha al aparecer */
+.linea__trazo {
+  animation: linea-aparece 1s cubic-bezier(0.45, 0, 0.2, 1) backwards;
+}
+
+.linea__senal,
+.linea__globo {
+  animation: senal-aparece 0.25s 0.75s backwards;
+}
+
+@keyframes linea-aparece {
+  from {
+    clip-path: inset(-60px 100% -60px -60px);
+  }
+
+  to {
+    clip-path: inset(-60px -60px -60px -60px);
+  }
+}
+
+@keyframes senal-aparece {
+  from {
+    opacity: 0;
+  }
+}
+
+.linea__globo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  padding: 11px 16px 12px;
+  border-radius: 14px;
+  background: var(--bosque);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.linea__globo strong {
+  display: block;
+  font: 700 25px/1.15 var(--titulos);
+}
+
+.linea__globo span {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.linea__globo b {
+  margin-left: 18px;
+  font: 700 19px/1.2 var(--titulos);
+}
+
+.muestra {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 40%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .linea__trazo,
+  .linea__senal,
+  .linea__globo {
+    animation: none;
+  }
+}

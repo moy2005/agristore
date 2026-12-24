@@ -144,7 +144,13 @@
 .trabajo {
   width: 100%;
   max-width: 1240px;
-  padding: 38px 48px 72px;
+  padding: var(--arriba) var(--lado) 72px;
+  --arriba: 38px;
+  --lado: 48px;
+}
+
+.trabajo--ancho {
+  max-width: none;
 }
 
 .trabajo--completo {
@@ -785,52 +791,6 @@ li.fila[data-arrastrando] {
   font-size: 18px;
 }
 
-/* ---------- Inicio ---------- */
-
-.pendientes {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: 10px 0;
-  border-radius: 24px;
-  background: var(--rocio);
-}
-
-.pendientes a {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 0 16px;
-  align-items: center;
-  padding: 20px 30px;
-  text-decoration: none;
-}
-
-.pendientes a + a {
-  border-left: 1px solid #bdd2c4;
-}
-
-.pendientes b {
-  grid-row: span 2;
-  color: var(--bosque);
-  font: 700 54px/1 var(--titulos);
-  letter-spacing: -0.02em;
-}
-
-.pendientes span {
-  align-self: end;
-  font-size: 18px;
-  font-weight: 650;
-}
-
-.pendientes em {
-  align-self: start;
-  color: #17693a;
-  font-style: normal;
-  font-weight: 650;
-  text-decoration: underline;
-  text-decoration-color: rgb(28 124 63 / 35%);
-  text-underline-offset: 4px;
-}
-
 /* El panel de un equipo, junto al menú */
 .trabajo .lecturas {
   gap: 40px 48px;
@@ -933,13 +893,20 @@ li.fila[data-arrastrando] {
 
   .trabajo:not(.trabajo--completo) {
     max-width: none;
-    padding: 28px 36px 64px;
+    padding-bottom: 64px;
+    --arriba: 28px;
+    --lado: 36px;
   }
 }
 
 /* Los renglones se acomodan en dos columnas */
 @media (max-width: 860px) {
-  .trabajo:not(.trabajo--completo),
+  .trabajo:not(.trabajo--completo) {
+    padding-bottom: 56px;
+    --arriba: 22px;
+    --lado: 20px;
+  }
+
   .trabajo--completo .cuenta-suelta {
     padding: 22px 20px 56px;
   }
@@ -1144,25 +1111,5 @@ li.fila[data-arrastrando] {
   .pedido-admin__seguimiento {
     margin: 0 -8px 28px;
     padding: 20px 8px 18px;
-  }
-
-  .pendientes {
-    grid-template-columns: minmax(0, 1fr);
-    margin: 0 -8px;
-    padding: 4px 20px;
-  }
-
-  .pendientes a {
-    padding: 15px 0;
-  }
-
-  .pendientes a + a {
-    border-top: 1px solid #bdd2c4;
-    border-left: 0;
-  }
-
-  .pendientes b {
-    min-width: 34px;
-    font-size: 42px;
   }
 }

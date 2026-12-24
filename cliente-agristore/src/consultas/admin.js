@@ -46,6 +46,23 @@ export const usePendientes = () =>
     refetchInterval: CADA_PENDIENTES,
   });
 
+// ---------- Inicio y reportes ----------
+export const useInicio = () =>
+  useQuery({
+    queryKey: [...ADMIN, 'inicio'],
+    queryFn: async ({ signal }) => (await api.get('/reports/home', { signal })).data,
+    staleTime: 0,
+    refetchInterval: CADA_PENDIENTES,
+  });
+
+// Sin periodo, el servidor elige el que más sirve hoy
+export const useReporte = (periodo) =>
+  useQuery({
+    queryKey: [...ADMIN, 'reporte', periodo ?? ''],
+    queryFn: async ({ signal }) => (await api.get('/reports/summary', { params: { periodo }, signal })).data,
+    placeholderData: keepPreviousData,
+  });
+
 // ---------- Pedidos ----------
 export const usePedidos = (filtros) => useLista([...ADMIN, 'pedidos'], getOrdersRequest, filtros);
 
