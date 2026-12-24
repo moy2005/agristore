@@ -21,7 +21,11 @@ function pintura({ id, type, 'source-layer': capa }) {
   return {};
 }
 
+// Los nombres, en español cuando existen («Ciudad de México» y no «Mexico City»)
+const conNombres = ({ layout }) =>
+  JSON.stringify(layout?.['text-field'] ?? '').includes('name') ? { ...layout, 'text-field': ['coalesce', ['get', 'name:es'], ['get', 'name']] } : layout;
+
 export const conColoresDeLaTienda = (estilo) => ({
   ...estilo,
-  layers: estilo.layers.map((capa) => ({ ...capa, paint: { ...capa.paint, ...pintura(capa) } })),
+  layers: estilo.layers.map((capa) => ({ ...capa, ...(capa.layout && { layout: conNombres(capa) }), paint: { ...capa.paint, ...pintura(capa) } })),
 });
