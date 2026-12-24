@@ -11,6 +11,7 @@ import { useOrden } from '../../hooks/useOrden';
 import { toast } from '../../lib/avisos';
 import { MAXIMO_EN_INICIO } from '../../lib/categorias';
 import { mensajeDeError } from '../../lib/formato';
+import Foto from '../../components/ui/Foto.jsx';
 import '../../estilos/categorias-admin.css';
 
 const NO_SE_GUARDO = 'No se guardó. Revisa tu conexión e inténtalo de nuevo.';
@@ -24,7 +25,7 @@ function Categoria({ categoria, asa, arrastrando }) {
     <li className="fila" data-orden={_id} data-arrastrando={arrastrando || undefined}>
       <Asa {...asa(_id, name)} />
       {image ? (
-        <img src={image} alt="" width="76" height="58" loading="lazy" />
+        <Foto src={image} ancho={76} alto={58} loading="lazy" />
       ) : (
         <span className="categorias-admin__sin-foto">
           <Brote />

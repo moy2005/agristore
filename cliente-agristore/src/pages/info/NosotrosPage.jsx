@@ -4,6 +4,7 @@ import { useContenido } from '../../consultas/contenido';
 import { useProductos } from '../../consultas/productos';
 import { useCategorias } from '../../consultas/categorias';
 import FotoViva from '../../lib/escena/FotoViva.jsx';
+import Foto from '../../components/ui/Foto.jsx';
 import '../../estilos/nosotros.css';
 
 // La foto mide el doble de ancho que de alto. En pantallas muy anchas baja para que las hojas
@@ -48,12 +49,12 @@ function NosotrosPage() {
       </section>
 
       <section className="nosotros-trabajo">
-        <img
+        <Foto
           src="/img/categorias/sustratos.webp"
           alt="Plántula en una maceta de barro junto a un bloque de fibra de coco"
+          ancho={900}
+          sizes="(max-width: 1000px) 100vw, 46vw"
           loading="lazy"
-          width="900"
-          height="900"
         />
         <div>
           <h2 className="titulo">Cómo trabajamos</h2>

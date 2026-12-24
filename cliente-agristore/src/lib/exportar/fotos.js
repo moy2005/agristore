@@ -1,5 +1,7 @@
 // Fotos chicas y con esquinas redondas para el PDF y el Excel
 
+import { fotoDe } from '../fotos';
+
 const LADO = 96;
 const hechas = new Map();
 
@@ -22,7 +24,7 @@ const achicar = (url) =>
     };
     // Sin su foto, el producto sale igual
     foto.onerror = () => resolver(null);
-    foto.src = url;
+    foto.src = fotoDe(url, 320);
   });
 
 // { [dirección de la foto]: 'data:image/jpeg;base64,…' }

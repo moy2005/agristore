@@ -95,7 +95,7 @@
 }
 
 .oferta__precio b {
-  color: #245a3b;
+  color: var(--hierba);
   font-size: 17px;
 }
 

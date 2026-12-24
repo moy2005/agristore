@@ -21,7 +21,7 @@ const ESCENAS = {
     E: 1,
     foco: [[0.5, 0.5], [0.5, 0.42]],
     texturas: [
-      ['F', '/img/escenas/vivero.webp'],
+      ['F', '/img/escenas/vivero.avif'],
       ['P', '/img/escenas/vivero-mascara.webp'],
     ],
     imagen: "url('/img/escenas/vivero.webp') center / cover",
@@ -32,7 +32,7 @@ const ESCENAS = {
     // De dónde sale el agua, dónde cae y el asa sobre la que se mece
     puntos: { rosa: [0.4281, 0.2641], suelo: [0.4547, 0.6538], eje: [0.741, 0.1987] },
     texturas: [
-      ['F', '/img/escenas/regadera.webp'],
+      ['F', '/img/escenas/regadera.avif'],
       ['P', '/img/escenas/regadera-mascara.webp'],
     ],
     imagen: "url('/img/escenas/regadera.webp') center / cover",

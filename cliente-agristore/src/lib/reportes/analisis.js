@@ -45,7 +45,7 @@ export function analizar({ meses, periodo, horario, productos, clientes, totales
 }
 
 // Debajo de los meses: el año donde cambia y «en curso» en el que no ha terminado
-export function notasDeMeses(meses, { clave, enCurso }) {
+function notasDeMeses(meses, { clave, enCurso }) {
   const notas = {};
   if (clave === '12m') {
     meses.forEach(({ mes }, i) => {

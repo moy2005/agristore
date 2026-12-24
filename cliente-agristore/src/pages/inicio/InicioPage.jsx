@@ -9,6 +9,7 @@ import { tramo } from '../../lib/escena/curvas';
 import { COSTO_ENVIO, ENVIO_GRATIS_DESDE, formatoPrecio } from '../../lib/formato';
 import { precioVigente } from '../../lib/precios';
 import Portada from './Portada.jsx';
+import Foto from '../../components/ui/Foto.jsx';
 import '../../estilos/inicio.css';
 
 // El mosaico siempre cierra completo: la primera categoría es grande y, según cuántas
@@ -76,7 +77,7 @@ function InicioPage() {
               <li key={c._id} className={claseMosaico(i, categorias.length)}>
                 <Link to={`/catalog?category=${c._id}`}>
                   {c.image ? (
-                    <img src={c.image} alt="" loading="lazy" width="900" height="900" />
+                    <Foto src={c.image} ancho={900} sizes={claseMosaico(i, categorias.length) ? '(max-width: 760px) 92vw, 46vw' : '(max-width: 760px) 45vw, 23vw'} loading="lazy" />
                   ) : (
                     <span className="mosaico__sin-foto">
                       <Brote />
@@ -98,7 +99,7 @@ function InicioPage() {
           {/* Se recorre con el dedo en el celular; con teclado, tabulando por los productos */}
           <div className="fila-productos" aria-busy={!productos}>
             {productos
-              ? productos.map((p) => <TarjetaProducto key={p._id} producto={p} />)
+              ? productos.map((p) => <TarjetaProducto key={p._id} producto={p} sizes="(max-width: 1000px) 248px, 24vw" />)
               : [1, 2, 3, 4].map((n) => <div key={n} className="tarjeta-hueco" />)}
           </div>
         </section>

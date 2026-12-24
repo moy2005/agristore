@@ -96,7 +96,7 @@
 .filtros__categorias a {
   display: flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   margin-inline: -12px;
   padding: 0 12px;
   border-radius: 10px;
@@ -298,7 +298,7 @@
 
   .catalogo__rejilla .tarjeta__foto {
     margin-bottom: 11px;
-    border-radius: 15px;
+    border-radius: 16px;
   }
 
   .catalogo__rejilla .tarjeta h2 {

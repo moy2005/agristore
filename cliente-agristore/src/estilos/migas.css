@@ -16,6 +16,12 @@
   text-underline-offset: 4px;
 }
 
+@media (max-width: 1000px) {
+  .migas > * {
+    padding-block: 10px;
+  }
+}
+
 @media (max-width: 760px) {
   .migas {
     margin-bottom: 4px;

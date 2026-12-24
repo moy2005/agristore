@@ -1,7 +1,7 @@
 .pie {
   padding: 88px var(--margen) 28px;
   background: var(--bosque);
-  color: #dcebdf;
+  color: var(--claro);
 }
 
 .pie__columnas {
@@ -85,6 +85,10 @@
 }
 
 @media (max-width: 1000px) {
+  .pie li a {
+    padding: 9px 0;
+  }
+
   .pie__columnas {
     grid-template-columns: 1fr 1fr;
     gap: 38px 20px;

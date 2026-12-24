@@ -9,6 +9,9 @@ export const formatoPrecio = (n) => {
     return (Number.isInteger(valor) ? monedaEntera : moneda).format(valor);
 };
 
+// «Jardinera rectangular 80 cm»: la medida del final no se separa de su número al cambiar de renglón
+export const juntarMedida = (nombre) => nombre.replace(/(\d) (\S{1,6})$/, '$1\u00a0$2');
+
 export const formatoFecha = (fecha, conHora = false) =>
     new Date(fecha).toLocaleDateString('es-MX', {
         year: 'numeric',

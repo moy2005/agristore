@@ -1,6 +1,6 @@
 // Lo que reporta y obedece un equipo, dicho con palabras del panel
 
-export const EN_LINEA_MS = 2 * 60_000; // sin reportar más tiempo que esto, se da por desconectado
+const EN_LINEA_MS = 2 * 60_000; // sin reportar más tiempo que esto, se da por desconectado
 const PWM_MAXIMO = 255;
 
 const aPorcentaje = (pwm) => Math.round((Math.min(PWM_MAXIMO, Math.max(0, pwm || 0)) / PWM_MAXIMO) * 100);

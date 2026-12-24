@@ -113,6 +113,7 @@ function GraficaLinea({ etiqueta, columnas, notas, series, medidas, formato, sol
               series={series}
               formato={formato}
               soloCifras={angosta ? soloCifras : undefined}
+              sinCifra={globo && indice}
               conNombres={conNombres && !angosta}
               papel={papel}
             />

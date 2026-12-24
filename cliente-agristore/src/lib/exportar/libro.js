@@ -13,7 +13,7 @@
 
 import { strToU8, zip } from 'fflate';
 
-export const FUENTE = 'Calibri';
+const FUENTE = 'Calibri';
 const EMU = 9525; // por pixel
 const NS = 'http://schemas.openxmlformats.org';
 const REL = `${NS}/officeDocument/2006/relationships`;
@@ -146,7 +146,7 @@ const pintado = (c) => `<c:spPr><a:solidFill><a:srgbClr val="${rgb(c)}"/></a:sol
 // Las cifras van copiadas en la gráfica para que se vea también donde no se recalcula, como el correo
 const puntosXml = (valores) => `<c:ptCount val="${valores.length}"/>${valores.map((v, i) => `<c:pt idx="${i}"><c:v>${xml(v)}</c:v></c:pt>`).join('')}`;
 
-export function graficaXml({ tipo, nombres, series, mejor, formato, formatoCorto = formato }) {
+function graficaXml({ tipo, nombres, series, mejor, formato, formatoCorto = formato }) {
   const lineas = tipo === 'lineas';
   const acostada = tipo === 'barras';
   const varias = series.length > 1;
@@ -205,7 +205,7 @@ const relaciones = () => {
 const deDataUrl = (url) => Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), (c) => c.charCodeAt(0));
 const cita = (nombre) => `'${nombre.replaceAll("'", "''")}'`;
 
-export function armarArchivos({ titulo, hojas }) {
+function armarArchivos({ titulo, hojas }) {
   const archivos = {};
   const poner = (ruta, contenido) => {
     archivos[ruta] = typeof contenido === 'string' ? strToU8(contenido) : contenido;

@@ -128,7 +128,7 @@
 }
 
 .reglas li[data-listo] {
-  color: #245a3b;
+  color: var(--hierba);
   font-weight: 600;
 }
 

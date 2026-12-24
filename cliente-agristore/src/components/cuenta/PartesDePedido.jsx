@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { formatoPrecio } from '../../lib/formato';
+import Foto from '../ui/Foto.jsx';
 
 // Lo que se compró. Quien administra lee «10 piezas»; quien compró, «10 ×»
 export const ProductosDePedido = ({ items, titulo = 'Productos', conPiezas = false }) => (
@@ -8,7 +9,7 @@ export const ProductosDePedido = ({ items, titulo = 'Productos', conPiezas = fal
     <ul className="pedido__productos">
       {items.map((i) => (
         <li key={i.product}>
-          {i.image ? <img src={i.image} alt="" width="84" height="84" loading="lazy" /> : <i />}
+          {i.image ? <Foto src={i.image} ancho={84} loading="lazy" /> : <i />}
           <div>
             <h3>
               <Link to={`/products/${i.product}`}>{i.name}</Link>

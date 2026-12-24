@@ -38,4 +38,4 @@ Vite reenvía `/api` al servidor local.
 | `src/pages/` | Páginas públicas, de cliente, de administración y de estado |
 | `src/components/`, `src/hooks/`, `src/lib/` | Piezas compartidas |
 
-Más detalle en `../docs/sesion-y-errores.md`.
+Colores, letras y componentes en `DESIGN.md`. Sesión y errores en `../docs/sesion-y-errores.md`.

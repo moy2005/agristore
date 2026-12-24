@@ -335,7 +335,7 @@
   width: 100%;
   height: auto;
   aspect-ratio: 1.12;
-  border-radius: 26px;
+  border-radius: 24px;
   object-fit: cover;
 }
 
@@ -362,6 +362,13 @@
   text-decoration-color: rgb(28 124 63 / 35%);
   text-decoration-thickness: 2px;
   text-underline-offset: 5px;
+}
+
+/* El área para tocar crece sin mover el texto */
+.ampliar h3 a {
+  display: inline-block;
+  padding-block: 11px;
+  margin-block: -11px;
 }
 
 .ampliar li p {

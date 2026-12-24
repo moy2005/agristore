@@ -110,9 +110,10 @@ const lugarDeNombres = (e, series) => {
  * - columnas: textos de abajo; notas: { índice: texto chico debajo }.
  * - series: [{ id, nombre, tono, valores }].
  * - conSombra: la del piso. El PDF no la lleva: ahí un degradado no puede desvanecerse.
- * - formato: escribe las cifras sobre la línea; sin él no se ponen. `soloCifras` limita en cuáles puntos.
+ * - formato: escribe las cifras sobre la línea; sin él no se ponen. `soloCifras` limita en cuáles puntos
+ *   y `sinCifra` quita la del punto que ya la muestra en otro lugar.
  */
-function LineaVolumen({ e, columnas, notas, series, formato, soloCifras, conNombres = false, conGuias = true, conSombra = true, oscuro = false, papel }) {
+function LineaVolumen({ e, columnas, notas, series, formato, soloCifras, sinCifra, conNombres = false, conGuias = true, conSombra = true, oscuro = false, papel }) {
   const id = `l${useId().replace(/[^\w-]/g, '')}`;
   const c = oscuro ? OSCURO : CLARO;
   const varias = series.length > 1;
@@ -152,7 +153,8 @@ function LineaVolumen({ e, columnas, notas, series, formato, soloCifras, conNomb
           {formato &&
             s.valores.map(
               (v, i) =>
-                (!soloCifras || soloCifras.includes(i)) && (
+                (!soloCifras || soloCifras.includes(i)) &&
+                i !== sinCifra && (
                   <Letra key={i} {...lugarDeCifra(e, s.valores, i)} fontWeight="700" fill={c.texto} borde={papel}>
                     {formato(v)}
                   </Letra>

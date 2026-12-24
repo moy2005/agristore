@@ -1,5 +1,4 @@
-// Este componente es una ruta protegida en React, utilizada para restringir el acceso a ciertas rutas según la autenticación del usuario.
-// Si el usuario no está autenticado, será redirigido a la página de inicio de sesión.
+// Rutas con sesión: sin ella llevan a «Entrar»; con otro rol, a «No tienes acceso»
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import Spinner from './components/Spinner';
@@ -7,7 +6,6 @@ import Spinner from './components/Spinner';
 function ProtectedRoute({ allowedRoles }) {
   const { user, isAuthenticated, loading } = useAuth();
   const location = useLocation();
-
 
   if (loading) {
     return <Spinner />;
@@ -19,7 +17,7 @@ function ProtectedRoute({ allowedRoles }) {
   }
 
   if (!user || !user.role || !allowedRoles.includes(user.role)) {
-    return <Navigate to="/access-denied" />;
+    return <Navigate to="/access-denied" replace />;
   }
 
   return <Outlet />;

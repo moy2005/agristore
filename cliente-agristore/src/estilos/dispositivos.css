@@ -31,13 +31,13 @@ canvas[data-desconectado] {
 }
 
 .equipo__conexion {
-  color: #8a2513;
+  color: var(--peligro-oscuro);
   font-size: 17px;
   font-weight: 600;
 }
 
 .equipo[data-conectado] .equipo__conexion {
-  color: #245a3b;
+  color: var(--hierba);
 }
 
 .equipo .equipo__conexion[data-sin-datos] {

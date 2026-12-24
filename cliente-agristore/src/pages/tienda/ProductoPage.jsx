@@ -10,6 +10,7 @@ import { toast } from '../../lib/avisos';
 import { COSTO_ENVIO, ENVIO_GRATIS_DESDE, formatoPrecio, mensajeDeError } from '../../lib/formato';
 import { precioVigente, rebaja, terminaOferta } from '../../lib/precios';
 import Resenas from './Resenas.jsx';
+import Foto from '../../components/ui/Foto.jsx';
 import '../../estilos/detalle.css';
 
 const POCAS = 5;
@@ -74,14 +75,14 @@ function Fotos({ producto }) {
   return (
     <div className="detalle__fotos">
       <div className="detalle__foto">
-        {images[elegida] && <img src={images[elegida]} alt={name} width="900" height="900" fetchPriority="high" />}
+        {images[elegida] && <Foto src={images[elegida]} alt={name} ancho={900} sizes="(max-width: 900px) 92vw, 48vw" fetchPriority="high" />}
       </div>
       {images.length > 1 && (
         <ul>
           {images.map((src, i) => (
             <li key={src}>
               <button type="button" onClick={() => setElegida(i)} aria-label={`Ver foto ${i + 1}`} aria-current={i === elegida || undefined}>
-                <img src={src} alt="" width="96" height="96" />
+                <Foto src={src} ancho={96} />
               </button>
             </li>
           ))}
@@ -103,7 +104,7 @@ function Parecidos({ producto }) {
       <ul>
         {otros.map((p) => (
           <li key={p._id}>
-            <img src={p.images?.[0]} alt="" loading="lazy" width="132" height="132" />
+            <Foto src={p.images?.[0]} ancho={132} sizes="(max-width: 760px) 132px, (max-width: 1100px) 30vw, 132px" loading="lazy" />
             <div>
               <h3>
                 <Link to={`/products/${p._id}`}>{p.name}</Link>
