@@ -14,12 +14,17 @@ export const firmar = (parametros, secreto) => {
     return crypto.createHash('sha1').update(texto + secreto).digest('hex');
 };
 
-// El permiso sirve para un solo archivo, con el nombre que se decide aquí, y vence en una hora
+const CARPETA_PRINCIPAL = 'agristore';
+
+// El permiso sirve para un solo archivo, con el nombre y la carpeta que se deciden aquí, y vence en una hora
 export const crearPermiso = ({ nube, clave, secreto }, carpeta, ahora = Date.now()) => {
+    const ruta = `${CARPETA_PRINCIPAL}/${carpeta}`;
     const parametros = {
         allowed_formats: 'jpg,png,webp',
+        // Con carpetas dinámicas (las cuentas nuevas), las barras del nombre no crean la carpeta: hay que decirla
+        asset_folder: ruta,
         overwrite: 'false',
-        public_id: `agristore/${carpeta}/${crypto.randomUUID()}`,
+        public_id: `${ruta}/${crypto.randomUUID()}`,
         timestamp: String(Math.floor(ahora / 1000)),
     };
     return {
