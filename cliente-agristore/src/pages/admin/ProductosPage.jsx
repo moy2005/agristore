@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Encabezado from '../../components/admin/Encabezado.jsx';
+import Existencias from '../../components/admin/Existencias.jsx';
 import { Buscar, Pestanas } from '../../components/admin/Filtros.jsx';
 import PieDeLista from '../../components/admin/PieDeLista.jsx';
 import { Abrir, Celda, Fila, Principal, Tabla } from '../../components/admin/Tabla.jsx';
@@ -10,19 +11,6 @@ import { useProductos } from '../../consultas/productos';
 import { useFiltros } from '../../hooks/useFiltros';
 import { formatoPrecio } from '../../lib/formato';
 import { precioVigente } from '../../lib/precios';
-
-const POCAS = 5;
-
-const Existencias = ({ stock }) => {
-  if (stock === 0) return <b className="pocas">Agotado</b>;
-  if (stock <= POCAS) return <b className="pocas">{stock === 1 ? 'Queda 1' : `Quedan ${stock}`}</b>;
-  return (
-    <>
-      {stock}
-      <span className="solo-angosto"> en existencia</span>
-    </>
-  );
-};
 
 function ProductosPage() {
   const { leer, pagina, hay, poner } = useFiltros();

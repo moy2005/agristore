@@ -1,0 +1,441 @@
+/* Inicio de administración: el mes en grande y, de lado a lado, sus barras y lo pendiente */
+.inicio-admin {
+  container-type: inline-size;
+  margin: calc(-1 * var(--arriba)) calc(-1 * var(--lado)) 0;
+}
+
+.vendido {
+  padding: 40px var(--lado) 0;
+  background: var(--bosque);
+  color: #fff;
+  overflow: hidden;
+}
+
+.vendido__cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 28px 56px;
+}
+
+.vendido h1 {
+  color: #dcebdf;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* La cifra llena su lugar sin salirse, tenga las letras que tenga */
+.vendido strong {
+  display: block;
+  margin: 10px 0 14px -0.035em;
+  font: 700 min(136px, calc(110cqi / var(--letras))) / 0.95 var(--titulos);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+}
+
+.vendido p {
+  color: #dcebdf;
+  font-size: 20px;
+}
+
+.vendido p b {
+  color: var(--lima);
+  font-weight: 700;
+}
+
+.vendido dl {
+  display: flex;
+  gap: 44px;
+  padding-bottom: 2px;
+}
+
+.vendido dt {
+  color: #c3d8c9;
+  font-size: 18px;
+}
+
+.vendido dd {
+  margin-top: 2px;
+  font: 700 44px/1.1 var(--titulos);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+}
+
+.barras {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  height: 330px;
+  margin: 34px calc(-1 * var(--lado)) 0;
+  padding: 0 calc(var(--lado) - 22px);
+  list-style: none;
+  --tope: 246px;
+}
+
+.barras li {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.barras b {
+  margin-bottom: 9px;
+  font: 650 18.5px/1 var(--texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.barras i {
+  width: 74%;
+  height: max(3px, calc(var(--alto) * var(--tope)));
+  border-radius: 12px 12px 0 0;
+  background: var(--hoja);
+  transform-origin: bottom;
+  animation: barra-crece 0.7s var(--salida) backwards;
+}
+
+.barras li > span:not(.solo-lectores) {
+  align-self: stretch;
+  height: 46px;
+  border-top: 2px solid rgb(255 255 255 / 25%);
+  color: #dcebdf;
+  font-weight: 600;
+  line-height: 44px;
+  text-align: center;
+}
+
+.barras [data-actual] i {
+  background: var(--lima);
+}
+
+.barras [data-actual] :is(b, span) {
+  color: var(--lima);
+}
+
+.barras__mini {
+  display: none;
+}
+
+@keyframes barra-crece {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* ---------- Pendiente ---------- */
+
+.por-hacer {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.por-hacer section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 34px 36px 36px;
+  background: var(--lima);
+}
+
+.por-hacer section:first-child {
+  padding-left: var(--lado);
+}
+
+.por-hacer section:nth-child(2) {
+  background: var(--rocio);
+}
+
+.por-hacer section:last-child {
+  padding-right: var(--lado);
+  background: var(--niebla);
+}
+
+.por-hacer h2 {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 28px;
+  line-height: 1.08;
+}
+
+.por-hacer h2 b {
+  flex: none;
+  font-size: 112px;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+}
+
+.por-hacer h2 span {
+  max-width: 7em;
+}
+
+.por-hacer ul {
+  align-self: stretch;
+  margin: 24px 0;
+  list-style: none;
+}
+
+.por-hacer li {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid rgb(15 61 42 / 18%);
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.por-hacer li b {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.por-hacer h2 + a {
+  margin-top: 24px;
+}
+
+.por-hacer a {
+  min-height: 54px;
+  margin-top: auto;
+  padding: 0 24px;
+  border-radius: 14px;
+  font-size: 19px;
+}
+
+/* ---------- Más vendido ---------- */
+
+.mas-vendido {
+  padding: 56px var(--lado) 8px;
+}
+
+.mas-vendido > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 26px;
+}
+
+.mas-vendido h2 {
+  font-size: 38px;
+}
+
+.mas-vendido .enlace {
+  flex: none;
+  font-size: 19px;
+}
+
+.mas-vendido ol {
+  display: grid;
+  grid-template-columns: 1.7fr repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  list-style: none;
+}
+
+.mas-vendido :is(img, li > i) {
+  display: block;
+  width: 100%;
+  height: 236px;
+  border-radius: 22px;
+  background: var(--rocio);
+  object-fit: cover;
+}
+
+.mas-vendido li > b {
+  display: block;
+  margin-top: 16px;
+  color: var(--bosque);
+  font: 700 46px/1 var(--titulos);
+  letter-spacing: -0.02em;
+}
+
+.mas-vendido small {
+  color: var(--gris);
+  font: 600 18px var(--texto);
+  letter-spacing: 0;
+}
+
+.mas-vendido li > span {
+  display: block;
+  margin-top: 5px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* Contenido angosto, aunque la ventana no lo sea: el menú también ocupa */
+@container (max-width: 960px) {
+  .vendido dd {
+    font-size: 36px;
+  }
+
+  .barras b {
+    font-size: 15.5px;
+  }
+
+  .por-hacer h2 {
+    display: block;
+    font-size: 24px;
+  }
+
+  .por-hacer h2 b {
+    display: block;
+    margin-bottom: 14px;
+    font-size: 88px;
+  }
+
+  .por-hacer section {
+    padding-inline: 24px;
+  }
+
+  .mas-vendido :is(img, li > i) {
+    height: 180px;
+  }
+
+  .mas-vendido li > b {
+    font-size: 38px;
+  }
+}
+
+@container (max-width: 700px) {
+  .vendido {
+    padding-top: 26px;
+  }
+
+  .vendido__cabeza {
+    display: block;
+  }
+
+  .vendido h1 {
+    font-size: 21px;
+  }
+
+  .vendido strong {
+    font-size: min(84px, calc(180cqi / var(--letras)));
+  }
+
+  .vendido p {
+    font-size: 18px;
+  }
+
+  .vendido dl {
+    display: grid;
+    grid-template-columns: 1.35fr 0.7fr 1fr;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid rgb(255 255 255 / 20%);
+  }
+
+  .vendido dt {
+    font-size: 15.5px;
+    line-height: 1.2;
+  }
+
+  .vendido dd {
+    font-size: 26px;
+  }
+
+  .barras {
+    height: 250px;
+    margin-top: 26px;
+    padding: 0 8px;
+    --tope: 178px;
+  }
+
+  /* Sin lugar para doce cifras queda la mejor; la de este mes ya está arriba, en grande */
+  .barras b {
+    margin-bottom: 6px;
+    font-size: 14.5px;
+    white-space: nowrap;
+  }
+
+  .barras li:not([data-mejor]) b {
+    opacity: 0;
+  }
+
+  .barras li:last-child b {
+    align-self: flex-end;
+  }
+
+  .barras li:first-child b {
+    align-self: flex-start;
+  }
+
+  .barras i {
+    width: 78%;
+    border-radius: 7px 7px 0 0;
+  }
+
+  .barras li > span:not(.solo-lectores) {
+    height: 38px;
+    font-size: 16px;
+    line-height: 36px;
+  }
+
+  .barras__corto {
+    display: none;
+  }
+
+  .barras__mini {
+    display: inline;
+  }
+
+  .por-hacer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .por-hacer section,
+  .por-hacer section:is(:first-child, :last-child) {
+    padding: 26px var(--lado);
+  }
+
+  .por-hacer h2 {
+    display: flex;
+    font-size: 27px;
+  }
+
+  .por-hacer h2 b {
+    margin: 0;
+    font-size: 96px;
+  }
+
+  .por-hacer ul {
+    margin: 16px 0 18px;
+  }
+
+  .por-hacer a {
+    align-self: stretch;
+  }
+
+  .mas-vendido {
+    padding-top: 40px;
+  }
+
+  .mas-vendido h2 {
+    font-size: 29px;
+  }
+
+  .mas-vendido ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 14px;
+  }
+
+  .mas-vendido li:first-child {
+    grid-column: span 2;
+  }
+
+  .mas-vendido :is(img, li > i) {
+    height: 168px;
+  }
+
+  .mas-vendido li:first-child :is(img, i) {
+    height: 220px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barras i {
+    animation: none;
+  }
+}
