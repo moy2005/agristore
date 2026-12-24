@@ -1,0 +1,200 @@
+/* Detalle de un pedido y aviso de pedido recibido */
+.pedido {
+  padding: 44px var(--margen) 112px;
+}
+
+.pedido h1 {
+  color: var(--bosque);
+  font-size: clamp(37px, 3.5vw, 50px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+.pedido__numero {
+  margin-top: 8px;
+  color: var(--gris);
+}
+
+.pedido__seguimiento {
+  margin: 32px 0 48px;
+  padding: 32px clamp(12px, 4vw, 56px) 34px;
+  border-radius: 28px;
+  background: var(--niebla);
+}
+
+.pedido__cancelado {
+  margin: 28px 0 44px;
+  padding: 18px 22px;
+  border-radius: 18px;
+  background: var(--niebla);
+}
+
+.pedido__columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+  gap: 64px;
+  align-items: start;
+}
+
+.pedido__columnas > div > h2 {
+  margin-bottom: 16px;
+  color: var(--bosque);
+  font-size: 27px;
+}
+
+.pedido__productos {
+  margin-bottom: 44px;
+  list-style: none;
+}
+
+.pedido__productos li {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: center;
+  padding: 24px 0;
+  border-top: 1px solid var(--linea);
+}
+
+.pedido__productos :is(img, li > i) {
+  display: block;
+  width: 84px;
+  height: 84px;
+  border-radius: 16px;
+  background: var(--rocio);
+  object-fit: cover;
+}
+
+.pedido__productos h3 {
+  color: var(--bosque);
+  font-size: 20px;
+  line-height: 1.18;
+}
+
+.pedido__productos h3 a:not(:hover) {
+  text-decoration: none;
+}
+
+.pedido__productos p,
+.pedido address {
+  color: var(--gris);
+}
+
+.pedido__productos .precio {
+  font-size: 22px;
+}
+
+.pedido address {
+  margin-top: -6px;
+  font-style: normal;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.pedido address b {
+  color: var(--tinta);
+  font-weight: 650;
+}
+
+.recibido {
+  padding: 64px var(--margen) 56px;
+  background: var(--rocio);
+  text-align: center;
+}
+
+.recibido h1 {
+  color: var(--bosque);
+  font-size: clamp(40px, 4.3vw, 62px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+.recibido h1 + p {
+  max-width: 34em;
+  margin: 12px auto 0;
+  color: #234534;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.recibido .seguimiento {
+  max-width: 860px;
+  margin: 26px auto 0;
+}
+
+.recibido__acciones {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 40px;
+}
+
+.recibido__acciones > * {
+  min-height: 58px;
+  padding-inline: 28px;
+  font-size: 19px;
+}
+
+.recibido + .pedido {
+  padding-top: 64px;
+}
+
+@media (max-width: 1000px) {
+  .pedido__columnas {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+}
+
+@media (max-width: 700px) {
+  .pedido {
+    padding: 12px var(--margen) 64px;
+  }
+
+  .pedido__seguimiento {
+    margin: 22px -8px 34px;
+    padding: 20px 8px 22px;
+    border-radius: 22px;
+  }
+
+  .pedido__productos {
+    margin-bottom: 32px;
+  }
+
+  .pedido__productos li {
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    gap: 16px;
+    padding: 18px 0;
+  }
+
+  .pedido__productos :is(img, li > i) {
+    width: 72px;
+    height: 72px;
+  }
+
+  .pedido__productos h3 {
+    font-size: 18px;
+  }
+
+  .recibido {
+    padding: 34px var(--margen) 36px;
+  }
+
+  .recibido h1 + p {
+    font-size: 17.5px;
+  }
+
+  .recibido .seguimiento {
+    margin-inline: -8px;
+  }
+
+  .recibido__acciones {
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 26px;
+  }
+
+  .recibido + .pedido {
+    padding-top: 36px;
+  }
+}
