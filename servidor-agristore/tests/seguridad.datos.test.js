@@ -97,6 +97,10 @@ describe('actualización de perfil', () => {
     });
 
     it('cambiar la contraseña exige la contraseña actual', async () => {
+        const correo = await request('PUT', `/users/${ctx.id}`, { token: ctx.token, body: { email: testEmail('otro') } });
+        assert.equal(correo.body.code, 'INVALID_PASSWORD', 'cambiar el correo también la pide');
+        assert.equal((await request('PUT', `/users/${ctx.id}`, { token: ctx.token, body: { email: ctx.email, realName: 'Luz' } })).status, 200, 'el mismo correo no cuenta como cambio');
+
         const sinActual = await request('PUT', `/users/${ctx.id}`, { token: ctx.token, body: { newPassword: 'Nueva@2026x' } });
         assert.equal(sinActual.status, 400);
         const malActual = await request('PUT', `/users/${ctx.id}`, { token: ctx.token, body: { currentPassword: 'Otra@2026x', newPassword: 'Nueva@2026x' } });

@@ -31,6 +31,9 @@ export const sessionLimiter = limiter(15, 60, 'Demasiadas renovaciones de sesió
 // Registro y contraseña nueva
 export const authLimiter = limiter(15, 20, 'Demasiados intentos. Espera 15 minutos.');
 
+// Cambios en la cuenta: solo cuentan los fallidos (adivinar la contraseña actual con una sesión ajena)
+export const accountLimiter = limiter(15, 20, 'Demasiados intentos. Espera 15 minutos.', { skipSuccessfulRequests: true });
+
 // Envío de correos (recuperación y verificación)
 export const emailLimiter = limiter(60, 5, 'Se alcanzó el límite de correos. Intenta de nuevo en una hora.');
 
