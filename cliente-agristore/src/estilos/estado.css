@@ -1,4 +1,4 @@
-/* 404 y otros avisos a página completa */
+/* Avisos a página completa: página perdida, sin acceso y error */
 .perdida {
   position: relative;
   background: #d6e8dd;
@@ -28,7 +28,34 @@
   font-size: 20px;
 }
 
+/* La foto quieta, sin animación: la usa el error, que no debe depender de nada más */
+.perdida__foto {
+  height: 816px;
+  background: url('/img/escenas/campo.webp') 47% 100% / cover;
+}
+
+.perdida__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 28px;
+}
+
+.perdida .enlace {
+  color: var(--bosque);
+  text-decoration-color: rgb(15 61 42 / 45%);
+}
+
 @media (max-width: 760px) {
+  /* Las hojas quedan debajo de los botones */
+  .perdida__foto {
+    height: 580px;
+    background:
+      linear-gradient(#bbcfc4 22%, transparent 42%),
+      url('/img/escenas/campo.webp') 47% 100% / auto 80% no-repeat;
+  }
+
   .perdida .foto-viva {
     height: 580px;
   }
