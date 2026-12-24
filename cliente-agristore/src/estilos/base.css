@@ -216,6 +216,39 @@ main {
   cursor: default;
 }
 
+.boton-contorno--grande {
+  min-height: 54px;
+  padding: 0 24px;
+  border-radius: 14px;
+  font-size: 19px;
+}
+
+.boton--peligro {
+  background: var(--peligro);
+}
+
+.boton-contorno--peligro {
+  border-color: var(--peligro);
+  color: var(--peligro);
+}
+
+a.boton-contorno {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+/* Aviso dentro de la página, junto a lo que hay que revisar */
+.nota-error {
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: #fbe9e4;
+  color: #6f1d0f;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
 .campo {
   height: 46px;
   padding: 0 14px;
@@ -282,9 +315,17 @@ button.enlace {
     background: var(--accion-oscuro);
   }
 
+  .boton--peligro:hover {
+    background: #8a2513;
+  }
+
   .boton-contorno:hover:not(:disabled) {
     background: var(--accion);
     color: #fff;
+  }
+
+  .boton-contorno--peligro:hover:not(:disabled) {
+    background: var(--peligro);
   }
 
   .enlace:hover {

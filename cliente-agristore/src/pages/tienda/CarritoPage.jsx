@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Cantidad from '../../components/tienda/Cantidad.jsx';
+import Resumen from '../../components/tienda/Resumen.jsx';
 import { useProductosPorIds } from '../../consultas/productos';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
@@ -10,41 +11,32 @@ import '../../estilos/carrito.css';
 
 const POCAS = 5;
 
-function Resumen() {
+function ResumenDelCarrito() {
   const { subtotal, envio, total } = useCart();
   const { user } = useAuth();
   const falta = ENVIO_GRATIS_DESDE - subtotal;
   return (
-    <aside className="resumen" aria-labelledby="resumen-titulo">
-      <h2 id="resumen-titulo">Resumen</h2>
-      <div className="resumen__envio">
-        <p>
-          {falta > 0 ? (
-            <>
-              Te faltan <b>{formatoPrecio(falta)}</b> para el envío gratis
-            </>
-          ) : (
-            <b>Tu envío es gratis</b>
-          )}
-        </p>
-        <div aria-hidden="true">
-          <i style={{ transform: `scaleX(${Math.min(1, subtotal / ENVIO_GRATIS_DESDE)})` }} />
+    <Resumen
+      subtotal={subtotal}
+      envio={envio}
+      total={total}
+      antes={
+        <div className="resumen__envio">
+          <p>
+            {falta > 0 ? (
+              <>
+                Te faltan <b>{formatoPrecio(falta)}</b> para el envío gratis
+              </>
+            ) : (
+              <b>Tu envío es gratis</b>
+            )}
+          </p>
+          <div aria-hidden="true">
+            <i style={{ transform: `scaleX(${Math.min(1, subtotal / ENVIO_GRATIS_DESDE)})` }} />
+          </div>
         </div>
-      </div>
-      <dl>
-        <div>
-          <dt>Subtotal</dt>
-          <dd>{formatoPrecio(subtotal)}</dd>
-        </div>
-        <div>
-          <dt>Envío</dt>
-          <dd>{envio ? formatoPrecio(envio) : 'Gratis'}</dd>
-        </div>
-        <div className="resumen__total">
-          <dt>Total</dt>
-          <dd>{formatoPrecio(total)}</dd>
-        </div>
-      </dl>
+      }
+    >
       {user?.role === 'admin' ? (
         <p>Las cuentas de administración no pueden comprar.</p>
       ) : (
@@ -55,7 +47,7 @@ function Resumen() {
       <Link to="/catalog" className="enlace">
         Seguir comprando
       </Link>
-    </aside>
+    </Resumen>
   );
 }
 
@@ -136,7 +128,7 @@ function CarritoPage() {
             </li>
           ))}
         </ul>
-        <Resumen />
+        <ResumenDelCarrito />
       </div>
     </section>
   );

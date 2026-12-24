@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Estrellas from '../../components/producto/Estrellas.jsx';
+import Migas from '../../components/ui/Migas.jsx';
 import Cantidad from '../../components/tienda/Cantidad.jsx';
 import { useProducto, useProductos } from '../../consultas/productos';
 import { useAuth } from '../../context/AuthContext';
@@ -160,15 +161,7 @@ function ProductoPage() {
     // La clave reinicia cantidad y foto al pasar de un producto a otro
     <article key={id}>
       <div className="detalle">
-        <nav className="migas" aria-label="Ruta">
-          <Link to="/catalog">Catálogo</Link>
-          {category && (
-            <>
-              <span aria-hidden="true">/</span>
-              <Link to={`/catalog?category=${category._id}`}>{category.name}</Link>
-            </>
-          )}
-        </nav>
+        <Migas pasos={[['Catálogo', '/catalog'], ...(category ? [[category.name, `/catalog?category=${category._id}`]] : [])]} />
         <div className="detalle__columnas">
           <Fotos producto={producto} />
           <div>

@@ -44,11 +44,11 @@ const agruparItems = (items) => {
 
 const fmt = (n) => n.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
 
-// Correo de confirmación. Si falla, el pedido ya existe: solo se registra el error.
+// Correo de confirmación. Si falla, el pedido ya existe: se registra el error y se devuelve false.
 const enviarConfirmacion = async (pedido, userId) => {
     try {
         const user = await User.findById(userId).select('email realName').lean();
-        if (!user) return;
+        if (!user) return false;
         const filas = pedido.items
             .map((i) => `<tr><td>${escapeHtml(i.name)}</td><td align="center">${i.quantity}</td><td align="right">${fmt(i.subtotal)}</td></tr>`)
             .join('');
@@ -60,10 +60,12 @@ const enviarConfirmacion = async (pedido, userId) => {
 <table cellpadding="6" style="border-collapse:collapse">${filas}
 <tr><td colspan="2">Envío</td><td align="right">${pedido.envio ? fmt(pedido.envio) : 'Gratis'}</td></tr>
 <tr><td colspan="2"><strong>Total</strong></td><td align="right"><strong>${fmt(pedido.total)}</strong></td></tr></table>
-<p>Puedes seguirlo en <a href="${CLIENT_URL}/orders/${pedido._id}">Mis pedidos</a>.</p>`,
+<p>Puedes seguirlo en <a href="${CLIENT_URL}/cuenta/pedidos/${pedido._id}">Mis pedidos</a>.</p>`,
         });
+        return true;
     } catch (error) {
         logger.error({ err: error, pedido: pedido.numero }, 'No se pudo enviar la confirmación del pedido');
+        return false;
     }
 };
 
@@ -133,18 +135,20 @@ export const crearPedido = async (req, res) => {
         return responderError(res, error);
     }
 
-    await enviarConfirmacion(pedido, req.user.id);
-    res.status(201).json(pedido);
+    const correoEnviado = await enviarConfirmacion(pedido, req.user.id);
+    res.status(201).json({ ...pedido.toJSON(), correoEnviado });
 };
 
 export const misPedidos = async (req, res) => {
     const pag = resolverPaginacion(req.validatedQuery, { porDefecto: 10 });
     const filtro = { user: req.user.id };
     const [items, total] = await Promise.all([
-        Pedido.find(filtro).sort({ createdAt: -1 }).skip(pag.skip).limit(pag.limit).select('-historial').lean(),
+        Pedido.find(filtro).sort({ createdAt: -1 }).skip(pag.skip).limit(pag.limit).lean(),
         Pedido.countDocuments(filtro),
     ]);
-    enviarPagina(res, items, total, pag);
+    // Del historial, la lista solo necesita desde cuándo está en su estado actual
+    const resumidos = items.map(({ historial, ...pedido }) => ({ ...pedido, estadoDesde: historial?.at(-1)?.fecha ?? pedido.createdAt }));
+    enviarPagina(res, resumidos, total, pag);
 };
 
 // Un cliente solo ve sus pedidos; el administrador ve todos. Si no es suyo, 404 (no revela que existe).
@@ -166,12 +170,12 @@ export const obtenerPedido = async (req, res) => {
 
 // Cambia el estado y, si se cancela, devuelve el stock, todo en la misma transacción.
 // La condición sobre el estado actual evita que dos peticiones simultáneas cancelen dos veces.
-const aplicarEstado = async (pedidoId, desde, hacia, req) => {
+const aplicarEstado = async (pedidoId, desde, hacia, { por, nota }) => {
     let actualizado;
     await mongoose.connection.transaction(async (session) => {
         actualizado = await Pedido.findOneAndUpdate(
             { _id: pedidoId, estado: desde },
-            { $set: { estado: hacia }, $push: { historial: { estado: hacia, fecha: new Date(), por: req.user.id, nota: req.body?.nota } } },
+            { $set: { estado: hacia }, $push: { historial: { estado: hacia, fecha: new Date(), por, nota } } },
             { returnDocument: 'after', session },
         );
         if (!actualizado) throw new PedidoError(409, 'ORDER_CHANGED', 'El pedido cambió mientras tanto. Recarga la página');
@@ -193,7 +197,7 @@ export const cambiarEstado = async (req, res) => {
         return res.status(409).json({ message: `Un pedido ${pedido.estado} no puede pasar a ${estado}`, code: 'INVALID_TRANSITION' });
     }
     try {
-        res.json(await aplicarEstado(pedido._id, pedido.estado, estado, req));
+        res.json(await aplicarEstado(pedido._id, pedido.estado, estado, { por: req.user.id, nota: req.body.nota }));
     } catch (error) {
         responderError(res, error);
     }
@@ -207,7 +211,7 @@ export const cancelarPedido = async (req, res) => {
         return res.status(409).json({ message: 'Solo se puede cancelar un pedido que aún no se ha enviado', code: 'INVALID_TRANSITION' });
     }
     try {
-        const actualizado = await aplicarEstado(pedido._id, 'pagado', 'cancelado', req);
+        const actualizado = await aplicarEstado(pedido._id, 'pagado', 'cancelado', { por: req.user.id });
         res.json(actualizado);
     } catch (error) {
         responderError(res, error);

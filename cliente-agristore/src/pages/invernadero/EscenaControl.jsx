@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import LienzoInvernadero from '../../components/invernadero/LienzoInvernadero.jsx';
+import Deslizador from '../../components/ui/Deslizador.jsx';
 import Interruptor from '../../components/ui/Interruptor.jsx';
 import { crearSimulador } from '../../lib/invernadero/simulador';
 import { tramo } from '../../lib/escena/curvas';
@@ -135,16 +136,11 @@ function EscenaControl({ children }) {
             <b>Ventiladores</b>
             <span>{orden.ventiladores ? `${orden.ventiladores} %` : 'Apagados'}</span>
           </span>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            step="10"
-            value={orden.ventiladores}
-            style={{ '--valor': `${orden.ventiladores}%` }}
+          <Deslizador
+            valor={orden.ventiladores}
+            texto={orden.ventiladores ? `${orden.ventiladores} %` : 'Apagados'}
             aria-label="Ventiladores"
-            aria-valuetext={orden.ventiladores ? `${orden.ventiladores} %` : 'Apagados'}
-            onChange={(e) => pedir({ ventiladores: Number(e.target.value) })}
+            alMover={(ventiladores) => pedir({ ventiladores })}
           />
         </label>
       </section>

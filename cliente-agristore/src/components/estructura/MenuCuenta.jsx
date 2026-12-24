@@ -29,7 +29,13 @@ function MenuCuenta({ user, alSalir }) {
 
   return (
     <div className="menu-cuenta" ref={raiz}>
-      <button type="button" ref={boton} aria-expanded={abierto} onClick={() => setAbiertoEn(abierto ? null : pathname)}>
+      <button
+        type="button"
+        ref={boton}
+        className={/^\/(cuenta|admin)/.test(pathname) ? 'active' : undefined}
+        aria-expanded={abierto}
+        onClick={() => setAbiertoEn(abierto ? null : pathname)}
+      >
         {nombreDeCuenta(user)}
         <Icono nombre="abajo" tamano={18} grosor={2.4} />
       </button>

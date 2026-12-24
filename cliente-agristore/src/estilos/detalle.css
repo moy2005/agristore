@@ -3,24 +3,6 @@
   padding: 40px var(--margen) 96px;
 }
 
-.migas {
-  display: flex;
-  gap: 9px;
-  margin-bottom: 18px;
-  color: var(--gris);
-  font-size: 16px;
-}
-
-.migas a {
-  padding-block: 8px;
-  text-decoration-color: rgb(70 89 78 / 40%);
-  text-underline-offset: 4px;
-}
-
-.migas span {
-  padding-block: 8px;
-}
-
 .detalle__columnas {
   display: grid;
   grid-template-columns: 1.06fr 1fr;
@@ -457,11 +439,6 @@
 
   .detalle--vacio {
     padding-top: 40px;
-  }
-
-  .migas {
-    margin-bottom: 8px;
-    font-size: 15px;
   }
 
   .detalle__columnas {

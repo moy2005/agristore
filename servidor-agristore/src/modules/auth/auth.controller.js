@@ -151,7 +151,17 @@ export const updateUser = async (req, res) => {
     const user = await User.findById(req.params.id).select('+password');
     if (!user) return noEncontrado(res);
 
-    if (email && email.toLowerCase() !== user.email) {
+    // El propio usuario confirma su contraseña actual para cambiar lo que abre la cuenta: correo o contraseña.
+    // Un administrador puede hacerlo por otra persona.
+    const cambiaCorreo = Boolean(email) && email.toLowerCase() !== user.email;
+    if ((cambiaCorreo || newPassword) && (isSelf || !isAdmin)) {
+        const valid = currentPassword && (await bcrypt.compare(currentPassword, user.password));
+        if (!valid) {
+            return res.status(400).json({ message: 'La contraseña actual no es correcta', code: 'INVALID_PASSWORD' });
+        }
+    }
+
+    if (cambiaCorreo) {
         if (await User.exists({ email: email.toLowerCase(), _id: { $ne: user._id } })) return correoEnUso(res);
         user.email = email;
     }
@@ -162,16 +172,7 @@ export const updateUser = async (req, res) => {
     const cambioDeRol = role !== undefined && role !== user.role;
     if (role !== undefined) user.role = role;
 
-    if (newPassword) {
-        // El propio usuario confirma su contraseña actual; un administrador puede restablecer la de otro
-        if (isSelf || !isAdmin) {
-            const valid = currentPassword && (await bcrypt.compare(currentPassword, user.password));
-            if (!valid) {
-                return res.status(400).json({ message: 'La contraseña actual no es correcta', code: 'INVALID_PASSWORD' });
-            }
-        }
-        user.password = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
-    }
+    if (newPassword) user.password = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
 
     await user.save();
 

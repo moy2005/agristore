@@ -16,6 +16,8 @@ flowchart LR
 
 - **El navegador nunca se conecta al broker.** Los comandos pasan por el API, que comprueba la sesión, que el dispositivo pertenece al usuario y que el comando está en la lista blanca, y deja constancia en el historial.
 - **El panel consulta el último estado cada 3 segundos** mientras la pestaña está visible. Un dispositivo se muestra *en línea* si reportó en los últimos 2 minutos.
+- **Un cambio se da por hecho cuando el equipo lo reporta.** El API devuelve la hora del comando (`enviadoEn`); el panel muestra «Abriendo…» hasta recibir un reporte posterior que lo confirme. Si el equipo sigue reportando otra cosa pasados 10 segundos, o no responde en 45, el control regresa a su estado real y se avisa.
+- **Sin conexión**, el panel muestra los últimos datos con su hora y advierte que los cambios pueden no llegar.
 - **El ESP32 se autentica ante el API** con una clave propia (cabecera `X-Device-Key`).
 
 ## Comandos
@@ -77,16 +79,21 @@ El ESP32 también puede reportar acciones propias (por ejemplo, un riego automá
 
 | Ruta | Devuelve |
 |---|---|
-| `GET /api/estado-dispositivo/:mac/ultimo` | Último estado reportado |
+| `GET /api/usuarios/:id/dispositivos` | Dispositivos del usuario, cada uno con su último estado |
+| `GET /api/estado-dispositivo/:mac/ultimo` | Último estado reportado y `hace` (ms desde el reporte, según el reloj del servidor); `null` si aún no hay datos |
+| `GET /api/estado-dispositivo/:mac/grafica` | Últimas 24 h en tramos de 30 minutos: mínimo, máximo y puntos de cada medida. Los tramos sin lecturas se omiten |
 | `GET /api/estado-dispositivo/:mac?desde=&hasta=` | Lecturas del historial (por defecto las últimas 24 h, máximo 1 440) |
 | `GET /api/estado-dispositivo/:mac/estadisticas` | Promedio, mínimo y máximo por día de los últimos 30 días |
-| `GET /api/historial/:mac?accion=` | Acciones (comandos del panel y reportes del dispositivo) |
+| `GET /api/historial/:mac?accion=&desde=&page=&limit=` | Acciones (comandos del panel y reportes del dispositivo), de la más reciente a la más antigua. El total va en la cabecera `X-Total-Count` |
 
 ## Clave del dispositivo
 
-1. En el panel, abre el dispositivo y pulsa **Generar clave**. La clave (`agk_…`) se muestra **una sola vez**. En la base solo se guarda su SHA-256 y en el panel se ve su prefijo.
+1. En **Mis dispositivos**, abre el panel del equipo y, en *Ajustes del equipo*, pulsa **Generar**. Hazlo cuando puedas ponerle la clave: desde ese momento, el API rechaza los datos que lleguen sin ella. La clave (`agk_…`) se muestra **una sola vez**. En la base solo se guarda su SHA-256 y en el panel se ve su prefijo.
 2. Configúrala en el firmware como cabecera `X-Device-Key` en las peticiones al API.
 3. Generar otra clave invalida la anterior. `DELETE /api/dispositivos/:id/clave` la revoca.
+4. Con `IOT_REQUIRE_DEVICE_KEY=true`, la clave se entrega al agregar el dispositivo.
+
+Quitar un dispositivo de la cuenta borra también su último estado, sus lecturas y su historial.
 
 ### Firmware sin clave (transición)
 

@@ -1,125 +1,98 @@
-import Dispositivo from './dispositivo.model.js';
-import mongoose from 'mongoose';
-import { logger } from '../../libs/logger.js';
 import { randomBytes } from 'node:crypto';
+import Dispositivo from './dispositivo.model.js';
+import EstadoDispositivo from './estado-dispositivo.model.js';
+import HistorialAcciones from './historial-accion.model.js';
+import Lectura from './lectura.model.js';
+import User from '../auth/user.model.js';
+import { IOT_REQUIRE_DEVICE_KEY } from '../../config/env.js';
 import { hashDeviceKey } from './autenticar-dispositivo.middleware.js';
+import { conAntiguedad } from './estados.controller.js';
 
-// Obtener todos los dispositivos
+const noEncontrado = (res) => res.status(404).json({ message: 'Dispositivo no encontrado', code: 'DEVICE_NOT_FOUND' });
+
+// Clave nueva y lo que se guarda de ella: la clave solo se devuelve una vez, en la base queda su hash
+const crearClave = () => {
+    const clave = `agk_${randomBytes(24).toString('base64url')}`;
+    return { clave, campos: { keyHash: hashDeviceKey(clave), keyPrefix: clave.slice(0, 8), keyCreatedAt: new Date() } };
+};
+
+// Todos los dispositivos (administración)
 export const getDispositivos = async (req, res) => {
-    try {
-        const dispositivos = await Dispositivo.find().populate('user');
-        res.json(dispositivos);
-    } catch (error) {
-        return res.status(500).json({ message: "Hubo un fallo al obtener los dispositivos" });
-    }
+    res.json(await Dispositivo.find().populate('user'));
 };
 
+// Dispositivos de una persona, cada uno con su último estado (o null si aún no envía datos)
 export const getDispositivosByUserId = async (req, res) => {
-    try {
-        const userId = req.params.userId;
-        const dispositivos = await Dispositivo.find({ user: userId });
-        res.json(dispositivos);
-    } catch (error) {
-        return res.status(500).json({ message: "Error al obtener dispositivos del usuario" });
-    }
+    const dispositivos = await Dispositivo.find({ user: req.params.userId }).sort({ createdAt: 1 });
+    const estados = await EstadoDispositivo.find({ macAddress: { $in: dispositivos.map((d) => d.macAddress) } }).lean();
+    const porMac = new Map(estados.map((e) => [e.macAddress, e]));
+    res.json(dispositivos.map((d) => ({ ...d.toJSON(), estado: conAntiguedad(porMac.get(d.macAddress)) })));
 };
 
-// Crear un dispositivo (solo para clientes)
+// Alta de un dispositivo en la cuenta del cliente. Si el servidor exige clave, se crea de una vez y se
+// devuelve en `clave`; si no, se genera después desde el panel, cuando el firmware ya la pueda enviar.
 export const createDispositivo = async (req, res) => {
-    try {
-        if (req.user.role !== 'cliente') {
-            return res.status(403).json({ message: "Acción no permitida. Solo para clientes." });
-        }
-
-        const { macAddress, name } = req.body;
-
-        // Verificar que el usuario que crea el dispositivo existe
-        const existingUser = await mongoose.model('User').findById(req.user.id);
-        if (!existingUser) {
-            return res.status(404).json({ message: "Usuario no encontrado" });
-        }
-
-        const newDispositivo = new Dispositivo({
-            macAddress,
-            name,
-            user: existingUser._id,
-        });
-
-        const savedDispositivo = await newDispositivo.save();
-        res.status(201).json(savedDispositivo);
-    } catch (error) {
-        logger.error({ err: error });
-        return res.status(500).json({ message: "Hubo un fallo al crear el dispositivo" });
+    if (req.user.role !== 'cliente') {
+        return res.status(403).json({ message: 'Solo las cuentas de clientes pueden agregar dispositivos', code: 'FORBIDDEN' });
     }
+    const { macAddress, name } = req.body;
+    if (await Dispositivo.exists({ macAddress })) {
+        return res.status(409).json({ message: 'Ese código ya está registrado', code: 'DEVICE_TAKEN' });
+    }
+    const nueva = IOT_REQUIRE_DEVICE_KEY ? crearClave() : null;
+    const dispositivo = await Dispositivo.create({ macAddress, name, user: req.user.id, ...nueva?.campos });
+    res.status(201).json({ ...dispositivo.toJSON(), ...(nueva && { clave: nueva.clave }) });
 };
 
 // Obtener un dispositivo por ID
 export const getDispositivo = async (req, res) => {
-    try {
-        const dispositivo = await Dispositivo.findById(req.params.id).populate('user');
-        if (!dispositivo) return res.status(404).json({ message: 'Dispositivo no encontrado' });
-        res.json(dispositivo);
-    } catch (error) {
-        return res.status(404).json({ message: "Dispositivo no encontrado" });
-    }
+    const dispositivo = await Dispositivo.findById(req.params.id).populate('user');
+    if (!dispositivo) return noEncontrado(res);
+    res.json(dispositivo);
 };
 
-// Eliminar un dispositivo (dueño o administrador, validado en la ruta)
+// Quitar un dispositivo (dueño o administrador, validado en la ruta). Sus lecturas y movimientos se borran
+// con él: si otra persona registra después el mismo equipo, no debe ver los datos de la anterior.
 export const deleteDispositivo = async (req, res) => {
-    try {
-
-        const dispositivo = await Dispositivo.findByIdAndDelete(req.params.id);
-        if (!dispositivo) return res.status(404).json({ message: 'Dispositivo no encontrado' });
-        return res.sendStatus(204);
-    } catch (error) {
-        return res.status(401).json({ message: "Dispositivo no encontrado" });
-    }
+    const dispositivo = await Dispositivo.findByIdAndDelete(req.params.id);
+    if (!dispositivo) return noEncontrado(res);
+    const { macAddress } = dispositivo;
+    await Promise.all([
+        EstadoDispositivo.deleteOne({ macAddress }),
+        HistorialAcciones.deleteMany({ macAddress }),
+        Lectura.deleteMany({ mac: macAddress }),
+    ]);
+    res.sendStatus(204);
 };
 
 // Actualizar un dispositivo (dueño o administrador, validado en la ruta)
 export const updateDispositivo = async (req, res) => {
-    try {
+    const { user, ...cambios } = req.body;
 
-        const { id } = req.params;
-        const { user, ...updateData } = req.body;
-
-        // Solo un administrador puede reasignar el dispositivo a otro usuario
-        if (user && req.user.role !== 'admin') {
-            return res.status(403).json({ message: "No puedes reasignar el dispositivo", code: "FORBIDDEN" });
-        }
-        if (user) {
-            const existingUser = await mongoose.model('User').findById(user);
-            if (!existingUser) {
-                return res.status(404).json({ message: "Usuario no encontrado" });
-            }
-            updateData.user = existingUser._id;
-        }
-
-        const dispositivo = await Dispositivo.findByIdAndUpdate(id, updateData, { returnDocument: 'after' })
-            .populate('user');
-
-        if (!dispositivo) {
-            return res.status(404).json({ message: 'Dispositivo no encontrado' });
-        }
-
-        res.json(dispositivo);
-    } catch (error) {
-        throw error;
+    // Solo un administrador puede reasignar el dispositivo a otro usuario
+    if (user && req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'No puedes reasignar el dispositivo', code: 'FORBIDDEN' });
     }
+    if (user) {
+        if (!(await User.exists({ _id: user }))) {
+            return res.status(404).json({ message: 'Usuario no encontrado', code: 'USER_NOT_FOUND' });
+        }
+        cambios.user = user;
+    }
+
+    const dispositivo = await Dispositivo.findByIdAndUpdate(req.params.id, cambios, { returnDocument: 'after' }).populate('user');
+    if (!dispositivo) return noEncontrado(res);
+    res.json(dispositivo);
 };
 
 // Genera (o reemplaza) la clave del dispositivo. Se devuelve una sola vez; en la base solo queda su hash.
 export const createDeviceKey = async (req, res) => {
-    const key = `agk_${randomBytes(24).toString('base64url')}`;
-    const dispositivo = await Dispositivo.findByIdAndUpdate(
-        req.params.id,
-        { keyHash: hashDeviceKey(key), keyPrefix: key.slice(0, 8), keyCreatedAt: new Date() },
-        { returnDocument: 'after' },
-    );
-    if (!dispositivo) return res.status(404).json({ message: 'Dispositivo no encontrado', code: 'DEVICE_NOT_FOUND' });
+    const { clave, campos } = crearClave();
+    const dispositivo = await Dispositivo.findByIdAndUpdate(req.params.id, campos, { returnDocument: 'after' });
+    if (!dispositivo) return noEncontrado(res);
 
     res.status(201).json({
-        clave: key,
+        clave,
         prefijo: dispositivo.keyPrefix,
         mensaje: 'Copia la clave ahora: no se volverá a mostrar. Configúrala en el firmware como cabecera X-Device-Key.',
     });
@@ -132,6 +105,6 @@ export const deleteDeviceKey = async (req, res) => {
         { $unset: { keyHash: 1 }, keyPrefix: null, keyCreatedAt: null },
         { returnDocument: 'after' },
     );
-    if (!dispositivo) return res.status(404).json({ message: 'Dispositivo no encontrado', code: 'DEVICE_NOT_FOUND' });
+    if (!dispositivo) return noEncontrado(res);
     res.json(dispositivo);
 };

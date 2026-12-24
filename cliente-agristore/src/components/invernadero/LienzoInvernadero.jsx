@@ -9,8 +9,9 @@ const CUADRO_S = 1 / 40; // basta para una ilustración y descansa la batería
 //   vista(ancho, alto): { VX, HO, FO }, dónde queda el invernadero
 //   escena(t, dt): estado que se dibuja; con t = null pide el estado final, sin movimiento
 //   alDibujar(t): avisa después de cada cuadro
+//   fijo: se dibuja una vez, sin movimiento (equipo sin conexión)
 //   control: ref que recibe una función para redibujar cuando no hay animación
-function LienzoInvernadero({ vista, escena, alDibujar, control, ...props }) {
+function LienzoInvernadero({ vista, escena, alDibujar, fijo = false, control, ...props }) {
   const lienzo = useRef(null);
   const actual = useRef({ vista, escena, alDibujar });
 
@@ -33,18 +34,19 @@ function LienzoInvernadero({ vista, escena, alDibujar, control, ...props }) {
       actual.current.alDibujar?.(t);
     };
     const pintarFijo = () => pintar(null, 0);
+    const quieto = () => fijo || sinMovimiento();
 
     const ajustar = () => {
       medidas = { W: canvas.clientWidth, H: canvas.clientHeight, densidad: Math.min(window.devicePixelRatio || 1, 2) * calidad };
       canvas.width = Math.round(medidas.W * medidas.densidad);
       canvas.height = Math.round(medidas.H * medidas.densidad);
-      if (sinMovimiento()) pintarFijo();
+      if (quieto()) pintarFijo();
       else pintar(previo, 0);
     };
     const vigia = new ResizeObserver(ajustar);
     vigia.observe(canvas);
 
-    const detener = animar(
+    const detener = !fijo && animar(
       canvas,
       (t) => {
         if (t - previo < CUADRO_S) return;
@@ -59,15 +61,15 @@ function LienzoInvernadero({ vista, escena, alDibujar, control, ...props }) {
         },
       },
     );
-    const olvidar = suscribir(() => sinMovimiento() && pintarFijo());
-    if (control) control.current = () => sinMovimiento() && pintarFijo();
+    const olvidar = suscribir(() => quieto() && pintarFijo());
+    if (control) control.current = () => quieto() && pintarFijo();
 
     return () => {
       vigia.disconnect();
-      detener();
+      if (detener) detener();
       olvidar();
     };
-  }, [control]);
+  }, [control, fijo]);
 
   return <canvas ref={lienzo} aria-hidden="true" {...props} />;
 }

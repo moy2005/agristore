@@ -36,6 +36,28 @@
   transform: translateX(22px);
 }
 
+.interruptor:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.interruptor--grande {
+  width: 68px;
+  height: 40px;
+  border-radius: 40px;
+}
+
+.interruptor--grande::after {
+  left: 5px;
+  top: 5px;
+  width: 30px;
+  height: 30px;
+}
+
+.interruptor--grande[aria-checked='true']::after {
+  transform: translateX(28px);
+}
+
 .linea-interruptor {
   display: flex;
   align-items: center;

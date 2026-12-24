@@ -93,18 +93,6 @@
   text-align: right;
 }
 
-.resumen {
-  padding: 28px 30px 30px;
-  border-radius: 24px;
-  background: var(--niebla);
-}
-
-.resumen h2 {
-  margin-bottom: 16px;
-  color: var(--bosque);
-  font-size: 27px;
-}
-
 .resumen__envio {
   margin-bottom: 18px;
   font-size: 17px;
@@ -124,39 +112,6 @@
   background: var(--accion);
   transform-origin: left;
   transition: transform 0.5s var(--salida);
-}
-
-.resumen dl div {
-  display: flex;
-  justify-content: space-between;
-  padding: 12px 0;
-}
-
-.resumen dd {
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-}
-
-.resumen dl .resumen__total {
-  margin-top: 6px;
-  padding-top: 18px;
-  border-top: 1px solid var(--linea);
-  color: var(--bosque);
-  font: 700 24px var(--titulos);
-}
-
-.resumen__total dd {
-  font-weight: inherit;
-}
-
-.resumen .boton {
-  width: 100%;
-  margin: 18px 0 16px;
-}
-
-.resumen > .enlace {
-  display: block;
-  text-align: center;
 }
 
 .carrito--vacio {
@@ -225,11 +180,6 @@
 
   .carrito__lista .precio {
     align-self: center;
-  }
-
-  .resumen {
-    margin-inline: -8px;
-    padding: 22px 22px 24px;
   }
 
   .carrito--vacio {

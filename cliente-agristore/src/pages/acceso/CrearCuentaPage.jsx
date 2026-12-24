@@ -8,20 +8,11 @@ import { useAuth } from '../../context/AuthContext';
 import { useCaptcha } from '../../hooks/useCaptcha';
 import { toast } from '../../lib/avisos';
 import { validarContrasena } from '../../lib/contrasena';
-import { CORREO, limpio } from '../../lib/correo';
 import { destinoDe } from '../../lib/destino';
 import { mensajeDeError } from '../../lib/formato';
+import { REGLAS_CORREO, REGLAS_TELEFONO, reglasDeNombre } from '../../lib/reglas';
 
 const ESPERA = { verificando: 'Verificando…', enviando: 'Creando tu cuenta…' };
-
-// Mismas reglas que el servidor (registerSchema en auth.schema.js)
-const reglasDeNombre = (cual) => ({
-  setValueAs: limpio,
-  required: `Escribe tu ${cual}`,
-  minLength: { value: 2, message: 'Escribe al menos 2 letras' },
-  maxLength: { value: 50, message: 'Usa 50 letras o menos' },
-  pattern: { value: /^\p{L}[\p{L}\p{M}\s'’.-]*$/u, message: 'Usa solo letras y espacios' },
-});
 
 function CrearCuentaPage() {
   const { user, signup } = useAuth();
@@ -76,7 +67,7 @@ function CrearCuentaPage() {
               errors.email?.message
             )
           }
-          {...register('email', { setValueAs: limpio, required: 'Escribe tu correo', pattern: CORREO })}
+          {...register('email', REGLAS_CORREO)}
         />
         <CampoTexto
           etiqueta="Teléfono"
@@ -84,11 +75,7 @@ function CrearCuentaPage() {
           autoComplete="tel-national"
           ayuda="10 dígitos, para avisarte de tu entrega."
           error={errors.phoneNumber?.message}
-          {...register('phoneNumber', {
-            setValueAs: (texto) => texto.replace(/[\s()-]/g, ''),
-            required: 'Escribe tu teléfono',
-            pattern: { value: /^\d{10}$/, message: 'Escribe los 10 dígitos, sin +52' },
-          })}
+          {...register('phoneNumber', REGLAS_TELEFONO)}
         />
         <CampoTexto
           etiqueta="Contraseña"

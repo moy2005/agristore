@@ -1,0 +1,37 @@
+.movimientos {
+  list-style: none;
+}
+
+.movimientos li {
+  display: grid;
+  grid-template-columns: 76px 150px 1fr auto;
+  gap: 16px;
+  align-items: baseline;
+  padding: 15px 0;
+  border-top: 1px solid var(--linea);
+}
+
+.movimientos :is(time, em) {
+  color: var(--gris);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.movimientos em {
+  font-size: 16px;
+}
+
+.movimientos b {
+  font-weight: 650;
+}
+
+@media (max-width: 700px) {
+  .movimientos li {
+    grid-template-columns: 52px 1fr auto;
+    gap: 2px 10px;
+  }
+
+  .movimientos em {
+    grid-column: 2 / -1;
+  }
+}

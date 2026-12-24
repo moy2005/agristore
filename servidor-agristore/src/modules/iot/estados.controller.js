@@ -4,6 +4,9 @@ import Lectura, { LECTURA_INTERVALO_MS } from './lectura.model.js';
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 
+// Agrega cuánto hace (en ms) que reportó el equipo, con el reloj del servidor: el del navegador puede estar mal
+export const conAntiguedad = (estado) => (estado ? { ...estado, hace: Math.max(0, Date.now() - new Date(estado.updatedAt)) } : null);
+
 // Guarda la telemetría que envía el ESP32 (ya validada y autenticada en la ruta).
 // El último estado se sobrescribe; el historial guarda como máximo una lectura por minuto.
 export const saveEstadoDispositivo = async (req, res) => {
@@ -46,13 +49,53 @@ export const getEstadosByMac = async (req, res) => {
     res.json(lecturas);
 };
 
-// Último estado reportado por el dispositivo
+// Último estado reportado por el dispositivo; null si todavía no ha enviado nada
 export const getUltimoEstadoByMac = async (req, res) => {
-    const ultimoEstado = await EstadoDispositivo.findOne({ macAddress: req.params.macAddress });
-    if (!ultimoEstado) {
-        return res.status(404).json({ message: 'No se encontraron datos para este dispositivo' });
-    }
-    res.json(ultimoEstado);
+    res.json(conAntiguedad(await EstadoDispositivo.findOne({ macAddress: req.params.macAddress }).lean()));
+};
+
+const MEDIDAS = ['temperatura', 'humedad', 'humedadSuelo', 'luz'];
+const TRAMO_MIN = 30;
+
+// Datos para dibujar las últimas 24 horas: un promedio cada media hora y el mínimo y máximo del día.
+// Los tramos sin lecturas no vienen, para que se note cuándo el equipo no reportó.
+export const getGraficaByMac = async (req, res) => {
+    const hasta = new Date();
+    const desde = new Date(hasta - DIA_MS);
+    const tramos = await Lectura.aggregate([
+        { $match: { mac: req.params.macAddress, ts: { $gte: desde, $lte: hasta } } },
+        {
+            $group: {
+                _id: { $dateTrunc: { date: '$ts', unit: 'minute', binSize: TRAMO_MIN } },
+                ...Object.fromEntries(
+                    MEDIDAS.flatMap((m) => [
+                        [m, { $avg: `$${m}` }],
+                        [`${m}Min`, { $min: `$${m}` }],
+                        [`${m}Max`, { $max: `$${m}` }],
+                    ]),
+                ),
+            },
+        },
+        { $sort: { _id: 1 } },
+    ]);
+
+    // Un equipo sin sensor de luz no trae ese dato: su medida queda vacía
+    const medidas = Object.fromEntries(
+        MEDIDAS.map((m) => {
+            const con = tramos.filter((t) => Number.isFinite(t[m]));
+            return [
+                m,
+                con.length === 0
+                    ? null
+                    : {
+                          min: Math.min(...con.map((t) => t[`${m}Min`])),
+                          max: Math.max(...con.map((t) => t[`${m}Max`])),
+                          puntos: con.map((t) => [t._id, Math.round(t[m] * 10) / 10]),
+                      },
+            ];
+        }),
+    );
+    res.json({ desde, hasta, tramoMin: TRAMO_MIN, medidas });
 };
 
 // Promedio, mínimo y máximo por día de los últimos 30 días

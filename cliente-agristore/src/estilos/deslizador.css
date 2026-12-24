@@ -1,0 +1,60 @@
+/* Barra para elegir un valor. --valor: hasta dónde va lleno */
+.deslizador {
+  --grueso: 6px;
+  --perilla: 26px;
+  display: block;
+  width: 100%;
+  height: 44px;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.deslizador--grande {
+  --grueso: 8px;
+  --perilla: 30px;
+}
+
+.deslizador:disabled {
+  cursor: default;
+}
+
+.deslizador::-webkit-slider-runnable-track {
+  height: var(--grueso);
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--accion) var(--valor), #c3d2c8 var(--valor));
+}
+
+.deslizador::-moz-range-track {
+  height: var(--grueso);
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--accion) var(--valor), #c3d2c8 var(--valor));
+}
+
+.deslizador::-webkit-slider-thumb {
+  width: var(--perilla);
+  height: var(--perilla);
+  margin-top: calc((var(--grueso) - var(--perilla)) / 2);
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: var(--accion);
+  box-shadow: 0 2px 7px rgb(6 24 15 / 45%);
+  appearance: none;
+}
+
+.deslizador::-moz-range-thumb {
+  width: calc(var(--perilla) - 8px);
+  height: calc(var(--perilla) - 8px);
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: var(--accion);
+  box-shadow: 0 2px 7px rgb(6 24 15 / 45%);
+}
+
+.deslizador:disabled::-webkit-slider-thumb {
+  background: #76897c;
+}
+
+.deslizador:disabled::-moz-range-thumb {
+  background: #76897c;
+}

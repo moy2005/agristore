@@ -177,6 +177,20 @@ describe('estados y cancelación', () => {
         assert.deepEqual(body.historial.map((h) => h.estado), ['pagado', 'enviado', 'entregado']);
         assert.equal((await cambiar('cancelado')).status, 409);
         assert.equal((await cambiar('perdido')).status, 400);
+
+        // La lista del cliente dice desde cuándo está así, sin mandar todo el historial
+        const { body: mios } = await request('GET', '/orders/mine', { token: ctx.anaToken });
+        const enLista = mios.find((p) => p._id === id);
+        assert.equal(enLista.estadoDesde, body.historial.at(-1).fecha);
+        assert.equal(enLista.historial, undefined);
+    });
+
+    it('al cancelar, el cliente no escribe notas en el historial', async () => {
+        const { body: pedido } = await pedir(ctx.anaToken, [{ product: ctx.gotero._id, quantity: 1 }]);
+        assert.equal(typeof pedido.correoEnviado, 'boolean');
+        const { status, body } = await request('POST', `/orders/${pedido._id}/cancel`, { token: ctx.anaToken, body: { nota: 'x'.repeat(5000) } });
+        assert.equal(status, 200);
+        assert.equal(body.historial.at(-1).nota, undefined);
     });
 });
 

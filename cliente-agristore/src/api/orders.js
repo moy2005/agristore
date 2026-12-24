@@ -1,8 +1,8 @@
 import api from './http';
 
 export const createOrderRequest = (order) => api.post('/orders', order);
-export const getMyOrdersRequest = (params) => api.get('/orders/mine', { params });
-export const getOrderRequest = (id) => api.get(`/orders/${id}`);
+export const getMyOrdersRequest = (params, opciones) => api.get('/orders/mine', { ...opciones, params });
+export const getOrderRequest = (id, opciones) => api.get(`/orders/${id}`, opciones);
 export const cancelOrderRequest = (id) => api.post(`/orders/${id}/cancel`);
 
 // Administración
