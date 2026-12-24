@@ -41,7 +41,7 @@ erDiagram
 | `passwordresets` | `tokenHash` único, `user`, `expiresAt` TTL | Validar el enlace y borrarlo al expirar |
 | `sesiones` | `tokenHash` único, `user`, `familia`, `expiresAt` TTL | Renovar, revocar y borrar al expirar |
 | `products` | texto `name` (peso 5) + `description`, en español | `GET /products?q=` |
-| `products` | `{ category, price }`, `price`, `createdAt` | Filtros y orden del catálogo |
+| `products` | `{ category, price }`, `price`, `createdAt`, `stock` | Filtros y orden del catálogo, y productos por agotarse |
 | `pedidos` | `numero` único, `{ user, createdAt }`, `{ estado, createdAt }`, `items.product` | Mis pedidos, panel por estado y reportes |
 | `mensajes` | `createdAt` (orden) y TTL de 1 año | Bandeja de contacto |
 | `categories` | `name` único | Evitar duplicados |
@@ -59,6 +59,19 @@ Los índices se declaran en los modelos. `npm run db:check` compara los declarad
 - **Validación en dos capas.** Zod en cada ruta (cuerpo y parámetros de consulta, con lista blanca de campos) y validadores de Mongoose en los modelos (`min`, `max`, `maxlength`, `trim`, enteros).
 - **Un valor repetido en un índice único** responde `409 DUPLICATE`, y un id mal formado `400 INVALID_ID`.
 
+- **Categorías.** Una categoría con productos no se elimina sin decir a cuál pasan (`DELETE /categories/:id?moverA=<id>`; si falta, `409 CATEGORY_HAS_PRODUCTS`). El inicio muestra 8 como máximo (`409 HOME_FULL`) y solo las que tienen productos.
+- **Cuentas eliminadas.** Se cierran sus sesiones y sus equipos quedan sin dueño; los pedidos se conservan. Al registrar de nuevo un equipo sin dueño se borran sus datos anteriores.
+
+## Fotos
+
+Las fotos de productos y categorías viven en Cloudinary; en la base solo está su dirección.
+
+1. El navegador recorta la foto, la reduce a 1600 px como máximo y la convierte a WebP. Así también se pierden sus datos ocultos, como el lugar donde se tomó.
+2. Pide un permiso con `POST /images/permission` (solo administradores, `carpeta`: `productos` o `categorias`).
+3. La sube directo a Cloudinary con esa firma, que vence sola. La clave secreta nunca sale del servidor.
+
+Usa `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET`. Sin ellas responde `503 IMAGES_NOT_CONFIGURED` y el resto del panel funciona igual.
+
 ## Listados
 
 `GET /products`, `GET /users`, `GET /orders`, `GET /orders/mine` y `GET /contact` devuelven un arreglo:
@@ -74,7 +87,8 @@ Filtros de `GET /products`:
 | `category` | Id |
 | `minPrice`, `maxPrice` | Rango de precio |
 | `inStock=true` | Solo con existencias |
-| `sort` | `recientes`, `precio_asc`, `precio_desc`, `mejor_valorados` o `nombre` |
+| `lowStock=true` | Por agotarse: 5 o menos |
+| `sort` | `recientes`, `precio_asc`, `precio_desc`, `mejor_valorados`, `nombre` o `existencias` |
 
 ## Scripts
 

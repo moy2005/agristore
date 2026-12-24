@@ -260,7 +260,7 @@ Diseño aprobado el 2026-12-22. Se construye e integra por partes:
 | C | Entrar, crear cuenta y recuperar contraseña con escenas animadas. Se retiró la palabra secreta: la recuperación solo es por correo, con enlace de un solo uso | ✅ |
 | D | Nosotros, Contacto, Ubicación, Preguntas y Políticas. El mapa usa OpenStreetMap con los colores de la tienda y sin clave; los textos iniciales se cargan con el seed y se editan en el panel | ✅ |
 | E | Cuenta del cliente: pedidos con seguimiento, datos (cambiar el correo pide la contraseña) y finalizar compra. Panel del invernadero que confirma cada cambio con lo que reporta el equipo, gráficas de 24 horas, historial y ajustes | ✅ |
-| F | Administración: productos, categorías con imagen, ofertas, usuarios | Pendiente |
+| F | Administración con menú propio: pedidos, productos con fotos y ofertas, categorías con imagen y orden, usuarios, dispositivos, mensajes y contenido (incluida la ubicación con marcador). Las fotos se recortan y comprimen en el navegador y suben directo a Cloudinary con permiso firmado. Se retiraron el panel anterior y sus contextos | ✅ |
 | G | Inicio del administrador y reportes, con exportación a PDF y Excel | Pendiente |
 | H | Limpieza, `DESIGN.md` y revisión final | Pendiente |
 
