@@ -105,7 +105,6 @@ export function montarPortada(raiz, { conEntrada }) {
 
   const entrar = () => {
     sessionStorage.setItem(VISTA, '1');
-    raiz.classList.add('portada--entrando');
     document.documentElement.dataset.entrada = '';
     const cabecera = document.querySelector('.cabecera');
     const entrada = crearEntrada({ raiz, cabecera, vertical, planta });
@@ -126,7 +125,6 @@ export function montarPortada(raiz, { conEntrada }) {
       enCurso = false;
       eventos.forEach((e) => window.removeEventListener(e, apurar));
       entrada.limpiar();
-      raiz.classList.remove('portada--entrando');
       delete document.documentElement.dataset.entrada;
       fija.style.opacity = '';
     };
@@ -167,6 +165,7 @@ export function montarPortada(raiz, { conEntrada }) {
   const vigia = new ResizeObserver(ajustar);
   vigia.observe(marco);
 
+  if (!conEntrada) delete document.documentElement.dataset.entrada;
   if (conEntrada) {
     preparar();
     entrar();

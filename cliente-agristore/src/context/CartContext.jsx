@@ -1,7 +1,7 @@
 // Carrito guardado en el navegador (localStorage). Solo guarda una copia para mostrar:
 // al confirmar el pedido, el servidor vuelve a leer precios y existencias.
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { compararConTienda, copiaParaCarrito, tope } from '../lib/carrito';
 import { calcularEnvio } from '../lib/formato';
 
@@ -25,11 +25,19 @@ const leer = () => {
     }
 };
 
-export function CartProvider({ children }) {
-    const [items, setItems] = useState(leer);
+// La página publicada se genera sin carrito: el de este navegador se lee al activarla
+const POR_LEER = [];
+
+export function CartProvider({ children, alActivar = false }) {
+    const [items, setItems] = useState(() => (alActivar ? POR_LEER : leer()));
     const ultimos = useRef(items); // el carrito de este momento, para lo que responde más tarde
 
+    useLayoutEffect(() => {
+        if (items === POR_LEER) setItems(leer());
+    }, [items]);
+
     useEffect(() => {
+        if (items === POR_LEER) return;
         ultimos.current = items;
         localStorage.setItem(CLAVE, JSON.stringify(items));
     }, [items]);
