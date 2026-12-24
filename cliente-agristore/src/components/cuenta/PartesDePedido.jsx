@@ -1,0 +1,49 @@
+import { Link } from 'react-router-dom';
+import { formatoPrecio } from '../../lib/formato';
+
+// Lo que se compró. Quien administra lee «10 piezas»; quien compró, «10 ×»
+export const ProductosDePedido = ({ items, titulo = 'Productos', conPiezas = false }) => (
+  <>
+    <h2>{titulo}</h2>
+    <ul className="pedido__productos">
+      {items.map((i) => (
+        <li key={i.product}>
+          {i.image ? <img src={i.image} alt="" width="84" height="84" loading="lazy" /> : <i />}
+          <div>
+            <h3>
+              <Link to={`/products/${i.product}`}>{i.name}</Link>
+            </h3>
+            <p>
+              {i.quantity} {conPiezas && (i.quantity === 1 ? 'pieza ' : 'piezas ')}× {formatoPrecio(i.unitPrice)}
+            </p>
+          </div>
+          <span className="precio">{formatoPrecio(i.subtotal)}</span>
+        </li>
+      ))}
+    </ul>
+  </>
+);
+
+export const EntregaDePedido = ({ direccion: d, correo }) => (
+  <>
+    <h2>Entrega</h2>
+    <address>
+      <b>{d.nombre}</b>, {d.telefono}
+      {correo && (
+        <>
+          , <a href={`mailto:${correo}`}>{correo}</a>
+        </>
+      )}
+      <br />
+      {[d.calle, d.colonia].filter(Boolean).join(', ')}
+      <br />
+      {d.cp} {d.ciudad}, {d.estado}
+      {d.referencias && (
+        <>
+          <br />
+          Referencias: {d.referencias}
+        </>
+      )}
+    </address>
+  </>
+);
