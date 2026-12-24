@@ -32,7 +32,7 @@ export const ESTADOS_PEDIDO = {
 // Mensaje legible de un error del API
 export const mensajeDeError = (error, porDefecto = 'Ocurrió un error. Intenta de nuevo') => {
     // El API responde siempre { message, code } (y errors[] en las validaciones)
-    if (error?.esCaptcha) return error.message;
+    if (error?.esCaptcha || error?.esAviso) return error.message;
     return error?.response?.data?.message || porDefecto;
 };
 

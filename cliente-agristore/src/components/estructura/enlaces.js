@@ -11,15 +11,16 @@ const CLIENTE = [
   { a: '/cuenta', texto: 'Mis datos' },
 ];
 
-const ADMIN = [
+export const ADMIN = [
   { a: '/admin', texto: 'Inicio' },
+  { a: '/admin/reportes', texto: 'Reportes' },
   { a: '/admin/pedidos', texto: 'Pedidos' },
   { a: '/admin/productos', texto: 'Productos' },
+  { a: '/admin/categorias', texto: 'Categorías' },
   { a: '/admin/usuarios', texto: 'Usuarios' },
   { a: '/admin/dispositivos', texto: 'Dispositivos' },
   { a: '/admin/mensajes', texto: 'Mensajes' },
-  { a: '/admin/reportes', texto: 'Reportes' },
-  { a: '/admin/empresa', texto: 'Empresa' },
+  { a: '/admin/contenido', texto: 'Contenido' },
 ];
 
 export const deCuenta = (user) => (user?.role === 'admin' ? ADMIN : CLIENTE);

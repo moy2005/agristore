@@ -14,8 +14,9 @@ export const logoutRequest = () => api.post('/session/logout');
 // Comprueba la sesión al abrir la aplicación (renueva el acceso si hace falta)
 export const verifyTokenRequest = () => api.get('/verify');
 
-export const getUsersRequest = async () => (await api.get('/users')).data;
-export const getUserRequest = (id) => api.get(`/users/${id}`);
+// Administración. params: q, role, page, limit
+export const getUsersRequest = (params, opciones) => api.get('/users', { ...opciones, params });
+export const getUserRequest = (id, opciones) => api.get(`/users/${id}`, opciones);
 export const createUserRequest = (user) => api.post('/users', user);
 export const updateUserRequest = (id, user) => api.put(`/users/${id}`, user);
 export const deleteUserRequest = (id) => api.delete(`/users/${id}`);

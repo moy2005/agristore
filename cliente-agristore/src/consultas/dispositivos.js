@@ -3,6 +3,7 @@ import {
   cambiarDispositivoRequest,
   crearDispositivoRequest,
   generarClaveDispositivoRequest,
+  getDispositivosRequest,
   getDispositivosUsuarioRequest,
   getGraficaRequest,
   getHistorialRequest,
@@ -25,12 +26,13 @@ export const claveMovimientos = (mac) => ['cuenta', 'movimientos', mac];
 // El servidor dice cuánto hace que reportó el equipo; se le suma lo que pase desde que llegó la respuesta
 const conRecibido = (estado) => estado && { ...estado, recibido: Date.now() };
 
+// Los de la cuenta; para quien administra, los de todas
 export const useDispositivos = (opciones) => {
   const { user } = useAuth();
   return useQuery({
     queryKey: DISPOSITIVOS,
     queryFn: async ({ signal }) => {
-      const { data } = await getDispositivosUsuarioRequest(user.id, { signal });
+      const { data } = await (user.role === 'admin' ? getDispositivosRequest({ signal }) : getDispositivosUsuarioRequest(user.id, { signal }));
       return data.map((d) => ({ ...d, estado: conRecibido(d.estado) }));
     },
     enabled: Boolean(user),
@@ -38,6 +40,9 @@ export const useDispositivos = (opciones) => {
     ...opciones,
   });
 };
+
+// Dónde está la lista y cómo se llama, según la cuenta
+export const useListaDeEquipos = () => (useAuth().user?.role === 'admin' ? ['Dispositivos', '/admin/dispositivos'] : ['Mis dispositivos', '/cuenta/dispositivos']);
 
 // Uno de la lista: `data` es null si no está en la cuenta
 export const useDispositivo = (mac) =>
