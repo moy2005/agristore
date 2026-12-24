@@ -39,4 +39,3 @@ const alternar = () => {
 };
 
 export const usePausa = () => [useSyncExternalStore(suscribir, sinMovimiento), alternar];
-export const useSinMovimiento = () => useSyncExternalStore(suscribir, sinMovimiento);

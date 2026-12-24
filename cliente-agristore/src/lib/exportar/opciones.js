@@ -10,7 +10,7 @@ export const SECCIONES = [
   { clave: 'inventario', nombre: 'Inventario', partes: ['tabla'] },
 ];
 
-export const PREDEFINIDAS = { todo: ['grafica', 'tabla'], graficas: ['grafica'], tablas: ['tabla'] };
+const PREDEFINIDAS = { todo: ['grafica', 'tabla'], graficas: ['grafica'], tablas: ['tabla'] };
 
 // { resumen: ['grafica', 'tabla'], … }
 export const elegir = (cual) => Object.fromEntries(SECCIONES.map(({ clave, partes }) => [clave, partes.filter((p) => PREDEFINIDAS[cual].includes(p))]));
