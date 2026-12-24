@@ -18,7 +18,9 @@ Vite reenvía `/api` al servidor local.
 | Comando | Qué hace |
 |---|---|
 | `npm run dev` | Servidor de desarrollo |
-| `npm run build` | Compila en `dist/` y genera `_redirects` para Netlify |
+| `npm run build` | Compila en `dist/`, escribe las páginas públicas como HTML y genera mapa del sitio, `robots.txt` y `_redirects` |
+| `npm run preview` | Sirve `dist/` con las mismas reglas que Netlify |
+| `npm run revisar-seo -- <dirección>` | Revisa el sitio como un buscador, sin JavaScript |
 | `npm run lint` | Revisa el código |
 
 ## Variables
@@ -26,16 +28,18 @@ Vite reenvía `/api` al servidor local.
 | Variable | Dónde | Para qué |
 |---|---|---|
 | `VITE_TURNSTILE_SITE_KEY` | Obligatoria en producción | Clave pública de Cloudflare Turnstile |
-| `API_ORIGIN` | Netlify | URL del servidor, sin `/api`. No entra en el bundle |
+| `API_ORIGIN` | Netlify | URL del servidor, sin `/api`. No entra en el bundle. El servidor debe estar en línea al compilar |
+| `SITE_URL` | Netlify, opcional | Dirección pública del sitio. Si falta, se usa la principal de Netlify |
 
 ## Estructura
 
 | Carpeta | Contenido |
 |---|---|
 | `src/rutas.jsx` | Mapa de rutas con carga diferida |
+| `publicar/` | Lo que genera páginas, mapa y reglas al compilar |
 | `src/api/` | Cliente HTTP (renueva la sesión solo) y peticiones |
 | `src/context/` | Sesión, carrito y contenidos |
 | `src/pages/` | Páginas públicas, de cliente, de administración y de estado |
 | `src/components/`, `src/hooks/`, `src/lib/` | Piezas compartidas |
 
-Colores, letras y componentes en `DESIGN.md`. Sesión y errores en `../docs/sesion-y-errores.md`.
+Colores, letras y componentes en `DESIGN.md`. Sesión y errores en `../docs/sesion-y-errores.md`. Buscadores y enlaces compartidos en `../docs/seo.md`.
