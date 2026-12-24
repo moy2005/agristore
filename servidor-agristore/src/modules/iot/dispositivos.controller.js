@@ -16,30 +16,50 @@ const crearClave = () => {
     return { clave, campos: { keyHash: hashDeviceKey(clave), keyPrefix: clave.slice(0, 8), keyCreatedAt: new Date() } };
 };
 
-// Todos los dispositivos (administración)
-export const getDispositivos = async (req, res) => {
-    res.json(await Dispositivo.find().populate('user'));
-};
-
-// Dispositivos de una persona, cada uno con su último estado (o null si aún no envía datos)
-export const getDispositivosByUserId = async (req, res) => {
-    const dispositivos = await Dispositivo.find({ user: req.params.userId }).sort({ createdAt: 1 });
+// Agrega a cada dispositivo su último estado (o null si aún no envía datos)
+const conEstado = async (dispositivos) => {
     const estados = await EstadoDispositivo.find({ macAddress: { $in: dispositivos.map((d) => d.macAddress) } }).lean();
     const porMac = new Map(estados.map((e) => [e.macAddress, e]));
-    res.json(dispositivos.map((d) => ({ ...d.toJSON(), estado: conAntiguedad(porMac.get(d.macAddress)) })));
+    return dispositivos.map((d) => ({ ...d.toJSON(), estado: conAntiguedad(porMac.get(d.macAddress)) }));
+};
+
+// Lo que se guardó de un equipo
+const borrarDatos = (macAddress) =>
+    Promise.all([
+        EstadoDispositivo.deleteOne({ macAddress }),
+        HistorialAcciones.deleteMany({ macAddress }),
+        Lectura.deleteMany({ mac: macAddress }),
+    ]);
+
+// Todos los dispositivos con su dueño y su último estado (administración)
+export const getDispositivos = async (req, res) => {
+    res.json(await conEstado(await Dispositivo.find().sort({ name: 1 }).populate('user', 'realName lastName email')));
+};
+
+// Dispositivos de una persona
+export const getDispositivosByUserId = async (req, res) => {
+    res.json(await conEstado(await Dispositivo.find({ user: req.params.userId }).sort({ createdAt: 1 })));
 };
 
 // Alta de un dispositivo en la cuenta del cliente. Si el servidor exige clave, se crea de una vez y se
 // devuelve en `clave`; si no, se genera después desde el panel, cuando el firmware ya la pueda enviar.
+// Un equipo sin dueño (se eliminó la cuenta que lo tenía) se puede registrar de nuevo: empieza sin clave ni datos.
 export const createDispositivo = async (req, res) => {
     if (req.user.role !== 'cliente') {
         return res.status(403).json({ message: 'Solo las cuentas de clientes pueden agregar dispositivos', code: 'FORBIDDEN' });
     }
     const { macAddress, name } = req.body;
-    if (await Dispositivo.exists({ macAddress })) {
-        return res.status(409).json({ message: 'Ese código ya está registrado', code: 'DEVICE_TAKEN' });
-    }
+    const tomado = () => res.status(409).json({ message: 'Ese código ya está registrado', code: 'DEVICE_TAKEN' });
     const nueva = IOT_REQUIRE_DEVICE_KEY ? crearClave() : null;
+
+    const anterior = await Dispositivo.findOne({ macAddress });
+    if (anterior?.user) return tomado();
+    if (anterior) {
+        // La condición evita que dos personas se queden con el mismo
+        const { deletedCount } = await Dispositivo.deleteOne({ _id: anterior._id, user: null });
+        if (!deletedCount) return tomado();
+        await borrarDatos(macAddress);
+    }
     const dispositivo = await Dispositivo.create({ macAddress, name, user: req.user.id, ...nueva?.campos });
     res.status(201).json({ ...dispositivo.toJSON(), ...(nueva && { clave: nueva.clave }) });
 };
@@ -56,12 +76,7 @@ export const getDispositivo = async (req, res) => {
 export const deleteDispositivo = async (req, res) => {
     const dispositivo = await Dispositivo.findByIdAndDelete(req.params.id);
     if (!dispositivo) return noEncontrado(res);
-    const { macAddress } = dispositivo;
-    await Promise.all([
-        EstadoDispositivo.deleteOne({ macAddress }),
-        HistorialAcciones.deleteMany({ macAddress }),
-        Lectura.deleteMany({ mac: macAddress }),
-    ]);
+    await borrarDatos(dispositivo.macAddress);
     res.sendStatus(204);
 };
 

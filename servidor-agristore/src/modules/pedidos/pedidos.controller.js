@@ -155,7 +155,7 @@ export const misPedidos = async (req, res) => {
 const cargarPedido = async (req) => {
     const pedido = await Pedido.findById(req.params.id).populate('user', 'realName lastName email phoneNumber');
     if (!pedido) return null;
-    if (req.user.role !== 'admin' && String(pedido.user._id) !== req.user.id) return null;
+    if (req.user.role !== 'admin' && String(pedido.user?._id) !== req.user.id) return null;
     return pedido;
 };
 

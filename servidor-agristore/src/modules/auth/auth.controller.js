@@ -7,6 +7,7 @@ import bcrypt from 'bcryptjs';
 import User from './user.model.js';
 import PasswordReset from './password-reset.model.js';
 import Sesion from './sesion.model.js';
+import Dispositivo from '../iot/dispositivo.model.js';
 import { transporter } from '../../libs/mailer.js';
 import { CLIENT_URL } from '../../config/env.js';
 import { logger } from '../../libs/logger.js';
@@ -148,6 +149,11 @@ export const updateUser = async (req, res) => {
         return res.status(403).json({ message: 'No puedes cambiar el rol de un usuario', code: 'FORBIDDEN' });
     }
 
+    // Siempre queda al menos un administrador: nadie se quita ese permiso a sí mismo
+    if (role !== undefined && isSelf && role !== req.user.role) {
+        return res.status(400).json({ message: 'No puedes cambiar tu propio tipo de cuenta', code: 'SELF_ROLE' });
+    }
+
     const user = await User.findById(req.params.id).select('+password');
     if (!user) return noEncontrado(res);
 
@@ -183,13 +189,18 @@ export const updateUser = async (req, res) => {
     res.json(user);
 };
 
+// Sus pedidos se conservan y sus equipos quedan sin dueño: otra cuenta puede registrarlos
 export const deleteUser = async (req, res) => {
     if (req.params.id === req.user.id) {
         return res.status(400).json({ message: 'No puedes eliminar tu propia cuenta de administrador', code: 'SELF_DELETE' });
     }
     const user = await User.findByIdAndDelete(req.params.id);
     if (!user) return noEncontrado(res);
-    await Sesion.deleteMany({ user: user._id });
+    await Promise.all([
+        Sesion.deleteMany({ user: user._id }),
+        PasswordReset.deleteMany({ user: user._id }),
+        Dispositivo.updateMany({ user: user._id }, { user: null }),
+    ]);
     res.sendStatus(204);
 };
 

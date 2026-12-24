@@ -57,6 +57,7 @@ export const registerSchema = z.object({
 
 // Alta de usuarios desde el panel de administración: permite elegir el rol
 export const adminCreateUserSchema = registerSchema.extend({
+    email: z.string({ error: 'El correo es requerido' }).trim().toLowerCase().email({ message: 'Correo inválido' }),
     role: z.enum(["admin", "cliente"]).default("cliente"),
 });
 
