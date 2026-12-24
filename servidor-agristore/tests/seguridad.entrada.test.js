@@ -46,6 +46,7 @@ describe('cuerpo y cabeceras', () => {
         const { headers } = await request('GET', '/health');
         assert.equal(headers.get('x-powered-by'), null);
         assert.equal(headers.get('x-content-type-options'), 'nosniff');
+        assert.equal(headers.get('x-robots-tag'), 'noindex');
         assert.match(headers.get('strict-transport-security') ?? '', /max-age=\d+/);
         assert.ok(headers.get('content-security-policy'));
     });
