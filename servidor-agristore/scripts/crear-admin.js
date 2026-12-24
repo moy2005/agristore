@@ -3,14 +3,14 @@
 //
 //   npm run crear-admin -- --email admin@empresa.com --nombre Ana --apellido Pérez --telefono 5512345678
 //
-// La contraseña se pide por consola para que no quede en el historial.
+// La contraseña se pide por consola para que no quede en el historial, y al escribirla solo se ven puntos.
 
 import { parseArgs } from 'node:util';
 import readline from 'node:readline';
 import { stdin as input, stdout as output } from 'node:process';
 import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
-import { connectDB } from '../src/db/connection.js';
+import { MONGODB_URI } from '../src/config/env.js';
 import User from '../src/modules/auth/user.model.js';
 import { registerSchema } from '../src/modules/auth/auth.schema.js';
 
@@ -28,25 +28,77 @@ if (!values.email) {
     process.exit(1);
 }
 
-// El iterador se crea al inicio para no perder líneas si la entrada llega antes de preguntar
-const rl = readline.createInterface({ input, output, terminal: false });
-const lines = rl[Symbol.asyncIterator]();
-const ask = async (question) => {
-    output.write(question);
-    const { value } = await lines.next();
+const REGLAS = '8 o más caracteres, con mayúscula, minúscula, número y uno de estos: @$!%*?&';
+
+// Sin terminal (por ejemplo, la entrada llega de otro programa) se lee renglón por renglón.
+// El iterador se crea al inicio para no perder los que lleguen antes de preguntar.
+const interfaz = input.isTTY ? null : readline.createInterface({ input, terminal: false });
+const renglones = interfaz?.[Symbol.asyncIterator]();
+
+// En la terminal se lee tecla por tecla: así se puede ocultar lo que se escribe
+const leerTeclas = (oculta) =>
+    new Promise((resolver, rechazar) => {
+        let texto = '';
+        const terminar = (fin) => {
+            input.off('data', alTeclear);
+            input.setRawMode(false);
+            input.pause();
+            output.write('\n');
+            fin();
+        };
+        const alTeclear = (datos) => {
+            // Las teclas especiales, como las flechas, llegan con un código que empieza en ESC
+            if (datos.startsWith('\u001b')) return;
+            for (const letra of datos) {
+                if (letra === '\r' || letra === '\n') return terminar(() => resolver(texto));
+                if (letra === '\u0003') return terminar(() => rechazar(new Error('Cancelado')));
+                if (letra === '\u007f' || letra === '\b') {
+                    if (texto) output.write('\b \b');
+                    texto = texto.slice(0, -1);
+                } else if (letra >= ' ') {
+                    texto += letra;
+                    output.write(oculta ? '•' : letra);
+                }
+            }
+        };
+        input.setEncoding('utf8');
+        input.setRawMode(true);
+        input.on('data', alTeclear);
+        input.resume();
+    });
+
+const preguntar = async (pregunta, { oculta = false } = {}) => {
+    output.write(pregunta);
+    if (!interfaz) return (await leerTeclas(oculta)).trim();
+    const { value } = await renglones.next();
     return (value ?? '').trim();
 };
 
+// Pide la contraseña hasta que cumpla las reglas y coincida; sin terminal, una sola vez
+async function pedirContrasena() {
+    console.log(`Contraseña: ${REGLAS}.`);
+    for (;;) {
+        const password = await preguntar('Escríbela y presiona Enter: ', { oculta: true });
+        const revision = registerSchema.shape.password.safeParse(password);
+        if (interfaz) return password;
+        if (!revision.success) console.log(`No sirve: ${revision.error.issues[0].message}. Inténtalo otra vez.`);
+        else if ((await preguntar('Repítela: ', { oculta: true })) !== password) console.log('No coinciden. Inténtalo otra vez.');
+        else return password;
+    }
+}
+
 try {
-    await connectDB();
+    // Sin el registro del servidor, que escribe a destiempo sobre las preguntas
+    console.log('Conectando con la base de datos...');
+    await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 40_000 });
     const email = values.email.trim().toLowerCase();
     const existing = await User.findOne({ email });
 
     if (existing?.role === 'admin') {
         console.log(`${email} ya es administrador. Sin cambios.`);
     } else if (existing) {
-        const answer = await ask(`La cuenta ${email} ya existe con rol "${existing.role}". ¿Convertirla en administrador? (s/n) `);
-        if (answer.trim().toLowerCase() !== 's') {
+        const answer = await preguntar(`La cuenta ${email} ya existe con rol "${existing.role}". ¿Convertirla en administrador? (s/n) `);
+        if (answer.toLowerCase() !== 's') {
             console.log('Sin cambios.');
         } else {
             existing.role = 'admin';
@@ -54,15 +106,10 @@ try {
             console.log(`Listo: ${email} ahora es administrador.`);
         }
     } else {
-        const password = await ask('Contraseña (8+ caracteres, mayúscula, minúscula, número y @$!%*?&): ');
-
-        const parsed = registerSchema.safeParse({
-            email,
-            password,
-            realName: values.nombre,
-            lastName: values.apellido,
-            phoneNumber: values.telefono,
-        });
+        // Los datos se revisan antes de pedir la contraseña, para no escribirla en vano
+        const datos = { email, realName: values.nombre, lastName: values.apellido, phoneNumber: values.telefono };
+        const previa = registerSchema.safeParse({ ...datos, password: 'Provisional1!' });
+        const parsed = previa.success ? registerSchema.safeParse({ ...datos, password: await pedirContrasena() }) : previa;
         if (!parsed.success) {
             console.error('Datos no válidos:\n- ' + parsed.error.issues.map((issue) => issue.message).join('\n- '));
             process.exitCode = 1;
@@ -80,8 +127,11 @@ try {
             console.log(`Administrador creado: ${email}`);
         }
     }
+} catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
 } finally {
-    rl.close();
+    interfaz?.close();
     await mongoose.disconnect();
     process.exit();
 }
