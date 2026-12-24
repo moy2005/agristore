@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import LienzoInvernadero from '../../components/invernadero/LienzoInvernadero.jsx';
 import Deslizador from '../../components/ui/Deslizador.jsx';
 import Interruptor from '../../components/ui/Interruptor.jsx';
@@ -29,17 +29,19 @@ function EscenaControl({ children }) {
   const texto = useRef(null);
   const panel = useRef(null);
   const redibujar = useRef(null);
-  const [simulador] = useState(() => {
-    const s = crearSimulador();
-    if (sinMovimiento()) {
-      Object.assign(s.orden, { ventana: true, riego: true, ventiladores: 70 });
-      s.asentar();
-    }
-    return s;
-  });
+  const [simulador] = useState(() => crearSimulador());
   const [orden, setOrden] = useState({ ...simulador.orden });
   const [lecturas, setLecturas] = useState(simulador.lecturas);
   const guion = useRef(GUION);
+
+  // Sin animaciones se muestra el resultado desde el principio
+  useLayoutEffect(() => {
+    if (!sinMovimiento()) return;
+    Object.assign(simulador.orden, { ventana: true, riego: true, ventiladores: 70 });
+    simulador.asentar();
+    setOrden({ ...simulador.orden });
+    setLecturas(simulador.lecturas());
+  }, [simulador]);
 
   const aplicar = (cambio) => {
     Object.assign(simulador.orden, cambio);

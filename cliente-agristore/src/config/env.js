@@ -5,7 +5,7 @@
 // import.meta.env completo, Vite incluiría en el bundle TODAS las VITE_ del .env, se usen o no.
 
 // Por defecto el API está en el mismo origen (/api): Vite lo reenvía en desarrollo y
-// Netlify en producción (public/_redirects). Así las cookies de sesión son de primera parte.
+// Netlify en producción (dist/_redirects). Así las cookies de sesión son de primera parte.
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 // Clave pública del widget de Cloudflare Turnstile. En desarrollo, si falta, se usa la clave
@@ -16,5 +16,9 @@ if (import.meta.env.PROD && !import.meta.env.VITE_TURNSTILE_SITE_KEY) {
 }
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || TURNSTILE_TEST_SITE_KEY;
 
+// Dirección pública del sitio, para enlaces completos (buscadores y vistas previas). Sale de SITE_URL
+// al compilar; si falta, se usa la que tiene abierta el navegador.
+const SITIO = import.meta.env.VITE_SITE_URL || (typeof window === 'undefined' ? '' : window.location.origin);
+
 // El navegador no se conecta al broker MQTT: los comandos IoT pasan por el API.
-export { API_URL, TURNSTILE_SITE_KEY };
+export { API_URL, SITIO, TURNSTILE_SITE_KEY };

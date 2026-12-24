@@ -40,5 +40,5 @@ export default [
       ],
     },
   },
-  { files: ['vite.config.js'], languageOptions: { globals: globals.node } },
+  { files: ['vite.config.js', 'publicar/*'], languageOptions: { globals: globals.node } },
 ]

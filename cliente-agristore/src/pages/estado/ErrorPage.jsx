@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { isRouteErrorResponse, useRouteError } from 'react-router-dom';
+import Cabeza from '../../components/cabeza/Cabeza.jsx';
 import '../../estilos/estado.css';
 
 const NotFoundPage = lazy(() => import('./NotFoundPage'));
@@ -20,6 +21,7 @@ function ErrorPage() {
 
   return (
     <section className="perdida">
+      <Cabeza titulo="No pudimos mostrar la página" sinIndexar />
       <div className="perdida__foto" />
       <div role="alert">
         <h1>{versionNueva ? 'Hay una versión nueva del sitio' : 'Algo salió mal'}</h1>

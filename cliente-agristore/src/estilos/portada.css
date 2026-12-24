@@ -136,7 +136,8 @@
   text-decoration-thickness: 2px;
 }
 
-/* Entrada */
+/* Entrada: mientras dura, <html data-entrada>. La página publicada lo pone antes de pintarse
+   (entradaPrevia.js) y después lo maneja escenaPortada.js */
 .portada__brote {
   overflow: visible;
   pointer-events: none;
@@ -147,22 +148,23 @@
   font: 700 31px/1 var(--titulos);
   white-space: nowrap;
   transform-origin: 0 50%;
+  clip-path: inset(0 100% 0 0); /* oculto hasta que la entrada lo descubre */
   pointer-events: none;
 }
 
-.portada:not(.portada--entrando) :is(.portada__brote, .portada__nombre) {
+html:not([data-entrada]) :is(.portada__brote, .portada__nombre) {
   display: none;
 }
 
-.portada--entrando .portada__escena canvas {
+html[data-entrada] .portada__escena canvas {
   transition: none;
 }
 
-.portada--entrando :is(.portada__fija, .portada__texto p, .portada__acciones, .portada__categorias) {
+html[data-entrada] :is(.portada__fija, .portada__texto p, .portada__acciones, .portada__categorias) {
   opacity: 0;
 }
 
-.portada--entrando .portada__titulo i {
+html[data-entrada] .portada__titulo i {
   transform: translateY(116%);
 }
 

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Buscador from '../../components/ui/Buscador.jsx';
+import { rutaDeCategoria } from '../../lib/direcciones';
 import { sinMovimiento } from '../../lib/movimiento';
 import { entradaVista, montarPortada, VERTICAL } from './escenaPortada';
 import '../../estilos/portada.css';
@@ -25,7 +26,7 @@ function Portada({ categorias }) {
   useLayoutEffect(() => montarPortada(raiz.current, { conEntrada }), [conEntrada]);
 
   return (
-    <section className={conEntrada ? 'portada portada--entrando sobre-oscuro' : 'portada sobre-oscuro'} ref={raiz}>
+    <section className="portada sobre-oscuro" ref={raiz}>
       <div className="portada__escena" aria-hidden="true">
         <div className="portada__fija">
           <Foto className="portada__fondo" nombre="fondo" medidas={{ width: 1920, height: 1200 }} fetchPriority="high" />
@@ -34,18 +35,15 @@ function Portada({ categorias }) {
         </div>
       </div>
 
-      {conEntrada && (
-        <>
-          <svg className="portada__brote" aria-hidden="true">
-            <path />
-            <path />
-            <path />
-          </svg>
-          <span className="portada__nombre" aria-hidden="true">
-            AgriStore
-          </span>
-        </>
-      )}
+      {/* Solo se ven durante la entrada */}
+      <svg className="portada__brote" aria-hidden="true">
+        <path />
+        <path />
+        <path />
+      </svg>
+      <span className="portada__nombre" aria-hidden="true">
+        AgriStore
+      </span>
 
       <div className="portada__texto">
         <h1 className="portada__titulo">
@@ -66,7 +64,7 @@ function Portada({ categorias }) {
 
       <nav className="portada__categorias" aria-label="Categorías">
         {categorias.map((c) => (
-          <Link key={c._id} to={`/catalog?category=${c._id}`}>
+          <Link key={c._id} to={rutaDeCategoria(c)}>
             {c.name}
           </Link>
         ))}

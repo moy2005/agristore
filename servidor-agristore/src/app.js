@@ -99,6 +99,12 @@ app.use(cookieParser());
 // Rechaza operadores de MongoDB en la entrada (inyección NoSQL)
 app.use(blockMongoOperators);
 
+// Los buscadores usan el API para dibujar la tienda, pero sus respuestas no son páginas
+app.use("/api", (req, res, next) => {
+  res.set("X-Robots-Tag", "noindex");
+  next();
+});
+
 // Tope general de peticiones por IP
 app.use("/api", apiLimiter);
 

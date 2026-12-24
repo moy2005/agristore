@@ -1,17 +1,15 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { RouterProvider } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { CartProvider } from './context/CartContext.jsx';
 import { consultas } from './consultas/cliente.js';
-import { router } from './rutas.jsx';
 
-function App() {
+// Lo que comparten todas las páginas. `children` es el enrutador; `alActivar`: la página ya venía
+// escrita en el HTML y aquí solo se vuelve interactiva.
+function App({ children, alActivar }) {
   return (
     <QueryClientProvider client={consultas}>
       <AuthProvider>
-        <CartProvider>
-          <RouterProvider router={router} />
-        </CartProvider>
+        <CartProvider alActivar={alActivar}>{children}</CartProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

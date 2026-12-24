@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useCategorias } from '../../consultas/categorias';
 import { categoriasDeInicio } from '../../lib/categorias';
+import { rutaDeCategoria } from '../../lib/direcciones';
 import { usePausa } from '../../lib/movimiento';
 import Logo from '../marca/Logo.jsx';
 import { deCuenta } from './enlaces';
@@ -38,7 +39,7 @@ function Pie() {
   const { categorias } = useCategorias();
   const [pausa, alternarPausa] = usePausa();
   const tienda = [
-    ...categoriasDeInicio(categorias).map((c) => ({ a: `/catalog?category=${c._id}`, texto: c.name })),
+    ...categoriasDeInicio(categorias).map((c) => ({ a: rutaDeCategoria(c), texto: c.name })),
     { a: '/offers', texto: 'Ofertas' },
     { a: '/catalog', texto: 'Todo el catálogo' },
   ];

@@ -1,4 +1,5 @@
 import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
+import { CabezaDeRuta } from '../cabeza/Cabeza.jsx';
 import Logo from '../marca/Logo.jsx';
 import Avisos from '../ui/Avisos.jsx';
 import EscenaAcceso from './EscenaAcceso.jsx';
@@ -15,6 +16,7 @@ function AccesoLayout() {
       <a href="#contenido" className="saltar">
         Saltar al contenido
       </a>
+      <CabezaDeRuta />
       <ScrollRestoration />
       <Avisos />
       <header className="acceso__cabecera">

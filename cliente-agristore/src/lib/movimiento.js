@@ -4,7 +4,9 @@
 import { useSyncExternalStore } from 'react';
 
 const CLAVE = 'agristore.sin-animaciones';
-const reducido = window.matchMedia('(prefers-reduced-motion: reduce)');
+// Al generar las páginas para publicar no hay navegador: se dibujan con movimiento
+const EN_NAVEGADOR = typeof window !== 'undefined';
+const reducido = EN_NAVEGADOR ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 const oyentes = new Set();
 const avisar = () => oyentes.forEach((f) => f());
 
@@ -17,9 +19,9 @@ const leer = () => {
     return null;
   }
 };
-let pausa = leer();
+let pausa = EN_NAVEGADOR ? leer() : null;
 
-reducido.addEventListener('change', avisar);
+if (EN_NAVEGADOR) reducido.addEventListener('change', avisar);
 
 export const suscribir = (f) => {
   oyentes.add(f);
@@ -38,4 +40,4 @@ const alternar = () => {
   avisar();
 };
 
-export const usePausa = () => [useSyncExternalStore(suscribir, sinMovimiento), alternar];
+export const usePausa = () => [useSyncExternalStore(suscribir, sinMovimiento, () => false), alternar];

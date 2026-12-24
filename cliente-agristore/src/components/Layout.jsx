@@ -1,4 +1,5 @@
 import { Outlet, ScrollRestoration } from 'react-router-dom';
+import { CabezaDeRuta } from './cabeza/Cabeza.jsx';
 import Cabecera from './estructura/Cabecera.jsx';
 import Pie from './estructura/Pie.jsx';
 import Avisos from './ui/Avisos.jsx';
@@ -10,6 +11,7 @@ function Layout() {
       <a href="#contenido" className="saltar">
         Saltar al contenido
       </a>
+      <CabezaDeRuta />
       {/* Página nueva: arriba. Al volver atrás: donde se estaba */}
       <ScrollRestoration />
       <Cabecera />

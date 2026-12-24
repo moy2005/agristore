@@ -45,7 +45,7 @@ function Aviso({ id, tipo, texto, accion }) {
 
 // La lista existe siempre: así los lectores de pantalla anuncian lo que se agrega
 function Avisos() {
-  const avisos = useSyncExternalStore(suscribir, leerAvisos);
+  const avisos = useSyncExternalStore(suscribir, leerAvisos, leerAvisos);
   return (
     <ul className="avisos" aria-live="polite" aria-label="Avisos">
       {avisos.map((aviso) => (

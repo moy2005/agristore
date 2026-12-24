@@ -1,10 +1,13 @@
 import { Link } from 'react-router-dom';
+import DatosEstructurados from '../../components/cabeza/DatosEstructurados.jsx';
 import LienzoInvernadero from '../../components/invernadero/LienzoInvernadero.jsx';
 import { Brote } from '../../components/marca/Logo.jsx';
 import TarjetaProducto from '../../components/producto/TarjetaProducto.jsx';
 import { useProductos } from '../../consultas/productos';
 import { useCategorias } from '../../consultas/categorias';
 import { categoriasDeInicio, MAXIMO_EN_INICIO } from '../../lib/categorias';
+import { deEmpresa } from '../../lib/datosEstructurados';
+import { rutaDeCategoria } from '../../lib/direcciones';
 import { tramo } from '../../lib/escena/curvas';
 import { COSTO_ENVIO, ENVIO_GRATIS_DESDE, formatoPrecio } from '../../lib/formato';
 import { precioVigente } from '../../lib/precios';
@@ -58,6 +61,7 @@ function InicioPage() {
 
   return (
     <div className="inicio">
+      <DatosEstructurados datos={deEmpresa()} />
       <Portada categorias={categorias} />
 
       {(categorias.length > 0 || !cargado) && (
@@ -75,7 +79,7 @@ function InicioPage() {
               ))}
             {categorias.map((c, i) => (
               <li key={c._id} className={claseMosaico(i, categorias.length)}>
-                <Link to={`/catalog?category=${c._id}`}>
+                <Link to={rutaDeCategoria(c)}>
                   {c.image ? (
                     <Foto src={c.image} ancho={900} sizes={claseMosaico(i, categorias.length) ? '(max-width: 760px) 92vw, 46vw' : '(max-width: 760px) 45vw, 23vw'} loading="lazy" />
                   ) : (
