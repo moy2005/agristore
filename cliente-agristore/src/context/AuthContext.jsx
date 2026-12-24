@@ -3,6 +3,7 @@
 // aquí solo se guardan los datos públicos del usuario para mostrar la interfaz.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { consultas } from '../consultas/cliente.js';
 import {
     registerRequest,
     loginRequest,
@@ -21,6 +22,9 @@ export const useAuth = () => {
     if (!context) throw new Error('useAuth debe usarse dentro de AuthProvider');
     return context;
 };
+
+// Lo consultado con una cuenta no debe verse con la siguiente
+const olvidarCuenta = () => consultas.removeQueries({ queryKey: ['cuenta'] });
 
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
@@ -43,6 +47,7 @@ export const AuthProvider = ({ children }) => {
 
     const logout = useCallback(async () => {
         setUser(null);
+        olvidarCuenta();
         try {
             await logoutRequest();
         } catch {
@@ -65,7 +70,10 @@ export const AuthProvider = ({ children }) => {
         localStorage.removeItem('token');
         verifyToken();
         // El cliente HTTP avisa cuando ya no puede renovar la sesión
-        const alExpirar = () => setUser(null);
+        const alExpirar = () => {
+            setUser(null);
+            olvidarCuenta();
+        };
         window.addEventListener('sesion:expirada', alExpirar);
         return () => window.removeEventListener('sesion:expirada', alExpirar);
     }, [verifyToken]);

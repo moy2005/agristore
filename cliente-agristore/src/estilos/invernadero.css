@@ -131,45 +131,9 @@
   font-size: 15px;
 }
 
-.control input[type='range'] {
+.control .deslizador {
   flex: none;
   width: 128px;
-  height: 44px;
-  background: none;
-  appearance: none;
-  cursor: pointer;
-}
-
-.control input::-webkit-slider-runnable-track {
-  height: 6px;
-  border-radius: 6px;
-  background: linear-gradient(90deg, var(--accion) var(--valor), #c3d2c8 var(--valor));
-}
-
-.control input::-moz-range-track {
-  height: 6px;
-  border-radius: 6px;
-  background: linear-gradient(90deg, var(--accion) var(--valor), #c3d2c8 var(--valor));
-}
-
-.control input::-webkit-slider-thumb {
-  width: 26px;
-  height: 26px;
-  margin-top: -10px;
-  border: 3px solid #fff;
-  border-radius: 50%;
-  background: var(--accion);
-  box-shadow: 0 2px 6px rgb(6 24 15 / 40%);
-  appearance: none;
-}
-
-.control input::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  border: 3px solid #fff;
-  border-radius: 50%;
-  background: var(--accion);
-  box-shadow: 0 2px 6px rgb(6 24 15 / 40%);
 }
 
 /* Contenido del kit */

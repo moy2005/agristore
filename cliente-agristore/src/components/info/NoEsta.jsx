@@ -1,0 +1,20 @@
+import { Link } from 'react-router-dom';
+
+// Lo que se buscó no existe o no es de esta cuenta: reintentar no serviría, se ofrece a dónde ir
+const NoEsta = ({ titulo, texto, a, enlace }) => (
+  <>
+    <h1>{titulo}</h1>
+    <p>{texto}</p>
+    <Link to={a} className="boton">
+      {enlace}
+    </Link>
+  </>
+);
+
+export const EquipoNoEsta = () => (
+  <NoEsta titulo="Este equipo no está en tu cuenta" texto="Puede que lo hayas quitado o que el código sea de otro." a="/cuenta/dispositivos" enlace="Ver mis dispositivos" />
+);
+
+export const PedidoNoEsta = () => (
+  <NoEsta titulo="No encontramos este pedido" texto="Revisa que la dirección esté completa y que hayas entrado con la cuenta con la que compraste." a="/cuenta/pedidos" enlace="Ver mis pedidos" />
+);

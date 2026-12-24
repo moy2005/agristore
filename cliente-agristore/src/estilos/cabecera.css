@@ -68,7 +68,8 @@
   transition: background-size 0.25s var(--salida);
 }
 
-.cabecera__enlaces > a.active {
+.cabecera__enlaces > a.active,
+.menu-cuenta > button.active {
   background-image: linear-gradient(var(--accion), var(--accion));
   background-size: 100% 3px;
 }

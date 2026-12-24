@@ -149,31 +149,6 @@
   color: var(--gris);
 }
 
-.reglas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin-top: 10px;
-  color: var(--gris);
-  font-size: 16px;
-  list-style: none;
-}
-
-.reglas li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.reglas li[data-listo] {
-  color: #245a3b;
-  font-weight: 600;
-}
-
-.reglas svg {
-  flex: none;
-}
-
 @media (max-width: 1180px) {
   .acceso {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

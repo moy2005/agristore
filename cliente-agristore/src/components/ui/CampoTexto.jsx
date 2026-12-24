@@ -3,8 +3,8 @@ import '../../estilos/campo-texto.css';
 
 // Campo de formulario con su etiqueta, ayuda y error. Las contraseñas se pueden mostrar.
 // Con `filas` es un campo de varias líneas. `mal` lo marca sin texto propio, cuando el aviso está en otro lugar.
-// El resto de propiedades van al input (incluidas las de register de react-hook-form).
-function CampoTexto({ etiqueta, error, mal = Boolean(error), ayuda, opcional, filas, type = 'text', children, ...props }) {
+// `accion` es un botón propio dentro de la caja. El resto de propiedades van al input (incluidas las de register de react-hook-form).
+function CampoTexto({ etiqueta, error, mal = Boolean(error), ayuda, opcional, filas, type = 'text', accion, children, ...props }) {
   const id = useId();
   const [visible, setVisible] = useState(false);
   const esContrasena = type === 'password';
@@ -30,6 +30,7 @@ function CampoTexto({ etiqueta, error, mal = Boolean(error), ayuda, opcional, fi
             {visible ? 'Ocultar' : 'Mostrar'}
           </button>
         )}
+        {accion}
       </div>
       {(error || ayuda) && (
         <p id={`${id}-nota`} className="campo-texto__nota" role={error ? 'alert' : undefined}>

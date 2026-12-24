@@ -1,0 +1,23 @@
+/* Páginas de la cuenta sin menú lateral */
+.cuenta-suelta {
+  min-height: 560px;
+  padding: 44px var(--margen) 112px;
+}
+
+.cuenta-suelta h1 {
+  color: var(--bosque);
+  font-size: clamp(37px, 3.5vw, 50px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+}
+
+.cuenta-suelta h1 + p {
+  margin: 10px 0 24px;
+  color: var(--gris);
+}
+
+@media (max-width: 700px) {
+  .cuenta-suelta {
+    padding: 12px var(--margen) 64px;
+  }
+}
