@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { paginacionSchema } from '../../libs/paginacion.js';
 
 // Reglas compartidas por los esquemas del módulo IoT.
 
@@ -34,10 +35,19 @@ export const telemetriaSchema = z.object({
     riegoActivo: booleano('riegoActivo'),
 });
 
+const accion = z.enum(['ventilador', 'ventana', 'riego'], { error: 'Tipo de acción no válido' });
+
+// GET /historial/:mac (panel)
+export const historialQuerySchema = z.object({
+    accion: accion.optional(),
+    desde: z.coerce.date({ error: 'Fecha no válida' }).optional(),
+    ...paginacionSchema,
+});
+
 // POST /historial-acciones (lo envía el ESP32)
 export const accionDispositivoSchema = z.object({
     macAddress: macRule,
-    accion: z.enum(['ventilador', 'ventana', 'riego'], { error: 'Tipo de acción no válido' }),
+    accion,
     estadoAnterior: z.coerce.string().max(50),
     estadoNuevo: z.coerce.string().max(50),
 });

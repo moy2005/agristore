@@ -156,6 +156,63 @@ describe('telemetría del ESP32', () => {
     });
 });
 
+describe('datos para el panel', () => {
+    it('la gráfica agrupa cada media hora, con mínimo y máximo, y deja vacío lo que el equipo no mide', async () => {
+        const mac = ctx.otro.mac;
+        const tramo = 30 * 60 * 1000;
+        const base = Math.floor((Date.now() - 3 * 60 * 60 * 1000) / tramo) * tramo;
+        const punto = (ms, temperatura) => ({ ts: new Date(base + ms), mac, temperatura, humedad: 60, humedadSuelo: 40 });
+        await mongoose.model('Lectura').insertMany([
+            punto(60_000, 20),
+            punto(120_000, 30),
+            punto(3 * tramo, 28),
+            { ...punto(0, 99), ts: new Date(Date.now() - 30 * 60 * 60 * 1000) }, // de anteayer: no cuenta
+        ]);
+        const { status, body } = await request('GET', `/estado-dispositivo/${mac}/grafica`, { token: ctx.betoToken });
+        assert.equal(status, 200);
+        const { temperatura, luz } = body.medidas;
+        assert.deepEqual(temperatura.puntos, [[new Date(base).toISOString(), 25], [new Date(base + 3 * tramo).toISOString(), 28]]);
+        assert.deepEqual([temperatura.min, temperatura.max], [20, 30]);
+        assert.equal(luz, null);
+        assert.equal((await request('GET', `/estado-dispositivo/${mac}/grafica`, { token: ctx.anaToken })).status, 404);
+    });
+
+    it('un equipo que aún no envía datos responde vacío, no error', async () => {
+        const { mac } = await crearDispositivo(ctx.betoToken, 'Recién agregado');
+        const ultimo = await request('GET', `/estado-dispositivo/${mac}/ultimo`, { token: ctx.betoToken });
+        assert.deepEqual([ultimo.status, ultimo.body], [200, null]);
+        const historial = await request('GET', `/historial/${mac}`, { token: ctx.betoToken });
+        assert.deepEqual([historial.status, historial.body], [200, []]);
+    });
+
+    it('la lista de dispositivos trae el último estado y cuánto hace que reportó', async () => {
+        const { body } = await request('GET', `/usuarios/${ctx.ana.id}/dispositivos`, { token: ctx.anaToken });
+        const conDatos = body.find((d) => d.macAddress === ctx.legacy.mac);
+        assert.equal(conDatos.estado.temperatura, 31);
+        assert.ok(conDatos.estado.hace >= 0 && conDatos.estado.hace < 60_000);
+        assert.equal((await request('GET', `/usuarios/${ctx.ana.id}/dispositivos`, { token: ctx.betoToken })).status, 403);
+    });
+
+    it('un código ya registrado no se puede agregar otra vez', async () => {
+        const { status, body } = await request('POST', '/dispositivos', { token: ctx.betoToken, body: { macAddress: ctx.legacy.mac, name: 'Ajeno' } });
+        assert.equal(status, 409);
+        assert.equal(body.code, 'DEVICE_TAKEN');
+    });
+
+    it('al quitar un equipo se borran sus datos: quien lo registre después no los ve', async () => {
+        const { mac, id } = await crearDispositivo(ctx.anaToken, 'Se va');
+        await request('POST', '/estado-dispositivo', { body: lectura(mac) });
+        await request('POST', '/actuadores/control-actuador', { token: ctx.anaToken, body: { macAddress: mac, actuatorType: 'riego', command: 'activar' } });
+        assert.equal((await request('DELETE', `/dispositivos/${id}`, { token: ctx.betoToken })).status, 404);
+        assert.equal((await request('DELETE', `/dispositivos/${id}`, { token: ctx.anaToken })).status, 204);
+
+        assert.equal((await request('POST', '/dispositivos', { token: ctx.betoToken, body: { macAddress: mac, name: 'De Beto' } })).status, 201);
+        assert.equal((await request('GET', `/estado-dispositivo/${mac}/ultimo`, { token: ctx.betoToken })).body, null);
+        assert.deepEqual((await request('GET', `/historial/${mac}`, { token: ctx.betoToken })).body, []);
+        assert.deepEqual((await request('GET', `/estado-dispositivo/${mac}`, { token: ctx.betoToken })).body, []);
+    });
+});
+
 describe('comandos desde el panel', () => {
     const enviar = (token, body) => request('POST', '/actuadores/control-actuador', { token, body });
 
@@ -189,6 +246,24 @@ describe('comandos desde el panel', () => {
         assert.equal(ventana[0].estadoNuevo, 'abrir');
         assert.equal(String(ventana[0].usuario), ctx.ana.id);
         assert.equal(docs.filter((d) => d.accion === 'ventilador' && d.estadoNuevo === 'encender').length, 1);
+    });
+
+    it('el historial se filtra por acción y fecha, y va por páginas', async () => {
+        const ver = (consulta) => request('GET', `/historial/${ctx.legacy.mac}${consulta}`, { token: ctx.anaToken });
+        const riego = await ver('?accion=ventana');
+        assert.deepEqual(riego.body.map((a) => [a.accion, a.estadoNuevo, a.origen]), [['ventana', 'abrir', 'panel']]);
+        assert.equal(riego.body[0].usuario, undefined);
+        const pagina = await ver('?page=1&limit=2');
+        assert.equal(pagina.body.length, 2);
+        assert.equal(pagina.headers.get('x-total-count'), '3');
+        assert.equal((await ver(`?desde=${new Date(Date.now() + 60_000).toISOString()}`)).body.length, 0);
+        assert.equal((await ver('?accion=puerta')).status, 400);
+        assert.equal((await ver('?desde=ayer')).status, 400);
+    });
+
+    it('responde con la hora del servidor para saber si el equipo cumplió', async () => {
+        const { body } = await enviar(ctx.anaToken, { macAddress: ctx.conClave.mac, actuatorType: 'riego', command: 'activar' });
+        assert.ok(Math.abs(new Date(body.enviadoEn) - Date.now()) < 5000);
     });
 
     it('un cliente no envía comandos a un invernadero ajeno', async () => {

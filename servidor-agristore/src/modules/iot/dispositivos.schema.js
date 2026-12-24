@@ -5,10 +5,10 @@ import { macRule } from './iot.schema.js';
 export const createDispositivoSchema = z.object({
     macAddress: macRule,
     name: z
-        .string()
+        .string({ error: 'El nombre es requerido' })
+        .trim()
         .min(3, "El nombre debe tener al menos 3 caracteres")
-        .max(50, "El nombre no puede tener más de 50 caracteres")
-        .trim(),
+        .max(50, "El nombre no puede tener más de 50 caracteres"),
 });
 
 // Esquema de validación para la actualización de dispositivos (solo estos campos se pueden cambiar)

@@ -23,7 +23,7 @@ export const controlActuator = async (req, res) => {
         });
     }
 
-    await HistorialAcciones.create({
+    const { createdAt } = await HistorialAcciones.create({
         macAddress,
         accion: def.accion,
         estadoAnterior: def.estadoAnterior(estado),
@@ -32,5 +32,6 @@ export const controlActuator = async (req, res) => {
         usuario: req.user.id,
     });
 
-    res.status(200).json({ success: true, message: `Comando ${command} enviado a ${actuatorType}` });
+    // `enviadoEn`: el panel lo compara con la hora del siguiente reporte para saber si el equipo cumplió
+    res.status(200).json({ success: true, message: `Comando ${command} enviado a ${actuatorType}`, enviadoEn: createdAt });
 };
