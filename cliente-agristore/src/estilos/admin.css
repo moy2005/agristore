@@ -8,7 +8,7 @@
 
 .admin__menu {
   background: var(--bosque);
-  color: #dcebdf;
+  color: var(--claro);
 }
 
 .admin__menu--fijo {
@@ -21,8 +21,10 @@
 }
 
 .admin__logo {
-  display: inline-block;
-  margin: 0 10px 26px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -4px 10px 22px;
   text-decoration: none;
 }
 
@@ -104,6 +106,9 @@
 }
 
 .admin__barra a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   text-decoration: none;
 }
 
@@ -278,7 +283,7 @@
   gap: 6px;
   max-width: 100%;
   padding: 5px;
-  border-radius: 15px;
+  border-radius: 16px;
   background: var(--niebla);
   overflow-x: auto;
   scrollbar-width: none;
@@ -289,9 +294,9 @@
   flex: none;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 15px;
-  border-radius: 11px;
+  border-radius: 10px;
   color: var(--gris);
   font-weight: 600;
   text-decoration: none;
@@ -446,7 +451,7 @@
 }
 
 .estado:is([data-estado='cancelado'], [data-estado='sin-conexion']) {
-  color: #8a2513;
+  color: var(--peligro-oscuro);
 }
 
 .solo-angosto {
@@ -778,7 +783,7 @@ li.fila[data-arrastrando] {
 .pedido-admin .pedido__productos :is(img, li > i) {
   width: 64px;
   height: 64px;
-  border-radius: 13px;
+  border-radius: 14px;
 }
 
 .pedido-admin .pedido__productos h3 {
@@ -1076,6 +1081,10 @@ li.fila[data-arrastrando] {
   .editor,
   .pedido.pedido-admin {
     display: block;
+  }
+
+  .pedido-admin .resumen {
+    margin-top: 36px;
   }
 
   .bloque + .bloque,

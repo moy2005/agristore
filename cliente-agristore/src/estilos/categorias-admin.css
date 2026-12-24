@@ -34,7 +34,7 @@
   padding: 9px 14px;
   border-radius: 10px;
   background: var(--rocio);
-  color: #245a3b;
+  color: var(--hierba);
   font-size: 16px;
   font-weight: 600;
 }

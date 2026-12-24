@@ -20,7 +20,7 @@
 }
 
 .vendido h1 {
-  color: #dcebdf;
+  color: var(--claro);
   font-size: 25px;
   font-weight: 600;
   line-height: 1.2;
@@ -36,7 +36,7 @@
 }
 
 .vendido p {
-  color: #dcebdf;
+  color: var(--claro);
   font-size: 20px;
 }
 
@@ -99,7 +99,7 @@
   align-self: stretch;
   height: 46px;
   border-top: 2px solid rgb(255 255 255 / 25%);
-  color: #dcebdf;
+  color: var(--claro);
   font-weight: 600;
   line-height: 44px;
   text-align: center;

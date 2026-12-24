@@ -108,8 +108,8 @@
 }
 
 .acceso .acceso__aviso--mal {
-  background: #fbe9e4;
-  color: #8a2513;
+  background: var(--peligro-claro);
+  color: var(--peligro-oscuro);
 }
 
 .acceso__olvido {

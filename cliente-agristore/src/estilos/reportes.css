@@ -169,7 +169,7 @@
 .calor td i {
   display: block;
   margin: 2px;
-  border-radius: 7px;
+  border-radius: 8px;
   font-style: normal;
   font-weight: 600;
   line-height: 37px;
@@ -364,7 +364,7 @@
 }
 
 [data-cambio='-1'] {
-  color: #8a2513;
+  color: var(--peligro-oscuro);
 }
 
 .tabla--mas-vendidos {

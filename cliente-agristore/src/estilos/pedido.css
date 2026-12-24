@@ -75,6 +75,13 @@
   text-decoration: none;
 }
 
+/* El área para tocar crece sin mover el texto */
+.pedido__productos h3 a {
+  display: inline-block;
+  padding-block: 11px;
+  margin-block: -11px;
+}
+
 .pedido__productos p,
 .pedido address {
   color: var(--gris);

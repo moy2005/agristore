@@ -64,6 +64,13 @@
   text-decoration: none;
 }
 
+/* El área para tocar crece sin mover el texto */
+.carrito__nombre h2 a {
+  display: inline-block;
+  padding-block: 11px;
+  margin-block: -11px;
+}
+
 .carrito__pocas {
   color: var(--aviso);
   font-size: 16px;
@@ -84,7 +91,7 @@
 
 .carrito .cantidad {
   height: 48px;
-  border-radius: 13px;
+  border-radius: 14px;
   font-size: 18px;
 }
 

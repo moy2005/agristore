@@ -96,7 +96,7 @@
   flex: none;
   width: 76px;
   height: 76px;
-  border-radius: 15px;
+  border-radius: 16px;
   background: var(--rocio);
   box-shadow: 0 0 0 3px #fff;
   object-fit: cover;
@@ -134,7 +134,7 @@
 }
 
 .fila-pedido__estado[data-estado='cancelado'] b {
-  color: #8a2513;
+  color: var(--peligro-oscuro);
 }
 
 .fila-pedido .precio {
@@ -272,7 +272,7 @@
   .fila-pedido__fotos > * {
     width: 62px;
     height: 62px;
-    border-radius: 13px;
+    border-radius: 14px;
   }
 
   .fila-pedido__fotos > * + * {

@@ -47,7 +47,11 @@
   --niebla: #f3f7f1;
   --rocio: #e3efe6;
   --linea: #cfdfd3;
+  --hierba: #245a3b;
+  --claro: #dcebdf;
   --peligro: #a8321f;
+  --peligro-oscuro: #8a2513;
+  --peligro-claro: #fbe9e4;
   --aviso: #8a4a12;
 
   --titulos: Gabarito, 'Gabarito respaldo', system-ui, sans-serif;
@@ -243,7 +247,7 @@ a.boton-contorno {
 .nota-error {
   padding: 16px 20px;
   border-radius: 16px;
-  background: #fbe9e4;
+  background: var(--peligro-claro);
   color: #6f1d0f;
   font-size: 17px;
   line-height: 1.45;
@@ -308,8 +312,8 @@ button.enlace {
 
 .enlace:not(p .enlace) {
   display: inline-block;
-  padding-block: 8px;
-  margin-block: -8px;
+  padding-block: 9px;
+  margin-block: -9px;
 }
 
 .sobre-oscuro .enlace {
@@ -319,9 +323,9 @@ button.enlace {
 
 .etiqueta-ejemplo {
   padding: 3px 9px;
-  border-radius: 7px;
+  border-radius: 8px;
   background: var(--rocio);
-  color: #245a3b;
+  color: var(--hierba);
   font-size: 14px;
   font-weight: 650;
 }
@@ -332,7 +336,7 @@ button.enlace {
   }
 
   .boton--peligro:hover {
-    background: #8a2513;
+    background: var(--peligro-oscuro);
   }
 
   .boton-contorno:hover:not(:disabled) {
