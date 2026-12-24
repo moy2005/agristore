@@ -1,5 +1,8 @@
 import mongoose from "mongoose";
 
+// Con estas o menos, el producto está por agotarse
+export const POCAS_EXISTENCIAS = 5;
+
 // Reseña de un cliente. Se guarda el nombre visible (nombre + inicial del apellido)
 // para mostrarla sin exponer los datos personales del usuario.
 const reviewSchema = new mongoose.Schema(
@@ -77,6 +80,7 @@ const productSchema = new mongoose.Schema(
 productSchema.index({ name: 'text', description: 'text' }, { weights: { name: 5, description: 1 }, default_language: 'spanish', name: 'productos_texto' });
 productSchema.index({ category: 1, price: 1 });
 productSchema.index({ price: 1 });
+productSchema.index({ stock: 1 });
 productSchema.index({ createdAt: -1 });
 productSchema.index({ 'offer.endsAt': 1 });
 

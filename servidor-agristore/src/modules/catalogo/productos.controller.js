@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import Product from './producto.model.js';
+import Product, { POCAS_EXISTENCIAS } from './producto.model.js';
 import { ORDENES } from './productos.schema.js';
 import { resolverPaginacion, enviarPagina } from '../../libs/paginacion.js';
 import { palabrasSinAcentos } from '../../libs/busqueda.js';
@@ -30,7 +30,7 @@ const filtroSinAcentos = async (q) => {
 // Catálogo público con búsqueda, filtros, orden y paginación opcional.
 // Los precios se filtran y ordenan por lo que se cobra: el de oferta, si está vigente.
 export const getProducts = async (req, res) => {
-    const { q, category, minPrice, maxPrice, inStock, onSale, featured, ids, sort, page, limit } = req.validatedQuery;
+    const { q, category, minPrice, maxPrice, inStock, lowStock, onSale, featured, ids, sort, page, limit } = req.validatedQuery;
     const ahora = new Date();
     const id = (valor) => new mongoose.Types.ObjectId(valor);
 
@@ -38,6 +38,7 @@ export const getProducts = async (req, res) => {
     if (category) filtro.category = id(category);
     if (ids) filtro._id = { $in: ids.map(id) };
     if (inStock === 'true') filtro.stock = { $gt: 0 };
+    if (lowStock === 'true') filtro.stock = { ...filtro.stock, $lte: POCAS_EXISTENCIAS };
     if (featured === 'true') filtro.featured = true;
     if (onSale === 'true') Object.assign(filtro, { 'offer.endsAt': { $gt: ahora }, $expr: esOferta(ahora) });
 

@@ -1,23 +1,19 @@
 import { Router } from 'express';
-import { createCategory, getCategories, getCategoryById, updateCategory, deleteCategory } from './categorias.controller.js';
-import { authRequired } from '../../middlewares/auth.middleware.js';  // Middleware para verificar autenticación
+import { createCategory, getCategories, getCategoryById, updateCategory, orderCategories, deleteCategory } from './categorias.controller.js';
+import { createCategorySchema, updateCategorySchema, orderCategoriesSchema, deleteCategoryQuerySchema } from './categorias.schema.js';
+import { authRequired } from '../../middlewares/auth.middleware.js';
 import { requireAdmin } from '../../middlewares/role.middleware.js';
+import { validateSchema, validateQuery } from '../../middlewares/validate.middleware.js';
 
 const router = Router();
+const admin = [authRequired, requireAdmin];
 
-// Crear categoría
-router.post('/categories',authRequired, requireAdmin, createCategory);
-
-// Obtener todas las categorías
 router.get('/categories', getCategories);
-
-// Obtener categoría por ID
 router.get('/categories/:id', getCategoryById);
 
-// Actualizar categoría por ID
-router.put('/categories/:id',authRequired, requireAdmin, updateCategory);
-
-// Eliminar categoría por ID
-router.delete('/categories/:id',authRequired, requireAdmin, deleteCategory);
+router.post('/categories', ...admin, validateSchema(createCategorySchema), createCategory);
+router.patch('/categories/order', ...admin, validateSchema(orderCategoriesSchema), orderCategories);
+router.put('/categories/:id', ...admin, validateSchema(updateCategorySchema), updateCategory);
+router.delete('/categories/:id', ...admin, validateQuery(deleteCategoryQuerySchema), deleteCategory);
 
 export default router;

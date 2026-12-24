@@ -41,7 +41,7 @@ export const normalizarErrores = (req, res, next) => {
         // Se conservan solo los campos documentados (sin stack, error ni otros detalles)
         const extra = Array.isArray(errors) ? { errors } : {};
         const permitido = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
-        for (const campo of ['product', 'disponible']) {
+        for (const campo of ['product', 'disponible', 'productos']) {
             if (campo in permitido) extra[campo] = permitido[campo];
         }
         return json({ message, code, ...extra });

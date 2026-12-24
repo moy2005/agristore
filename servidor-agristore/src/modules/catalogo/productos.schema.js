@@ -1,23 +1,13 @@
 import { z } from 'zod';
 import { objectIdRule, paginacionSchema } from '../../libs/paginacion.js';
+import { imagenRule } from './imagen.schema.js';
 
 const precio = z.coerce.number({ error: 'El precio es requerido' }).finite().min(0, { message: 'El precio no puede ser negativo' }).max(10_000_000);
 const stock = z.coerce.number({ error: 'El stock es requerido' }).int({ message: 'El stock debe ser entero' }).min(0, { message: 'El stock no puede ser negativo' }).max(1_000_000);
 // El formulario del panel envía casillas de imagen vacías: se descartan antes de validar
 const imagenes = z.preprocess(
     (value) => (Array.isArray(value) ? value.filter((url) => !(typeof url === 'string' && url.trim() === '')) : value),
-    z
-        .array(
-            z
-                .string()
-                .trim()
-                .max(500)
-                // URL https o una imagen del propio sitio (/img/…)
-                .refine((v) => /^https:\/\/[^\s]+$/.test(v) || /^\/img\/[\w\-/]+\.(webp|png|jpe?g|svg|avif)$/.test(v), {
-                    message: 'Cada imagen debe ser una URL https o una ruta /img/ del sitio',
-                }),
-        )
-        .max(10),
+    z.array(imagenRule).max(10, { message: 'Máximo 10 fotos por producto' }),
 );
 
 // El formulario de edición reenvía la categoría poblada ({ _id, name }): se toma el _id
@@ -61,15 +51,17 @@ export const ORDENES = {
     precio_desc: { cobrado: -1, _id: 1 },
     mejor_valorados: { rating: -1, _id: 1 },
     nombre: { name: 1, _id: 1 },
+    existencias: { stock: 1, name: 1, _id: 1 },
 };
 
-// GET /products?q=&category=&minPrice=&maxPrice=&inStock=true&onSale=true&featured=true&ids=a,b&sort=&page=&limit=
+// GET /products?q=&category=&minPrice=&maxPrice=&inStock=true&lowStock=true&onSale=true&featured=true&ids=a,b&sort=&page=&limit=
 export const listProductsQuerySchema = z.object({
     q: z.string().trim().max(100).optional(),
     category: objectIdRule('La categoría').optional(),
     minPrice: z.coerce.number().min(0).optional(),
     maxPrice: z.coerce.number().min(0).optional(),
     inStock: z.enum(['true', 'false']).optional(),
+    lowStock: z.enum(['true', 'false']).optional(),
     onSale: z.enum(['true', 'false']).optional(),
     featured: z.enum(['true', 'false']).optional(),
     // Productos concretos, para poner al día el carrito
