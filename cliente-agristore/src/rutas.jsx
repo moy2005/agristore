@@ -48,13 +48,19 @@ export const router = createBrowserRouter([
           {
             element: soloCliente,
             children: [
-              { path: 'checkout', lazy: pagina(() => import('./pages/client/CheckoutPage.jsx')) },
-              { path: 'cuenta', lazy: pagina(() => import('./pages/client/ProfilePage.jsx')) },
-              { path: 'cuenta/pedidos', lazy: pagina(() => import('./pages/client/OrdersPage.jsx')) },
-              { path: 'cuenta/pedidos/:id', lazy: pagina(() => import('./pages/client/OrderDetailPage.jsx')) },
-              { path: 'cuenta/dispositivos', lazy: pagina(() => import('./pages/client/Inicio.jsx')) },
-              { path: 'cuenta/dispositivos/:macAddress', lazy: pagina(() => import('./pages/client/UserDashboard.jsx')) },
-              { path: 'cuenta/dispositivos/:macAddress/historial', lazy: pagina(() => import('./pages/client/HistorialAcciones.jsx')) },
+              { path: 'checkout', lazy: pagina(() => import('./pages/tienda/PagoPage.jsx')) },
+              {
+                path: 'cuenta',
+                lazy: pagina(() => import('./pages/cuenta/CuentaLayout.jsx')),
+                children: [
+                  { index: true, lazy: pagina(() => import('./pages/cuenta/DatosPage.jsx')) },
+                  { path: 'pedidos', lazy: pagina(() => import('./pages/cuenta/PedidosPage.jsx')) },
+                  { path: 'dispositivos', lazy: pagina(() => import('./pages/dispositivos/DispositivosPage.jsx')) },
+                ],
+              },
+              { path: 'cuenta/pedidos/:id', lazy: pagina(() => import('./pages/cuenta/PedidoPage.jsx')) },
+              { path: 'cuenta/dispositivos/:macAddress', lazy: pagina(() => import('./pages/dispositivos/PanelPage.jsx')) },
+              { path: 'cuenta/dispositivos/:macAddress/historial', lazy: pagina(() => import('./pages/dispositivos/HistorialPage.jsx')) },
             ],
           },
 
@@ -65,7 +71,7 @@ export const router = createBrowserRouter([
             children: [
               { index: true, lazy: pagina(() => import('./pages/admin/ProfilePageAdmin.jsx')) },
               { path: 'pedidos', lazy: pagina(() => import('./pages/admin/ManageOrdersPage.jsx')) },
-              { path: 'pedidos/:id', lazy: pagina(() => import('./pages/client/OrderDetailPage.jsx')) },
+              { path: 'pedidos/:id', lazy: pagina(() => import('./pages/admin/OrderDetailPage.jsx')) },
               { path: 'reportes', lazy: pagina(() => import('./pages/admin/ReportsPage.jsx')) },
               { path: 'mensajes', lazy: pagina(() => import('./pages/admin/MensajesPage.jsx')) },
               { path: 'productos', lazy: pagina(() => import('./pages/admin/ManageProductsPage.jsx')) },
