@@ -9,10 +9,7 @@ import {
     loginRequest,
     logoutRequest,
     verifyTokenRequest,
-    getUsersRequest,
-    getUserRequest,
     updateUserRequest,
-    deleteUserRequest,
 } from '../api/auth.js';
 
 export const AuthContext = createContext(null);
@@ -55,9 +52,6 @@ export const AuthProvider = ({ children }) => {
         }
     }, []);
 
-    const getUsers = useCallback(() => getUsersRequest(), []);
-    const getUser = useCallback(async (id) => (await getUserRequest(id)).data, []);
-    const deleteUser = useCallback(async (id) => (await deleteUserRequest(id)).data, []);
     const updateUser = useCallback(async (id, datos) => {
         const res = await updateUserRequest(id, datos);
         // Si el usuario editó su propio perfil, se refleja de inmediato
@@ -87,12 +81,9 @@ export const AuthProvider = ({ children }) => {
             signin,
             logout,
             verifyToken,
-            getUsers,
-            getUser,
             updateUser,
-            deleteUser,
         }),
-        [user, loading, signup, signin, logout, verifyToken, getUsers, getUser, updateUser, deleteUser],
+        [user, loading, signup, signin, logout, verifyToken, updateUser],
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

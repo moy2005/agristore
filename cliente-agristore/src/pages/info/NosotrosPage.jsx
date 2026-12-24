@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import Consultado from '../../components/info/Consultado.jsx';
 import { useContenido } from '../../consultas/contenido';
 import { useProductos } from '../../consultas/productos';
-import { useCategories } from '../../context/CategoryContext';
+import { useCategorias } from '../../consultas/categorias';
 import FotoViva from '../../lib/escena/FotoViva.jsx';
 import '../../estilos/nosotros.css';
 
@@ -18,7 +18,7 @@ function NosotrosPage() {
   const mision = useContenido('/misiones');
   const vision = useContenido('/visiones');
   const { data: catalogo } = useProductos({ page: 1, limit: 1 });
-  const { categories } = useCategories();
+  const { categorias } = useCategorias();
 
   return (
     <>
@@ -61,8 +61,8 @@ function NosotrosPage() {
             <div>
               <dt>Una sola marca</dt>
               <dd>
-                {catalogo && categories.length > 0
-                  ? `Los ${catalogo.total} productos del catálogo son AgriStore, repartidos en ${categories.length} categorías.`
+                {catalogo && categorias.length > 0
+                  ? `Los ${catalogo.total} productos del catálogo son AgriStore, repartidos en ${categorias.length} categorías.`
                   : 'Todos los productos del catálogo son AgriStore.'}
               </dd>
             </div>

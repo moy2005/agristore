@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useProductos } from '../../consultas/productos';
-import { useCategories } from '../../context/CategoryContext';
+import { useCategorias } from '../../consultas/categorias';
 import { ENVIO_GRATIS_DESDE, formatoPrecio } from '../../lib/formato';
 import { precioVigente } from '../../lib/precios';
 import EscenaControl from './EscenaControl.jsx';
@@ -38,8 +38,8 @@ const AMPLIACIONES = [
 ];
 
 function InvernaderoPage() {
-  const { categories } = useCategories();
-  const categoria = categories.find((c) => /iot/i.test(c.name))?._id;
+  const { categorias } = useCategorias();
+  const categoria = categorias.find((c) => /iot/i.test(c.name))?._id;
   // Sin precios, los botones llevan al catálogo
   const { data } = useProductos({ category: categoria }, { enabled: Boolean(categoria) });
   const productos = data?.productos ?? [];

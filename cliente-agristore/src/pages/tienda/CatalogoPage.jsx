@@ -5,7 +5,8 @@ import Paginas from '../../components/tienda/Paginas.jsx';
 import Buscador from '../../components/ui/Buscador.jsx';
 import Icono from '../../components/ui/Icono.jsx';
 import { useProductos } from '../../consultas/productos';
-import { useCategories } from '../../context/CategoryContext';
+import { useCategorias } from '../../consultas/categorias';
+import { conProductos } from '../../lib/categorias';
 import { mensajeDeError } from '../../lib/formato';
 import { conCambios, leerFiltros, leerOrden, leerPagina, ORDENES, POR_PAGINA } from './filtros';
 import Filtros from './Filtros.jsx';
@@ -14,7 +15,7 @@ import '../../estilos/catalogo.css';
 
 function CatalogoPage() {
   const [params, setParams] = useSearchParams();
-  const { categories } = useCategories();
+  const { categorias } = useCategorias();
   const [hojaAbierta, setHojaAbierta] = useState(false);
 
   const filtros = leerFiltros(params);
@@ -30,7 +31,7 @@ function CatalogoPage() {
 
   const { q, ...restantes } = filtros;
   const cuantosFiltros = Object.keys(restantes).length;
-  const categoria = categories.find((c) => c._id === filtros.category);
+  const categoria = categorias.find((c) => c._id === filtros.category);
   const productos = data?.productos;
   const total = data?.total;
   const ultima = Math.max(1, Math.ceil((total ?? 0) / POR_PAGINA));
@@ -38,7 +39,7 @@ function CatalogoPage() {
   // Una página que ya no existe (se agotaron resultados o la dirección es vieja) lleva a la última
   if (total > 0 && pagina > ultima && !isPlaceholderData) return <Navigate to={enlacePagina(ultima)} replace />;
 
-  const paraFiltros = { params, filtros, categorias: categories, alCambiar: cambiar };
+  const paraFiltros = { params, filtros, categorias: conProductos(categorias), alCambiar: cambiar };
   const nadaEncontrado = total === 0 && !isPlaceholderData;
 
   return (
@@ -68,7 +69,7 @@ function CatalogoPage() {
             </button>
             <label className="catalogo__orden">
               <span>Ordenar por</span>
-              <select className="campo" value={sort ?? ''} onChange={(e) => cambiar({ sort: e.target.value })}>
+              <select className="campo con-flecha" value={sort ?? ''} onChange={(e) => cambiar({ sort: e.target.value })}>
                 {q && <option value="">Más parecidos</option>}
                 {ORDENES.map(([valor, texto]) => (
                   // Sin elegir nada, el API entrega los más recientes

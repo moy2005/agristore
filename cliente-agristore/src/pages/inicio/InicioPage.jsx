@@ -3,7 +3,7 @@ import LienzoInvernadero from '../../components/invernadero/LienzoInvernadero.js
 import { Brote } from '../../components/marca/Logo.jsx';
 import TarjetaProducto from '../../components/producto/TarjetaProducto.jsx';
 import { useProductos } from '../../consultas/productos';
-import { useCategories } from '../../context/CategoryContext';
+import { useCategorias } from '../../consultas/categorias';
 import { categoriasDeInicio, MAXIMO_EN_INICIO } from '../../lib/categorias';
 import { tramo } from '../../lib/escena/curvas';
 import { COSTO_ENVIO, ENVIO_GRATIS_DESDE, formatoPrecio } from '../../lib/formato';
@@ -47,8 +47,8 @@ const ejemploDeEnvio = (productos) => {
 };
 
 function InicioPage() {
-  const { categories, cargado } = useCategories();
-  const categorias = categoriasDeInicio(categories);
+  const { categorias: todas, cargado } = useCategorias();
+  const categorias = categoriasDeInicio(todas);
 
   const { data, isError } = useProductos({ featured: true, sort: 'precio_asc', page: 1, limit: 4 });
   const productos = isError ? [] : data?.productos; // sin definir mientras llegan
