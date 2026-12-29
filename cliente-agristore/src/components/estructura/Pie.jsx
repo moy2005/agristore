@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useCategorias } from '../../consultas/categorias';
 import { categoriasDeInicio } from '../../lib/categorias';
+import { configurarCookies } from '../../lib/cookies';
 import { rutaDeCategoria } from '../../lib/direcciones';
 import { usePausa } from '../../lib/movimiento';
 import Logo from '../marca/Logo.jsx';
@@ -14,6 +15,7 @@ const AGRISTORE = [
   { a: '/contact', texto: 'Contacto' },
   { a: '/location', texto: 'Ubicación' },
   { a: '/preguntas-frecuentes', texto: 'Preguntas frecuentes' },
+  { a: '/politicas', texto: 'Políticas de la tienda' },
 ];
 
 const VISITANTE = [
@@ -60,7 +62,12 @@ function Pie() {
         <button type="button" onClick={alternarPausa} aria-pressed={pausa}>
           {pausa ? 'Activar animaciones' : 'Pausar animaciones'}
         </button>
-        <Link to="/politicas">Políticas de la tienda</Link>
+        <button type="button" onClick={configurarCookies}>
+          Configurar cookies
+        </button>
+        <Link to="/terminos">Términos</Link>
+        <Link to="/privacidad">Privacidad</Link>
+        <Link to="/cookies">Cookies</Link>
       </div>
     </footer>
   );

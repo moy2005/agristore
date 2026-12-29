@@ -47,7 +47,7 @@ function PoliticasPage() {
           Nueva política
         </Link>
       </EncabezadoContenido>
-      <Consultado consulta={{ data, error, refetch }} vacio="Todavía no hay políticas. Empieza por la de envíos o la de privacidad.">
+      <Consultado consulta={{ data, error, refetch }} vacio="Todavía no hay políticas. Empieza por la de envíos.">
         {(politicas) => <Lista politicas={politicas} />}
       </Consultado>
     </>
