@@ -27,6 +27,9 @@ const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 const escapar = (texto) => String(texto).replace(/[&<>"]/g, (c) => ESCAPES[c]);
 const comoJson = (datos) => JSON.stringify(datos).replaceAll('<', '\\u003c');
 
+// La verificación de los formularios se descarga de Cloudflare: solo donde hay uno
+const CON_VERIFICACION = '<link rel="preconnect" href="https://challenges.cloudflare.com">';
+
 const pausa = (segundos) => new Promise((listo) => setTimeout(listo, segundos * 1000));
 
 // fetch para las páginas: completa la dirección del API y no repite una petición ya hecha
@@ -116,7 +119,7 @@ async function escribirSitio({ config, sitio, apiOrigin, compartido, temporal })
   // La aplicación vacía, para lo que no tiene HTML propio
   const general = { titulo: 'AgriStore', descripcion: inicio.descripcion };
   await escribir('app.html', conCabeza(general));
-  await escribir('privada.html', conCabeza({ titulo: 'AgriStore', sinIndexar: true }));
+  await escribir('privada.html', conCabeza({ titulo: 'AgriStore', sinIndexar: true }, CON_VERIFICACION));
   await escribir('404.html', conCabeza({ titulo: 'Página no encontrada', sinIndexar: true }));
 
   const mapa = rutas.filter((r) => r.publica).map((r) => ({ ruta: r.ruta }));
@@ -144,6 +147,7 @@ async function escribirSitio({ config, sitio, apiOrigin, compartido, temporal })
         const propios = (lista) => [...lista].filter((archivo) => !base.includes(archivo));
         const extra = [
           precargas,
+          ruta === '/contact' ? CON_VERIFICACION : '',
           ...propios(css).map((archivo) => `<link rel="stylesheet" crossorigin href="/${archivo}">`),
           ...propios(js).map((archivo) => `<link rel="modulepreload" crossorigin href="/${archivo}">`),
           ruta === '/' ? `<script>${servidor.entradaPrevia}</script>` : '',
