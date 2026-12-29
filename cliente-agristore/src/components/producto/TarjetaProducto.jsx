@@ -7,12 +7,14 @@ import Foto from '../ui/Foto.jsx';
 import '../../estilos/producto.css';
 
 const POCAS = 5;
+const A_LA_VISTA = 4;
 
-function TarjetaProducto({ producto, nivel: Titulo = 'h3', sizes = '(max-width: 760px) 45vw, (max-width: 1500px) 260px, 21vw' }) {
+// lugar: su posición en la página, si el listado empieza a la vista. Las primeras fotos no esperan
+function TarjetaProducto({ producto, lugar = A_LA_VISTA, nivel: Titulo = 'h3', sizes = '(max-width: 760px) 45vw, (max-width: 1500px) 260px, 21vw' }) {
   const { name, price, offer, stock, images } = producto;
   return (
     <article className="tarjeta">
-      <div className="tarjeta__foto">{images?.[0] && <Foto src={images[0]} ancho={900} sizes={sizes} loading="lazy" />}</div>
+      <div className="tarjeta__foto">{images?.[0] && <Foto src={images[0]} ancho={900} sizes={sizes} loading={lugar < A_LA_VISTA ? undefined : 'lazy'} fetchPriority={lugar === 0 ? 'high' : undefined} />}</div>
       <Titulo>
         <Link to={rutaDeProducto(producto)}>{juntarMedida(name)}</Link>
       </Titulo>
