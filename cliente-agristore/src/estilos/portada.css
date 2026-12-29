@@ -156,6 +156,11 @@ html:not([data-entrada]) :is(.portada__brote, .portada__nombre) {
   display: none;
 }
 
+/* El logo empieza grande: sin esto ensancha la página y el celular la aleja un momento */
+html[data-entrada] .portada {
+  overflow-x: clip;
+}
+
 html[data-entrada] .portada__escena canvas {
   transition: none;
 }
