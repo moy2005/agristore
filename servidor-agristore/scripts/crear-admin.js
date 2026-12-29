@@ -12,7 +12,7 @@ import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { MONGODB_URI } from '../src/config/env.js';
 import User from '../src/modules/auth/user.model.js';
-import { registerSchema } from '../src/modules/auth/auth.schema.js';
+import { adminCreateUserSchema } from '../src/modules/auth/auth.schema.js';
 
 const { values } = parseArgs({
     options: {
@@ -79,7 +79,7 @@ async function pedirContrasena() {
     console.log(`Contraseña: ${REGLAS}.`);
     for (;;) {
         const password = await preguntar('Escríbela y presiona Enter: ', { oculta: true });
-        const revision = registerSchema.shape.password.safeParse(password);
+        const revision = adminCreateUserSchema.shape.password.safeParse(password);
         if (interfaz) return password;
         if (!revision.success) console.log(`No sirve: ${revision.error.issues[0].message}. Inténtalo otra vez.`);
         else if ((await preguntar('Repítela: ', { oculta: true })) !== password) console.log('No coinciden. Inténtalo otra vez.');
@@ -108,8 +108,8 @@ try {
     } else {
         // Los datos se revisan antes de pedir la contraseña, para no escribirla en vano
         const datos = { email, realName: values.nombre, lastName: values.apellido, phoneNumber: values.telefono };
-        const previa = registerSchema.safeParse({ ...datos, password: 'Provisional1!' });
-        const parsed = previa.success ? registerSchema.safeParse({ ...datos, password: await pedirContrasena() }) : previa;
+        const previa = adminCreateUserSchema.safeParse({ ...datos, password: 'Provisional1!' });
+        const parsed = previa.success ? adminCreateUserSchema.safeParse({ ...datos, password: await pedirContrasena() }) : previa;
         if (!parsed.success) {
             console.error('Datos no válidos:\n- ' + parsed.error.issues.map((issue) => issue.message).join('\n- '));
             process.exitCode = 1;
