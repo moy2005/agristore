@@ -1,0 +1,96 @@
+# Revisa cada cambio antes de integrarlo. No usa ningún secreto: la base, las claves y el
+# administrador son de prueba y desaparecen al terminar.
+name: Revisión
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: revision-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MONGODB_URI: mongodb://127.0.0.1:27017/agristore_prueba?replicaSet=rs
+  TOKEN_SECRET: solo-para-las-pruebas-automaticas
+  GMAIL_USER: prueba@agristore.test
+  GMAIL_PASS: sin-uso
+  MQTT_URL: mqtt://127.0.0.1:1
+  MQTT_USERNAME: sin-uso
+
+jobs:
+  servidor:
+    name: Servidor
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: servidor-agristore
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: servidor-agristore/package-lock.json
+      - run: npm ci
+      - name: Base de datos
+        run: ../.github/base-de-prueba.sh
+      - name: Pruebas
+        run: npm test
+      - name: Vulnerabilidades
+        run: npm audit --omit=dev --audit-level=high
+
+  tienda:
+    name: Tienda
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: '*/package-lock.json'
+      - run: npm ci
+        working-directory: cliente-agristore
+      - name: Estilo del código
+        run: npm run lint
+        working-directory: cliente-agristore
+      - name: Vulnerabilidades
+        run: npm audit --omit=dev --audit-level=high
+        working-directory: cliente-agristore
+
+      - name: Servidor con el catálogo inicial
+        working-directory: servidor-agristore
+        env:
+          FRONTEND_URL: http://localhost:4173
+          LOG_LEVEL: warn
+        run: |
+          npm ci
+          ../.github/base-de-prueba.sh
+          echo "Aa1@$(openssl rand -hex 12)" | npm run -s crear-admin -- --email admin@agristore.test --nombre Ana --apellido Ruiz --telefono 5512345678
+          npm run -s seed
+          node src/server.js &
+          timeout 30 sh -c 'until curl -sf http://localhost:4000/api/health; do sleep 1; done'
+
+      - name: Compilar
+        working-directory: cliente-agristore
+        env:
+          SITE_URL: http://localhost:4173
+          API_ORIGIN: http://localhost:4000
+          VITE_TURNSTILE_SITE_KEY: 1x00000000000000000000AA
+        run: |
+          npm run build
+          npm run preview &
+          timeout 30 sh -c 'until curl -sf -o /dev/null http://localhost:4173; do sleep 1; done'
+      - name: Buscadores y enlaces
+        run: npm run -s revisar-seo -- http://localhost:4173
+        working-directory: cliente-agristore
+      - name: Velocidad y accesibilidad
+        run: npm run -s revisar-velocidad -- http://localhost:4173
+        working-directory: cliente-agristore

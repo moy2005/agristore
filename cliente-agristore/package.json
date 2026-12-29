@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "revisar-seo": "node publicar/revisar.mjs"
+    "revisar-seo": "node publicar/revisar.mjs",
+    "revisar-velocidad": "npx --yes --package=lighthouse@13.9.1 node publicar/revisarVelocidad.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.9",
