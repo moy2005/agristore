@@ -119,7 +119,7 @@ function AdminLayout() {
       <CabezaDeRuta />
       <ScrollRestoration />
       <Avisos />
-      <aside className="admin__menu admin__menu--fijo sobre-oscuro">
+      <aside className="admin__menu admin__menu--fijo sobre-oscuro" aria-label="Administración">
         <Link to="/admin" className="admin__logo" aria-label="AgriStore, inicio de administración">
           <Logo claro />
         </Link>

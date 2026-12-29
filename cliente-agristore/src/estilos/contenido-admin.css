@@ -154,6 +154,15 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .datos-legales li {
+    margin-top: 0;
+  }
+
+  .datos-legales a {
+    display: inline-block;
+    padding-block: 12px;
+  }
+
   .lugar__mapa {
     margin-top: 28px;
   }

@@ -23,7 +23,7 @@ export function Avanzar({ pedido, className, largo = false }) {
   if (!paso) return null;
   return (
     <>
-      <button type="button" className={className} onClick={() => setPreguntando(true)} aria-label={largo ? undefined : `Marcar ${pedido.numero} como ${paso.texto}`}>
+      <button type="button" className={className} onClick={() => setPreguntando(true)} aria-label={largo ? undefined : `Marcar ${paso.texto}, pedido ${pedido.numero}`}>
         Marcar {largo && 'como '}
         {paso.texto}
       </button>

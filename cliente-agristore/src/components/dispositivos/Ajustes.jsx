@@ -62,9 +62,11 @@ function Ajustes({ dispositivo }) {
         <div>
           <dt>Nombre</dt>
           <dd>{name}</dd>
-          <button type="button" className="enlace" aria-label="Cambiar nombre" onClick={() => setAbierto('nombre')}>
-            Cambiar
-          </button>
+          <dd>
+            <button type="button" className="enlace" aria-label="Cambiar nombre" onClick={() => setAbierto('nombre')}>
+              Cambiar
+            </button>
+          </dd>
         </div>
         <div>
           <dt>Código (MAC)</dt>
@@ -75,25 +77,31 @@ function Ajustes({ dispositivo }) {
             <dt>Dueño</dt>
             <dd>{dueno ? `${dueno.realName} ${dueno.lastName}` : 'Sin dueño'}</dd>
             {dueno && (
-              <Link to={`/admin/usuarios/${dueno._id}`} className="enlace">
-                Ver cuenta
-              </Link>
+              <dd>
+                <Link to={`/admin/usuarios/${dueno._id}`} className="enlace">
+                  Ver cuenta
+                </Link>
+              </dd>
             )}
           </div>
         )}
         <div>
           <dt>Clave del equipo</dt>
           <dd>{hasKey ? `${keyPrefix}…` : 'Sin clave'}</dd>
-          <button type="button" className="enlace" aria-label={hasKey ? 'Generar otra clave' : 'Generar clave'} onClick={() => setAbierto('clave')}>
-            {hasKey ? 'Generar otra' : 'Generar'}
-          </button>
+          <dd>
+            <button type="button" className="enlace" aria-label={hasKey ? 'Generar otra clave' : 'Generar clave'} onClick={() => setAbierto('clave')}>
+              {hasKey ? 'Generar otra' : 'Generar'}
+            </button>
+          </dd>
         </div>
         <div>
           <dt>{deAdmin ? 'Eliminar equipo' : 'Quitar de tu cuenta'}</dt>
           <dd>{deAdmin ? 'Su dueño dejará de verlo y de controlarlo' : 'Dejarás de verlo y de controlarlo'}</dd>
-          <button type="button" className="enlace enlace--peligro" aria-label={deAdmin ? 'Eliminar equipo' : 'Quitar equipo de tu cuenta'} onClick={() => setAbierto('quitar')}>
-            {deAdmin ? 'Eliminar' : 'Quitar'}
-          </button>
+          <dd>
+            <button type="button" className="enlace enlace--peligro" aria-label={deAdmin ? 'Eliminar equipo' : 'Quitar equipo de tu cuenta'} onClick={() => setAbierto('quitar')}>
+              {deAdmin ? 'Eliminar' : 'Quitar'}
+            </button>
+          </dd>
         </div>
       </dl>
 
