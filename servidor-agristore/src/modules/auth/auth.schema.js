@@ -53,10 +53,16 @@ export const registerSchema = z.object({
     }),
 
     password: passwordRule,
+
+    // Fecha de la versión de los términos que se mostró y se aceptó
+    terminos: z
+        .string({ error: 'Acepta los términos y condiciones para crear tu cuenta' })
+        .regex(/^\d{4}-\d{2}-\d{2}$/, { message: 'La versión de los términos no es válida' }),
 });
 
-// Alta de usuarios desde el panel de administración: permite elegir el rol
-export const adminCreateUserSchema = registerSchema.extend({
+// Alta de usuarios desde el panel de administración: permite elegir el rol. Quien crea la cuenta
+// no puede aceptar los términos por otra persona
+export const adminCreateUserSchema = registerSchema.omit({ terminos: true }).extend({
     email: z.string({ error: 'El correo es requerido' }).trim().toLowerCase().email({ message: 'Correo inválido' }),
     role: z.enum(["admin", "cliente"]).default("cliente"),
 });

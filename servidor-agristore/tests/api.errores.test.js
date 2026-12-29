@@ -47,7 +47,7 @@ describe('formato de errores', () => {
         esErrorUniforme((await request('GET', '/misiones/abc')).body, 'INVALID_ID');
         esErrorUniforme((await request('GET', '/users', { token: ctx.clienteCookies })).body);
         const repetido = await request('POST', '/register', {
-            body: { email: ctx.cliente.email, password: 'Prueba@2026', realName: 'Ana', lastName: 'Ruiz', phoneNumber: '5512345678' },
+            body: { email: ctx.cliente.email, password: 'Prueba@2026', realName: 'Ana', lastName: 'Ruiz', phoneNumber: '5512345678', terminos: '2026-12-29' },
         });
         assert.equal(repetido.status, 409);
         esErrorUniforme(repetido.body, 'EMAIL_IN_USE');
@@ -55,7 +55,7 @@ describe('formato de errores', () => {
 
     it('un contenido inexistente responde 404 (no 401 ni 500)', async () => {
         const id = new mongoose.Types.ObjectId();
-        for (const ruta of ['/misiones', '/visiones', '/politicas', '/faqs', '/redes-sociales', '/ubicaciones']) {
+        for (const ruta of ['/misiones', '/visiones', '/politicas', '/faqs', '/redes-sociales', '/ubicaciones', '/datos-legales']) {
             const { status, body } = await request('GET', `${ruta}/${id}`);
             assert.equal(status, 404, ruta);
             esErrorUniforme(body, 'NOT_FOUND');

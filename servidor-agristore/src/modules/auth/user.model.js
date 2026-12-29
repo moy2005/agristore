@@ -48,7 +48,12 @@ const userSchema = new mongoose.Schema(
             enum: ["admin", "cliente"],
             default: "cliente", 
             required: true
-        }
+        },
+        // Qué versión de los términos aceptó al registrarse y cuándo. Vacío si la cuenta la creó un administrador
+        terminos: {
+            version: String,
+            fecha: Date,
+        },
     },
     {
         timestamps: true, 

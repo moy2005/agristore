@@ -17,7 +17,7 @@ before(async () => {
     ({ request, stop } = await startServer());
     ctx.email = testEmail('datos');
     const reg = await request('POST', '/register', {
-        body: { email: ctx.email, password: PASSWORD, realName: 'Luz', lastName: 'Mora', phoneNumber: '5512345678' },
+        body: { email: ctx.email, password: PASSWORD, realName: 'Luz', lastName: 'Mora', phoneNumber: '5512345678', terminos: '2026-12-29' },
     });
     ctx.registro = reg;
     assert.equal(reg.status, 201);

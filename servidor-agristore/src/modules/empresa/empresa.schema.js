@@ -43,6 +43,24 @@ export const preguntaSchema = z.object({
     orden,
 });
 
+const telefono = (vacio) =>
+    z
+        .string({ error: (issue) => (issue.input === undefined ? 'El teléfono es obligatorio' : 'El teléfono debe ser un texto') })
+        .trim()
+        .regex(vacio ? /^(\+?[\d\s()-]{10,20})?$/ : /^\+?[\d\s()-]{10,20}$/, { message: 'El teléfono no es válido' });
+
+export const datosLegalesSchema = z.object({
+    nombre: texto('El nombre', 160),
+    domicilio: texto('El domicilio', 300),
+    correo: z
+        .string({ error: 'El correo es obligatorio' })
+        .trim()
+        .toLowerCase()
+        .max(254, { message: 'El correo es demasiado largo' })
+        .email({ message: 'El correo no es válido' }),
+    telefono: telefono(false),
+});
+
 const grados = (campo, limite) =>
     z
         .number({ error: (issue) => (issue.input === undefined ? `${campo} es obligatoria` : `${campo} debe ser un número`) })
@@ -54,11 +72,7 @@ export const ubicacionSchema = z.object({
     direccion: texto('La dirección', 200, OBLIGATORIA),
     ciudad: texto('La ciudad', 160, OBLIGATORIA),
     horario: opcional('El horario', 300),
-    telefono: z
-        .string({ error: 'El teléfono debe ser un texto' })
-        .trim()
-        .regex(/^(\+?[\d\s()-]{10,20})?$/, { message: 'El teléfono no es válido' })
-        .optional(),
+    telefono: telefono(true).optional(),
     latitud: grados('La latitud', 90),
     longitud: grados('La longitud', 180),
     orden,

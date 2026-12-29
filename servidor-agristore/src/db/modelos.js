@@ -6,6 +6,7 @@ import '../modules/auth/password-reset.model.js';
 import '../modules/auth/sesion.model.js';
 import '../modules/catalogo/categoria.model.js';
 import '../modules/catalogo/producto.model.js';
+import '../modules/empresa/datos-legales.model.js';
 import '../modules/empresa/mision.model.js';
 import '../modules/empresa/politica.model.js';
 import '../modules/empresa/pregunta.model.js';

@@ -7,6 +7,7 @@ import bcrypt from 'bcryptjs';
 import User from './user.model.js';
 import PasswordReset from './password-reset.model.js';
 import Sesion from './sesion.model.js';
+import Product from '../catalogo/producto.model.js';
 import Dispositivo from '../iot/dispositivo.model.js';
 import { transporter } from '../../libs/mailer.js';
 import { CLIENT_URL } from '../../config/env.js';
@@ -37,7 +38,7 @@ const noEncontrado = (res) => res.status(404).json({ message: 'Usuario no encont
 
 // Registro público: siempre crea clientes y deja la sesión abierta
 export const register = async (req, res) => {
-    const { email, password, realName, lastName, phoneNumber } = req.body;
+    const { email, password, realName, lastName, phoneNumber, terminos } = req.body;
     if (await User.exists({ email })) return correoEnUso(res);
 
     const user = await User.create({
@@ -48,6 +49,7 @@ export const register = async (req, res) => {
         phoneNumber,
         role: 'cliente',
         isVerified: true,
+        terminos: { version: terminos, fecha: new Date() },
     });
     await iniciarSesion(req, res, user);
     res.status(201).json(datosDeUsuario(user));
@@ -189,7 +191,8 @@ export const updateUser = async (req, res) => {
     res.json(user);
 };
 
-// Sus pedidos se conservan y sus equipos quedan sin dueño: otra cuenta puede registrarlos
+// Sus pedidos se conservan, sus equipos quedan sin dueño (otra cuenta puede registrarlos) y sus
+// reseñas siguen, pero sin su nombre
 export const deleteUser = async (req, res) => {
     if (req.params.id === req.user.id) {
         return res.status(400).json({ message: 'No puedes eliminar tu propia cuenta de administrador', code: 'SELF_DELETE' });
@@ -200,6 +203,7 @@ export const deleteUser = async (req, res) => {
         Sesion.deleteMany({ user: user._id }),
         PasswordReset.deleteMany({ user: user._id }),
         Dispositivo.updateMany({ user: user._id }, { user: null }),
+        Product.updateMany({ 'reviews.user': user._id }, { $unset: { 'reviews.$[suya].userName': '' } }, { arrayFilters: [{ 'suya.user': user._id }] }),
     ]);
     res.sendStatus(204);
 };
