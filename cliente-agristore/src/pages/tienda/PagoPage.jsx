@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import AvisoDatos, { EnOtraPestana } from '../../components/legal/AvisoDatos.jsx';
 import Resumen from '../../components/tienda/Resumen.jsx';
 import CampoTexto from '../../components/ui/CampoTexto.jsx';
 import { useCrearPedido, useMisPedidos } from '../../consultas/pedidos';
@@ -10,6 +11,7 @@ import { useCart } from '../../context/CartContext';
 import { toast } from '../../lib/avisos';
 import { limpio } from '../../lib/correo';
 import { formatoPrecio, mensajeDeError } from '../../lib/formato';
+import { medir } from '../../lib/medicion';
 import Foto from '../../components/ui/Foto.jsx';
 import '../../estilos/pago.css';
 
@@ -128,6 +130,7 @@ function PagoPage() {
         direccion,
         totalVisto: total,
       });
+      medir('pedido');
       vaciar();
       navigate(`/cuenta/pedidos/${_id}`, { replace: true, state: { recibido: true, correoEnviado } });
     } catch (error) {
@@ -182,6 +185,10 @@ function PagoPage() {
           <Link to="/cart" className="enlace">
             Volver al carrito
           </Link>
+          <p>
+            Al confirmar aceptas los <EnOtraPestana a="/terminos">términos y condiciones</EnOtraPestana>.
+          </p>
+          <AvisoDatos de="pedido" />
         </Resumen>
       </form>
     </section>

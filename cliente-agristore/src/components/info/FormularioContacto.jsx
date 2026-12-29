@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useCaptcha } from '../../hooks/useCaptcha';
 import { CORREO, limpio } from '../../lib/correo';
 import { mensajeDeError } from '../../lib/formato';
+import AvisoDatos from '../legal/AvisoDatos.jsx';
 import Turnstile from '../seguridad/Turnstile';
 import CampoTexto from '../ui/CampoTexto.jsx';
 
@@ -115,7 +116,7 @@ function FormularioContacto() {
       <button type="submit" className="boton" disabled={estado !== 'listo'}>
         {TEXTO_BOTON[estado]}
       </button>
-      <p className="contacto__nota">Usamos tus datos solo para responderte.</p>
+      <AvisoDatos de="contacto" />
     </form>
   );
 }
