@@ -4,6 +4,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { compararConTienda, copiaParaCarrito, tope } from '../lib/carrito';
 import { calcularEnvio } from '../lib/formato';
+import { medir } from '../lib/medicion';
 
 const CLAVE = 'agristore.carrito';
 
@@ -61,6 +62,7 @@ export function CartProvider({ children, alActivar = false }) {
                     ? actuales.map((i) => (i._id === producto._id ? item : i))
                     : [...actuales, item];
             });
+            if (resultado > (existente?.quantity || 0)) medir('carrito');
             return resultado;
         },
         [items],

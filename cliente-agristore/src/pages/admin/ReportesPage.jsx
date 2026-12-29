@@ -6,6 +6,7 @@ import Clientes from '../../components/reportes/Clientes.jsx';
 import Inventario from '../../components/reportes/Inventario.jsx';
 import Productos from '../../components/reportes/Productos.jsx';
 import Ventas from '../../components/reportes/Ventas.jsx';
+import Visitas from '../../components/reportes/Visitas.jsx';
 import { useReporte } from '../../consultas/admin';
 import { useFiltros } from '../../hooks/useFiltros';
 import { analizar } from '../../lib/reportes/analisis';
@@ -14,7 +15,8 @@ import '../../estilos/reportes.css';
 
 const Exportar = lazy(() => import('../../components/reportes/Exportar.jsx'));
 
-const VISTAS = { productos: Productos, clientes: Clientes, inventario: Inventario };
+const VISTAS = { productos: Productos, clientes: Clientes, inventario: Inventario, visitas: Visitas };
+const SIN_VENTAS = [Inventario, Visitas]; // también dicen algo cuando no se ha vendido
 
 function ReportesPage() {
   const { leer, poner } = useFiltros();
@@ -56,13 +58,14 @@ function ReportesPage() {
             ['productos', 'Productos'],
             ['clientes', 'Clientes'],
             ['inventario', 'Inventario'],
+            ['visitas', 'Visitas'],
           ]}
         />
       </div>
       <Consultado consulta={consulta}>
         {(datos) => (
           <div className="reporte__vista" aria-busy={isPlaceholderData}>
-            {hayVentas || Vista === Inventario ? <Vista datos={datos} analisis={analisis} /> : <p className="consultado">No hay ventas {enPeriodo(datos.periodo.clave)}.</p>}
+            {hayVentas || SIN_VENTAS.includes(Vista) ? <Vista datos={datos} analisis={analisis} /> : <p className="consultado">No hay ventas {enPeriodo(datos.periodo.clave)}.</p>}
           </div>
         )}
       </Consultado>

@@ -28,6 +28,7 @@ Vite reenvía `/api` al servidor local.
 | Variable | Dónde | Para qué |
 |---|---|---|
 | `VITE_TURNSTILE_SITE_KEY` | Obligatoria en producción | Clave pública de Cloudflare Turnstile |
+| `VITE_CLOUDFLARE_ANALYTICS_TOKEN` | Netlify, opcional | Token público de Cloudflare Web Analytics. Solo se carga si la persona acepta la medición |
 | `API_ORIGIN` | Netlify | URL del servidor, sin `/api`. No entra en el bundle. El servidor debe estar en línea al compilar |
 | `SITE_URL` | Netlify, opcional | Dirección pública del sitio. Si falta, se usa la principal de Netlify |
 
@@ -42,4 +43,4 @@ Vite reenvía `/api` al servidor local.
 | `src/pages/` | Páginas públicas, de cliente, de administración y de estado |
 | `src/components/`, `src/hooks/`, `src/lib/` | Piezas compartidas |
 
-Colores, letras y componentes en `DESIGN.md`. Sesión y errores en `../docs/sesion-y-errores.md`. Buscadores y enlaces compartidos en `../docs/seo.md`.
+Colores, letras y componentes en `DESIGN.md`. Sesión y errores en `../docs/sesion-y-errores.md`. Buscadores y enlaces compartidos en `../docs/seo.md`. Textos legales, cookies y medición en `../docs/privacidad-y-cookies.md`.

@@ -1,0 +1,52 @@
+.aviso-datos {
+  margin-top: 14px;
+  color: var(--gris);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.aviso-datos summary {
+  width: fit-content;
+  padding-block: 11px;
+  color: var(--accion);
+  font-weight: 650;
+}
+
+.aviso-datos p + p {
+  margin-top: 8px;
+}
+
+.aviso-datos a {
+  color: var(--accion);
+  text-underline-offset: 4px;
+}
+
+/* Casilla con su texto: se marca tocando cualquiera de los dos */
+.casilla {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding-block: 10px;
+  font-size: 17px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.casilla input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--accion);
+  cursor: pointer;
+}
+
+.casilla a {
+  color: var(--accion);
+  font-weight: 650;
+  text-underline-offset: 4px;
+}
+
+.casilla ~ .error-campo {
+  margin-bottom: 12px;
+  font-size: 16px;
+}

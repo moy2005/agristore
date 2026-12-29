@@ -27,6 +27,7 @@ export const preguntas = Object.entries(temas)
     .flatMap(([tema, lista]) => lista.map(([pregunta, respuesta]) => ({ tema, pregunta, respuesta })))
     .map((p, i) => ({ ...p, orden: i + 1 }));
 
+// Términos, privacidad y cookies no van aquí: son páginas fijas del sitio, con su versión
 export const politicas = [
     {
         title: 'Envíos',
@@ -42,21 +43,5 @@ Cada pedido tiene un número propio. En Mis pedidos ves si está pagado, enviado
         resumen: 'Puedes cancelar tu pedido mientras no se haya enviado.',
         description:
             'La cancelación se hace desde Mis pedidos y es inmediata. Una vez enviado, el pedido ya no se puede cancelar desde tu cuenta: escríbenos desde Contacto.',
-    },
-    {
-        title: 'Privacidad',
-        resumen: 'Usamos tus datos para entregar tus pedidos, responderte y mostrarte tu invernadero.',
-        description: `## Qué guardamos
-- De tu cuenta: nombre, correo y teléfono. La contraseña se guarda cifrada y nadie puede leerla.
-- De tus pedidos: los productos y la dirección de entrega.
-- De tu invernadero: las lecturas de los sensores y el historial de movimientos.
-
-## Cuánto tiempo
-Los mensajes de contacto se borran después de un año y las lecturas de los sensores después de 90 días.`,
-    },
-    {
-        title: 'Cookies',
-        resumen: 'Solo usamos las necesarias para que puedas entrar a tu cuenta.',
-        description: 'Dos cookies mantienen tu sesión abierta hasta por 7 días. Tu carrito se guarda en tu propio navegador.',
     },
 ].map((p, i) => ({ ...p, orden: i + 1 }));

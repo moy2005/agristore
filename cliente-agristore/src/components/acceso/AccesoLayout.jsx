@@ -1,6 +1,7 @@
 import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
 import { CabezaDeRuta } from '../cabeza/Cabeza.jsx';
 import Logo from '../marca/Logo.jsx';
+import AvisoCookies from '../legal/AvisoCookies.jsx';
 import Avisos from '../ui/Avisos.jsx';
 import EscenaAcceso from './EscenaAcceso.jsx';
 import '../../estilos/acceso.css';
@@ -31,6 +32,7 @@ function AccesoLayout() {
       <main id="contenido" tabIndex={-1} key={pathname}>
         <Outlet />
       </main>
+      <AvisoCookies />
     </div>
   );
 }

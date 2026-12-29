@@ -31,6 +31,8 @@ erDiagram
 | `lecturas` | Lectura | **Time series**: una lectura por minuto como máximo, se borra sola a los 90 días |
 | `historialacciones` | HistorialAcciones | Comandos del panel (con usuario) y acciones reportadas por el dispositivo |
 | `misions`, `visions`, `politicas`, `faqs`, `ubicacions`, `redessociales` | módulo `empresa` | Textos de la tienda, con orden y `estado` (al público solo le llega lo activo). Las preguntas se agrupan por `tema`; las políticas llevan una versión corta (`resumen`); la ubicación guarda dirección, horario, teléfono y coordenadas |
+| `datoslegales` | DatosLegales | Persona o empresa responsable: nombre, domicilio, correo y teléfono. Se publican en las páginas legales |
+| `conteos` | Conteo | Cuántas veces al día se abre un producto, se agrega al carrito, se confirma un pedido o se crea una cuenta. Sin datos de quién fue |
 | `sesiones` | Sesion | Una por token de renovación: solo el hash, la familia (dispositivo), si ya se usó o se revocó, IP y navegador |
 
 ## Índices
@@ -44,6 +46,7 @@ erDiagram
 | `products` | `{ category, price }`, `price`, `createdAt`, `stock` | Filtros y orden del catálogo, y productos por agotarse |
 | `pedidos` | `numero` único, `{ user, createdAt }`, `{ estado, createdAt }`, `createdAt`, `items.product` | Mis pedidos, panel por estado y reportes por periodo |
 | `mensajes` | `createdAt` (orden) y TTL de 1 año | Bandeja de contacto |
+| `conteos` | `{ dia, evento }` único | Un solo renglón por día y evento |
 | `categories` | `name` único | Evitar duplicados |
 | `dispositivos` | `macAddress` único, `keyHash` único disperso | Registro y autenticación del ESP32 |
 | `estadodispositivos` | `macAddress` único | Último estado |
@@ -113,4 +116,5 @@ Atlas M0 no hace respaldos automáticos: conviene ejecutar `db:respaldo` contra 
 | Mensajes de contacto | 1 año (TTL) |
 | Pedidos | Indefinida (registro de ventas) |
 | Sesiones | 7 días sin renovarse (TTL) |
+| Conteos de visitas | Indefinida (no son datos personales) |
 | Resto | Indefinida |

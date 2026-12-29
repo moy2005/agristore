@@ -325,6 +325,8 @@
     .celda-fecha,
     .celda-recientes,
     .celda-alcanza,
+    .celda-veces,
+    [data-columna='Veces'],
     [data-columna='Ingresos'],
     [data-columna='Pedidos'],
     [data-columna='Artículos'],
@@ -375,6 +377,10 @@
   --columnas: 28px minmax(0, 1fr) minmax(0, 1.3fr) 130px 90px 150px;
 }
 
+.tabla--visitas {
+  --columnas: minmax(0, 1fr) minmax(0, 1.6fr) 120px;
+}
+
 .tabla--inventario {
   --columnas: 72px minmax(0, 1.3fr) 120px 170px minmax(0, 0.7fr) 190px;
 }
@@ -390,7 +396,8 @@
   border-radius: 14px;
 }
 
-:is(.tabla--mas-vendidos, .tabla--compradores) .celda-ingresos {
+:is(.tabla--mas-vendidos, .tabla--compradores) .celda-ingresos,
+.tabla--visitas .celda-veces {
   font: 700 23px/1.3 var(--titulos);
 }
 
@@ -604,6 +611,15 @@
 
   .tabla--meses .solo-ancho {
     display: none;
+  }
+
+  .tabla--visitas .fila {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 16px;
+  }
+
+  .tabla--visitas .barra {
+    grid-area: 2 / 1 / auto / -1;
   }
 
   :is(.tabla--mas-vendidos, .tabla--inventario) .fila {

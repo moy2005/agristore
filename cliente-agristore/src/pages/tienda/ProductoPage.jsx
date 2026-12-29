@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Cabeza from '../../components/cabeza/Cabeza.jsx';
 import DatosEstructurados from '../../components/cabeza/DatosEstructurados.jsx';
@@ -14,6 +14,7 @@ import { deMigas, deProducto } from '../../lib/datosEstructurados';
 import { idDeProducto, rutaDeCategoria, rutaDeProducto } from '../../lib/direcciones';
 import { COSTO_ENVIO, ENVIO_GRATIS_DESDE, formatoPrecio, mensajeDeError } from '../../lib/formato';
 import { fotoParaCompartir, LADO_COMPARTIR } from '../../lib/fotos';
+import { medir } from '../../lib/medicion';
 import { precioVigente, rebaja, terminaOferta } from '../../lib/precios';
 import Resenas from './Resenas.jsx';
 import Foto from '../../components/ui/Foto.jsx';
@@ -27,10 +28,16 @@ const existencia = (stock) => {
 };
 
 function Compra({ producto }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const { agregar, items } = useCart();
   const navigate = useNavigate();
   const [cantidad, setCantidad] = useState(1);
+
+  // Quien administra revisa sus productos: eso no es una visita
+  const cuenta = !loading && user?.role !== 'admin';
+  useEffect(() => {
+    if (cuenta) medir('producto');
+  }, [cuenta]);
 
   if (user?.role === 'admin') return null;
   if (producto.stock === 0) {

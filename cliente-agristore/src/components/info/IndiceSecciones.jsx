@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import '../../estilos/info.css';
 
 // Índice de una página larga: marca la sección que se está leyendo. Se monta cuando las
 // secciones ya existen, así un enlace como /politicas#privacidad llega a su lugar.

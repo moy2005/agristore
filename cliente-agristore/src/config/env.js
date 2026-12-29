@@ -16,9 +16,13 @@ if (import.meta.env.PROD && !import.meta.env.VITE_TURNSTILE_SITE_KEY) {
 }
 const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || TURNSTILE_TEST_SITE_KEY;
 
+// Cloudflare Web Analytics (opcional): sin él, la tienda no lo carga ni lo menciona. Es público:
+// va en la página de cualquier sitio que lo usa
+const CLOUDFLARE_ANALYTICS = import.meta.env.VITE_CLOUDFLARE_ANALYTICS_TOKEN || '';
+
 // Dirección pública del sitio, para enlaces completos (buscadores y vistas previas). Sale de SITE_URL
 // al compilar; si falta, se usa la que tiene abierta el navegador.
 const SITIO = import.meta.env.VITE_SITE_URL || (typeof window === 'undefined' ? '' : window.location.origin);
 
 // El navegador no se conecta al broker MQTT: los comandos IoT pasan por el API.
-export { API_URL, SITIO, TURNSTILE_SITE_KEY };
+export { API_URL, CLOUDFLARE_ANALYTICS, SITIO, TURNSTILE_SITE_KEY };

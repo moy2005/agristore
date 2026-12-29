@@ -134,16 +134,6 @@
   color: var(--gris);
 }
 
-.acceso__legal {
-  margin-top: 14px;
-  color: var(--gris);
-  font-size: 16px;
-}
-
-.acceso__legal a {
-  text-underline-offset: 4px;
-}
-
 .acceso__otro {
   margin-top: 22px;
   color: var(--gris);

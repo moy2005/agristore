@@ -129,3 +129,70 @@
     font-size: 17.5px;
   }
 }
+
+/* Términos, privacidad y cookies: más secciones y más cortas */
+.politicas--legal article + article {
+  margin-top: 0;
+  padding-top: 46px;
+  border-top: 0;
+}
+
+.politicas--legal .politicas__resumen {
+  margin: 0 0 44px;
+}
+
+.politicas--legal h2 {
+  margin-bottom: 10px;
+  font-size: 29px;
+}
+
+.politicas--legal article :is(a, button.enlace) {
+  color: var(--accion);
+  font-weight: 650;
+  text-underline-offset: 4px;
+}
+
+.politicas--legal article :is(ul, dl) {
+  margin-block: 12px;
+}
+
+.politicas--legal dl div {
+  display: grid;
+  grid-template-columns: 11em minmax(0, 1fr);
+  gap: 0 20px;
+  padding: 13px 0;
+  border-top: 1px solid var(--linea);
+}
+
+.politicas--legal dl div:last-child {
+  border-bottom: 1px solid var(--linea);
+}
+
+.politicas--legal dt {
+  font-weight: 650;
+}
+
+.politicas--legal .boton-contorno {
+  margin-top: 16px;
+}
+
+@media (max-width: 700px) {
+  .politicas--legal article + article {
+    padding-top: 36px;
+  }
+
+  .politicas--legal h2 {
+    font-size: 25px;
+  }
+
+  .politicas--legal dl div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Correo y teléfono: fáciles de tocar sin separar los renglones */
+.politicas--legal a:is([href^='mailto:'], [href^='tel:']) {
+  display: inline-block;
+  margin-block: -12px;
+  padding-block: 12px;
+}

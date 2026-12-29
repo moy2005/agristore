@@ -1,0 +1,107 @@
+.aviso-cookies {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 40;
+  width: min(384px, calc(100vw - 40px));
+  padding: 20px 22px 22px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 24px 50px -18px rgb(6 24 15 / 55%);
+  animation: aviso-cookies-entra 0.4s var(--salida);
+}
+
+/* Espera a que termine la entrada de la portada */
+html[data-entrada] .aviso-cookies {
+  display: none;
+}
+
+.aviso-cookies p {
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.aviso-cookies b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--bosque);
+  font: 700 23px/1.15 var(--titulos);
+}
+
+.aviso-cookies a {
+  color: var(--accion);
+  font-weight: 650;
+  text-underline-offset: 4px;
+}
+
+.aviso-cookies div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.aviso-cookies button {
+  padding-inline: 4px;
+}
+
+@keyframes aviso-cookies-entra {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+.configurar-cookies .dialogo__caja > div:not(.dialogo__acciones) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 24px;
+  align-items: center;
+  padding-block: 20px;
+}
+
+.configurar-cookies .dialogo__caja > div + div:not(.dialogo__acciones) {
+  border-top: 1px solid var(--linea);
+}
+
+.configurar-cookies h3 {
+  color: var(--bosque);
+  font-size: 21px;
+}
+
+.configurar-cookies div > p {
+  grid-column: 1;
+  color: var(--gris);
+  font-size: 17px;
+}
+
+.configurar-cookies div > :is(b, .interruptor) {
+  grid-area: 1 / 2 / span 2;
+}
+
+.configurar-cookies b {
+  color: var(--hierba);
+  font-size: 16px;
+}
+
+.configurar-cookies .dialogo__acciones {
+  margin-top: 12px;
+}
+
+@media (max-width: 700px) {
+  .aviso-cookies {
+    inset: auto 0 0;
+    width: auto;
+    padding: 18px 20px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0;
+  }
+
+  .aviso-cookies p {
+    font-size: 16.5px;
+  }
+
+  /* Lo último de la página se alcanza aunque no se haya respondido */
+  body:has(.aviso-cookies) {
+    padding-bottom: 230px;
+  }
+}

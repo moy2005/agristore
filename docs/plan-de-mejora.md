@@ -19,6 +19,7 @@
 | 7 Frontend | ✅ | Sesión en cookies httpOnly con renovación rotativa y revocación (sin `localStorage` ni `express-session`), errores `{ message, code }` en todo el API, React 19 y Vite 8, rutas `/cuenta/*` y `/admin/*` con carga diferida, páginas 404, de error y sin acceso, un solo cliente HTTP, contextos CRUD con una fábrica común, 9 dependencias menos, sin CDN y lint en cero. **Pasa a la fase 8:** TanStack Query, formularios con esquemas zod compartidos y carpetas por *feature* (cada página se rehace ahí, así no se reescribe dos veces); alta de usuarios desde el panel; quitar `react-toastify` y unificar los iconos con el sistema de diseño |
 | 8 Rediseño | ✅ | Identidad propia, 63 productos con foto, todas las páginas públicas, la cuenta, el panel del invernadero y la administración, en ocho partes (detalle más abajo). Guía en `cliente-agristore/DESIGN.md` |
 | 9 SEO técnico | ✅ | Las 84 páginas públicas se escriben como HTML al publicar, con título, descripción, dirección principal, vista previa y datos estructurados propios; `sitemap.xml`, `robots.txt`, estado 404 real y direcciones legibles para categorías y productos. Se comprueba con `npm run revisar-seo`. Detalle en `docs/seo.md` |
+| 10 Legal, cookies y analítica | ✅ | Términos, aviso de privacidad (integral y simplificado) y política de cookies como páginas fijas con versión; aceptación al registrarse, guardada con versión y fecha; aviso de cookies con tres respuestas de igual peso y nada medido hasta aceptar; contador propio de productos, carrito, pedidos y cuentas en Reportes > Visitas, y Cloudflare Web Analytics opcional. Sin GA4: el contador propio cubre los eventos sin cookies de terceros. Detalle en `docs/privacidad-y-cookies.md`. **Antes de publicar:** llenar Contenido > Datos legales |
 
 ### Rendimiento: se revisa en cada fase
 
@@ -26,7 +27,7 @@ La velocidad no se deja para el final. Cada fase que toca el cliente mide antes 
 
 | Qué | Límite | Hoy |
 |---|---|---|
-| JavaScript inicial (gzip) | 160 kB; meta de la fase 8: 120 kB | 126 kB |
+| JavaScript inicial (gzip) | 160 kB; meta de la fase 8: 120 kB | 127 kB |
 | Primer contenido del catálogo en celular con red lenta (1.6 Mb/s) | 1.8 s | 0.8 s (antes, 2.6 s: había que esperar a la aplicación y al servidor) |
 | Fotos del catálogo en celular | Solo el tamaño que se ve | 12 productos: de 51 a 113 kB según la pantalla (antes, 169 kB siempre) |
 | Respuesta al pulsar un botón | Inmediata: el botón dice qué está haciendo | Acceso, registro, recuperación y contacto |
@@ -40,6 +41,7 @@ Notas técnicas:
 - Turnstile usa claves de prueba en desarrollo (`.env.development.local` en el cliente y `TURNSTILE_SECRET_KEY` en el servidor). En Vercel va la clave real; el servidor rechaza las de prueba en producción.
 - Al publicar en Netlify (fase 12) hay que definir `API_ORIGIN` con la URL del servidor: el build genera `dist/_redirects` con el reenvío de `/api/*`. Sin esa variable el sitio carga, pero no llega al API. Desde la fase 9 el servidor también debe estar en línea al compilar: primero se publica Vercel y después Netlify.
 - La CSP de la fase 12 debe permitir, por su hash, el guion escrito en el `<head>` del inicio (`src/pages/inicio/entradaPrevia.js`).
+- La CSP de la fase 12 debe permitir Cloudflare Web Analytics: `https://static.cloudflareinsights.com` en `script-src` y `https://cloudflareinsights.com` en `connect-src`.
 - Un producto nuevo entra en el mapa del sitio en la siguiente publicación. En la fase 12 se programa una diaria (Build hook de Netlify).
 
 ## 0. Diagnóstico (lo que se encontró)

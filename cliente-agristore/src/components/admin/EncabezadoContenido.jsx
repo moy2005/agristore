@@ -8,6 +8,7 @@ const PARTES = [
   ['/admin/contenido/politicas', 'Políticas'],
   ['/admin/contenido/ubicacion', 'Ubicación'],
   ['/admin/contenido/redes', 'Redes'],
+  ['/admin/contenido/legales', 'Datos legales'],
 ];
 
 // Título y partes del contenido. `children` es el botón de la que se está viendo

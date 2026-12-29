@@ -88,6 +88,34 @@
   grid-row: 1 / span 2;
 }
 
+.datos-legales {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 32px 64px;
+  align-items: start;
+}
+
+.datos-legales h2 {
+  margin-bottom: 10px;
+  color: var(--bosque);
+  font-size: 27px;
+}
+
+.datos-legales ul {
+  margin-top: 12px;
+  padding-left: 1.15em;
+}
+
+.datos-legales li {
+  margin-top: 6px;
+}
+
+.datos-legales a {
+  color: var(--accion);
+  font-weight: 650;
+  text-underline-offset: 4px;
+}
+
 @media (max-width: 1200px) {
   .editor--mitades {
     display: block;
@@ -120,6 +148,10 @@
 
   .lugar {
     display: block;
+  }
+
+  .datos-legales {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .lugar__mapa {
