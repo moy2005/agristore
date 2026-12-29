@@ -21,6 +21,7 @@ Vite reenvía `/api` al servidor local.
 | `npm run build` | Compila en `dist/`, escribe las páginas públicas como HTML y genera mapa del sitio, `robots.txt` y `_redirects` |
 | `npm run preview` | Sirve `dist/` con las mismas reglas que Netlify |
 | `npm run revisar-seo -- <dirección>` | Revisa el sitio como un buscador, sin JavaScript |
+| `npm run revisar-velocidad -- <dirección>` | Mide velocidad y accesibilidad con Lighthouse; falla si una página baja del mínimo |
 | `npm run lint` | Revisa el código |
 
 ## Variables
@@ -43,4 +44,4 @@ Vite reenvía `/api` al servidor local.
 | `src/pages/` | Páginas públicas, de cliente, de administración y de estado |
 | `src/components/`, `src/hooks/`, `src/lib/` | Piezas compartidas |
 
-Colores, letras y componentes en `DESIGN.md`. Sesión y errores en `../docs/sesion-y-errores.md`. Buscadores y enlaces compartidos en `../docs/seo.md`. Textos legales, cookies y medición en `../docs/privacidad-y-cookies.md`.
+Colores, letras y componentes en `DESIGN.md`. Sesión y errores en `../docs/sesion-y-errores.md`. Buscadores y enlaces compartidos en `../docs/seo.md`. Textos legales, cookies y medición en `../docs/privacidad-y-cookies.md`. Velocidad, accesibilidad y revisión automática en `../docs/rendimiento-y-accesibilidad.md`.

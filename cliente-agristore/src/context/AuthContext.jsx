@@ -12,6 +12,21 @@ import {
     updateUserRequest,
 } from '../api/auth.js';
 
+// El servidor deja `sesion=1` junto a las cookies protegidas: sin ella no hay nada que preguntar
+const haySesion = () => /(^|; )sesion=1/.test(document.cookie);
+
+// Con mala señal o el servidor ocupado no se sabe si hay sesión: se insiste antes de pedir que entre de nuevo
+const REINTENTOS_MS = [1000, 3000];
+const preguntarQuienEs = async (intento = 0) => {
+    try {
+        return (await verifyTokenRequest()).data;
+    } catch (error) {
+        if (error.response?.status === 401 || intento === REINTENTOS_MS.length) throw error;
+        await new Promise((listo) => setTimeout(listo, REINTENTOS_MS[intento]));
+        return preguntarQuienEs(intento + 1);
+    }
+};
+
 export const AuthContext = createContext(null);
 
 export const useAuth = () => {
@@ -28,9 +43,14 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
 
     const verifyToken = useCallback(async () => {
+        if (!haySesion()) {
+            setUser(null);
+            setLoading(false);
+            return;
+        }
         try {
-            const res = await verifyTokenRequest();
-            setUser(res.data?.id ? res.data : null);
+            const quien = await preguntarQuienEs();
+            setUser(quien?.id ? quien : null);
         } catch {
             setUser(null);
         } finally {

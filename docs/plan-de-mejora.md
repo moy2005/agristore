@@ -20,6 +20,7 @@
 | 8 Rediseño | ✅ | Identidad propia, 63 productos con foto, todas las páginas públicas, la cuenta, el panel del invernadero y la administración, en ocho partes (detalle más abajo). Guía en `cliente-agristore/DESIGN.md` |
 | 9 SEO técnico | ✅ | Las 84 páginas públicas se escriben como HTML al publicar, con título, descripción, dirección principal, vista previa y datos estructurados propios; `sitemap.xml`, `robots.txt`, estado 404 real y direcciones legibles para categorías y productos. Se comprueba con `npm run revisar-seo`. Detalle en `docs/seo.md` |
 | 10 Legal, cookies y analítica | ✅ | Términos, aviso de privacidad (integral y simplificado) y política de cookies como páginas fijas con versión; aceptación al registrarse, guardada con versión y fecha; aviso de cookies con tres respuestas de igual peso y nada medido hasta aceptar; contador propio de productos, carrito, pedidos y cuentas en Reportes > Visitas, y Cloudflare Web Analytics opcional. Sin GA4: el contador propio cubre los eventos sin cookies de terceros. Detalle en `docs/privacidad-y-cookies.md`. **Antes de publicar:** llenar Contenido > Datos legales |
+| 11 Rendimiento, accesibilidad y móvil | ✅ | Inicio pasó de 70 a más de 95 en Lighthouse para celular: el invernadero se dibuja en otro hilo y solo cerca de la pantalla, y la escena se prepara sin bloquear. Caché de un año para `assets/`, sin contacto con terceros fuera de los formularios y sin preguntas al servidor de quien no ha entrado. 57 páginas sin hallazgos en axe (WCAG 2.2 AA), foco siempre visible y controles de 44 px o más en celular. Revisión automática en GitHub con pruebas, buscadores y mínimos de Lighthouse. Detalle en `docs/rendimiento-y-accesibilidad.md` |
 
 ### Rendimiento: se revisa en cada fase
 
@@ -32,8 +33,10 @@ La velocidad no se deja para el final. Cada fase que toca el cliente mide antes 
 | Fotos del catálogo en celular | Solo el tamaño que se ve | 12 productos: de 51 a 113 kB según la pantalla (antes, 169 kB siempre) |
 | Respuesta al pulsar un botón | Inmediata: el botón dice qué está haciendo | Acceso, registro, recuperación y contacto |
 | Datos por página | Solo lo que se muestra | Portada y menú corregidos |
+| Lighthouse en celular: rendimiento | 90, revisado en cada cambio | De 96 a 100 en las seis páginas medidas (antes, Inicio 70) |
+| Lighthouse: accesibilidad, buenas prácticas y buscadores | 95, 95 y 100 | 100, 100 y 100 |
 
-Hecho: carga diferida por página, sin CDN, verificación de Cloudflare por adelantado y menú sin descargar el catálogo. **Pasa a la fase 8**, junto con el rediseño: fuentes en woff2 (hoy hay 11 declaradas y varias sin uso), imágenes en WebP/AVIF con tamaño fijo, iconos de la portada que apuntan a `/images/*.svg` inexistentes y caché de peticiones con TanStack Query. **Queda en la fase 11:** Lighthouse en CI, caché de `assets/*` y revisión final en móvil.
+Hecho: carga diferida por página, sin CDN, verificación de Cloudflare por adelantado y menú sin descargar el catálogo. **Pasa a la fase 8**, junto con el rediseño: fuentes en woff2 (hoy hay 11 declaradas y varias sin uso), imágenes en WebP/AVIF con tamaño fijo, iconos de la portada que apuntan a `/images/*.svg` inexistentes y caché de peticiones con TanStack Query. Lighthouse en CI, la caché de `assets/*` y la revisión final en móvil se hicieron en la fase 11.
 
 Notas técnicas:
 - Cuando se agregue la CSP del cliente en Netlify (fase 12), debe permitir `https://challenges.cloudflare.com` en `script-src` y `frame-src`, o el widget de Turnstile no carga.

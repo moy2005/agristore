@@ -15,8 +15,11 @@ Así las cookies de sesión son de primera parte y los navegadores no las bloque
 |---|---|---|---|
 | `access` | JWT firmado con `TOKEN_SECRET` (id y rol) | 15 minutos | `/api` |
 | `refresh` | Valor aleatorio; en la base solo se guarda su hash SHA-256 | 7 días | `/api/session` |
+| `sesion` | Solo un `1`: avisa que hay una sesión | 7 días | Todo el sitio |
 
-Las dos son `HttpOnly`, `SameSite=Lax` y, en producción, `Secure`. JavaScript no puede leerlas y ninguna respuesta incluye el token en el cuerpo.
+Todas son `SameSite=Lax` y, en producción, `Secure`. `access` y `refresh` son `HttpOnly`: JavaScript no puede leerlas y ninguna respuesta incluye el token en el cuerpo.
+
+`sesion` sí se puede leer, para que la tienda no pregunte por la sesión de quien no ha entrado. No da acceso a nada: sin `access` o `refresh` el servidor responde 401. Si al comprobar la sesión falla la red o el servidor, el cliente insiste dos veces antes de pedir que se entre de nuevo.
 
 ## Ciclo de vida
 
@@ -25,7 +28,7 @@ sequenceDiagram
     participant N as Navegador
     participant A as API
     N->>A: POST /login
-    A-->>N: cookies access y refresh
+    A-->>N: cookies access, refresh y sesion
     N->>A: GET /orders/mine (access vencido)
     A-->>N: 401 TOKEN_EXPIRED
     N->>A: POST /session/refresh

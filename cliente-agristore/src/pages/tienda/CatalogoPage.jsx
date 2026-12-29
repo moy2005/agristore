@@ -149,7 +149,7 @@ function CatalogoPage() {
         ) : (
           <div className="catalogo__rejilla" aria-busy={!productos || isPlaceholderData}>
             {productos
-              ? productos.map((p) => <TarjetaProducto key={p._id} producto={p} nivel="h2" />)
+              ? productos.map((p, i) => <TarjetaProducto key={p._id} producto={p} lugar={i} nivel="h2" />)
               : Array.from({ length: POR_PAGINA }, (_, i) => <div key={i} className="tarjeta-hueco" />)}
           </div>
         )}

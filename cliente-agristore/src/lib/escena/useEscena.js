@@ -40,14 +40,16 @@ export function useEscena(raiz, clave, escena) {
     };
     const ajustar = () => {
       const [W, H] = [marco.clientWidth, marco.clientHeight];
-      if (!proporcion || !W || !H) return;
+      if (!W || !H) return;
       const D = Math.min(window.devicePixelRatio || 1, densidadMaxima()) * calidad;
       lienzo.medida(W, H, D);
+      if (!proporcion) return;
       lienzo.uniformes({ R: [W, H], D, ...actual.current.uniformes(W, H, proporcion) });
       pintar(INICIO);
     };
     const vigia = new ResizeObserver(ajustar);
     vigia.observe(marco);
+    ajustar();
 
     Promise.all(texturas.map(([nombre, src, premultiplicada], i) => lienzo.textura(i, nombre, src, premultiplicada)))
       .then(([a]) => {

@@ -2,6 +2,9 @@
 // - access: JWT de 15 minutos que lee authRequired.
 // - refresh: valor aleatorio de 7 días (en la base solo su hash), solo se envía a /api/session.
 // El navegador nunca puede leer ninguna de las dos desde JavaScript.
+//
+// Una tercera, `sesion=1`, sí se puede leer y no da acceso a nada: le dice a la tienda que vale la pena
+// preguntar quién es. Sin ella, quien solo mira no hace dos peticiones que siempre responden 401.
 
 import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
@@ -26,6 +29,8 @@ const opciones = (path, maxAge) => ({
 });
 const ACCESS_COOKIE = ['access', '/api'];
 const REFRESH_COOKIE = ['refresh', '/api/session'];
+const AVISO_COOKIE = ['sesion', '/'];
+const REFRESH_MS = REFRESH_DIAS * 24 * 60 * 60 * 1000;
 
 // sid (la familia) identifica la sesión: la cookie refresh no llega a las demás rutas del API
 export const firmarAcceso = (user, sid) =>
@@ -41,18 +46,20 @@ export const iniciarSesion = async (req, res, user, familia = crypto.randomUUID(
         user: user._id,
         tokenHash: sha256(token),
         familia,
-        expiresAt: new Date(Date.now() + REFRESH_DIAS * 24 * 60 * 60 * 1000),
+        expiresAt: new Date(Date.now() + REFRESH_MS),
         userAgent: req.get('user-agent')?.slice(0, 200),
         ip: req.ip,
     });
     ponerAcceso(res, user, familia);
-    res.cookie(REFRESH_COOKIE[0], token, opciones(REFRESH_COOKIE[1], REFRESH_DIAS * 24 * 60 * 60 * 1000));
+    res.cookie(REFRESH_COOKIE[0], token, opciones(REFRESH_COOKIE[1], REFRESH_MS));
+    res.cookie(AVISO_COOKIE[0], '1', { ...opciones(AVISO_COOKIE[1], REFRESH_MS), httpOnly: false });
 };
 
 export const borrarCookies = (res) => {
     for (const [nombre, path] of [ACCESS_COOKIE, REFRESH_COOKIE]) {
         res.clearCookie(nombre, { httpOnly: true, secure: NODE_ENV === 'production', sameSite: 'lax', path });
     }
+    res.clearCookie(AVISO_COOKIE[0], { secure: NODE_ENV === 'production', sameSite: 'lax', path: AVISO_COOKIE[1] });
 };
 
 class SesionError extends Error {

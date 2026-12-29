@@ -37,12 +37,13 @@ export function montarPortada(raiz, { conEntrada }) {
   let detener = () => {};
 
   const ajustar = () => {
-    if (!listo) return;
+    if (!lienzo) return;
     const [ancho, alto] = [marco.clientWidth, marco.clientHeight];
     const densidad = Math.min(window.devicePixelRatio || 1, vertical ? 2 : 1.5) * calidad;
+    lienzo.medida(ancho, alto, densidad);
+    if (!listo) return;
     const p = planta();
     const escala = Math.max(ancho / listo.ancho, alto / listo.alto);
-    lienzo.medida(ancho, alto, densidad);
     lienzo.uniformes({
       R: [ancho, alto],
       D: densidad,
@@ -62,6 +63,7 @@ export function montarPortada(raiz, { conEntrada }) {
   const preparar = async () => {
     lienzo = crearLienzo(marco, FRAGMENTO);
     if (!lienzo) return;
+    ajustar();
     lienzo.canvas.addEventListener('webglcontextlost', () => !desmontada && quitarLienzo());
     try {
       await Promise.all([fondo.decode(), foto.decode()]);
@@ -133,8 +135,8 @@ export function montarPortada(raiz, { conEntrada }) {
       const paso = reloj - anterior;
       anterior = reloj;
       if (prisa && enCurso) ajuste += paso * 5;
-      // Las hojas no se transforman hasta que la escena está descargada
-      if (enCurso && !listo && reloj + ajuste > SALE && espera < ESPERA_MAXIMA) {
+      // Las hojas no se transforman hasta que la escena está lista, si es que la habrá
+      if (enCurso && lienzo && !listo && reloj + ajuste > SALE && espera < ESPERA_MAXIMA) {
         espera += paso;
         ajuste = SALE - reloj;
       }
