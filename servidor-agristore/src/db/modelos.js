@@ -19,6 +19,7 @@ import '../modules/iot/historial-accion.model.js';
 import '../modules/iot/lectura.model.js';
 import '../modules/pedidos/pedido.model.js';
 import '../modules/contacto/mensaje.model.js';
+import '../modules/medicion/conteo.model.js';
 
 import mongoose from 'mongoose';
 

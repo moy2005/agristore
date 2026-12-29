@@ -2,6 +2,7 @@ import User from '../auth/user.model.js';
 import Category from '../catalogo/categoria.model.js';
 import Product, { POCAS_EXISTENCIAS } from '../catalogo/producto.model.js';
 import Mensaje from '../contacto/mensaje.model.js';
+import Conteo, { EVENTOS } from '../medicion/conteo.model.js';
 import Pedido from '../pedidos/pedido.model.js';
 import { anioDe, mesesComparables, periodoDe, ZONA } from './periodos.js';
 
@@ -154,6 +155,13 @@ const comprasPorCliente = async (periodo) => {
     };
 };
 
+// Lo que hicieron quienes aceptaron la medición: { producto: 120, carrito: 30, … }
+const conteosDe = async ({ dias: [desde, hasta] }) => {
+    const filas = await Conteo.aggregate([{ $match: { dia: { $gte: desde, $lte: hasta } } }, { $group: { _id: '$evento', veces: { $sum: '$veces' } } }]);
+    const veces = new Map(filas.map((f) => [f._id, f.veces]));
+    return Object.fromEntries(EVENTOS.map((e) => [e, veces.get(e) ?? 0]));
+};
+
 const SIN_CATEGORIA = 'Fuera del catálogo';
 
 // Junta las ventas con el catálogo de hoy: también salen los que no vendieron y los que ya se borraron
@@ -196,14 +204,14 @@ const cruzarCatalogo = (filas, recientes, productos, categorias, meses) => {
     };
 };
 
-// Reporte completo de un periodo. Con esto se arman las cuatro pestañas, el PDF y el Excel.
+// Reporte completo de un periodo. Con esto se arman las cinco pestañas, el PDF y el Excel.
 // Las existencias y el ritmo de venta son siempre los de hoy.
 export const reporte = async (req, res) => {
     const ahora = new Date();
     const periodo = periodoDe(req.validatedQuery.periodo, ahora);
     const haceTiempo = { desde: new Date(ahora.getTime() - DIAS_DE_RITMO * 86_400_000), hasta: ahora };
 
-    const [meses, porProducto, horario, estados, clientes, recientes, productos, categorias, primero] = await Promise.all([
+    const [meses, porProducto, horario, estados, clientes, recientes, productos, categorias, primero, visitas] = await Promise.all([
         ventasPorMes(periodo),
         ventasPorProducto(periodo),
         cuandoCompran(periodo),
@@ -213,6 +221,7 @@ export const reporte = async (req, res) => {
         Product.find().select('name price stock images category').lean(),
         Category.find().select('name').lean(),
         Pedido.findOne().sort({ createdAt: 1 }).select('createdAt').lean(),
+        conteosDe(periodo),
     ]);
 
     const ingresos = redondear(sumar(meses, 'ingresos'));
@@ -235,6 +244,7 @@ export const reporte = async (req, res) => {
         horario,
         estados: Object.fromEntries(estados.map((e) => [e._id, e.pedidos])),
         clientes: clientes.lista,
+        visitas,
         ...cruzarCatalogo(porProducto, recientes, productos, categorias, periodo.meses),
         pocas: POCAS_EXISTENCIAS,
         diasDeRitmo: DIAS_DE_RITMO,

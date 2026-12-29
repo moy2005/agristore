@@ -15,7 +15,7 @@ export const anioDe = (fecha) => partesDe(fecha).anio;
 // 2026-12
 const claveDe = (anio, mes) => new Date(Date.UTC(anio, mes, 1)).toISOString().slice(0, 7);
 // 2026-12-23
-const diaDe = (fecha) => new Date(fecha.getTime() - DESFASE_H * 3_600_000).toISOString().slice(0, 10);
+export const diaDe = (fecha) => new Date(fecha.getTime() - DESFASE_H * 3_600_000).toISOString().slice(0, 10);
 
 const mesesDesde = (anio, mes, cuantos) => Array.from({ length: cuantos }, (_, i) => claveDe(anio, mes + i));
 
