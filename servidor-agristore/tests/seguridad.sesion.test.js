@@ -50,6 +50,10 @@ describe('inicio de sesión', () => {
         // El refresh solo viaja a las rutas de sesión
         assert.match(refresh, /Path=\/api\/session/);
         assert.match(refresh, /Max-Age=604800/);
+        // La única legible desde la página dura lo mismo y no dice de quién es la sesión
+        const legibles = setCookie.filter((c) => !/HttpOnly/i.test(c));
+        assert.equal(legibles.length, 1);
+        assert.match(legibles[0], /^sesion=1; Max-Age=604800; Path=\/;/);
     });
 
     it('el mismo mensaje para correo inexistente y contraseña incorrecta', async () => {
@@ -150,6 +154,7 @@ describe('renovación', () => {
         const res = await request('POST', '/session/refresh', { token: 'refresh=inventado' });
         assert.equal(res.status, 401);
         assert.ok(res.headers.getSetCookie().some((c) => /^refresh=;/.test(c)));
+        assert.ok(res.headers.getSetCookie().some((c) => /^sesion=;/.test(c)));
     });
 
     it('si la cuenta se elimina, la sesión ya no se renueva', async () => {
@@ -171,6 +176,7 @@ describe('cierre y revocación', () => {
         const borradas = res.headers.getSetCookie();
         assert.ok(borradas.some((c) => /^access=;/.test(c)));
         assert.ok(borradas.some((c) => /^refresh=;/.test(c)));
+        assert.ok(borradas.some((c) => /^sesion=;/.test(c)));
         assert.equal((await renovar(cookies)).status, 401);
     });
 

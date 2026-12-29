@@ -33,6 +33,10 @@ const SECCIONES = [
           <dd>Cookie que renueva tu sesión para que no tengas que entrar cada vez. Dura {DIAS_SESION} días.</dd>
         </div>
         <div>
+          <dt>sesion</dt>
+          <dd>Cookie que solo indica que hay una sesión abierta, sin decir de quién. Dura {DIAS_SESION} días.</dd>
+        </div>
+        <div>
           <dt>Tu carrito</dt>
           <dd>Se guarda en este navegador hasta que lo vacíes o compres.</dd>
         </div>
