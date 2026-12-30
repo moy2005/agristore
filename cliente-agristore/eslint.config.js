@@ -40,5 +40,7 @@ export default [
       ],
     },
   },
-  { files: ['vite.config.js', 'publicar/*'], languageOptions: { globals: globals.node } },
+  { files: ['vite.config.js', 'publicar/*', 'pruebas/*'], languageOptions: { globals: globals.node } },
+  // Corren en Netlify: su consola es el registro del sitio
+  { files: ['netlify/**'], languageOptions: { globals: { ...globals.node, Netlify: 'readonly' } }, rules: { 'no-console': 'off' } },
 ]

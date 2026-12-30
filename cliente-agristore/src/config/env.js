@@ -5,7 +5,7 @@
 // import.meta.env completo, Vite incluiría en el bundle TODAS las VITE_ del .env, se usen o no.
 
 // Por defecto el API está en el mismo origen (/api): Vite lo reenvía en desarrollo y
-// Netlify en producción (dist/_redirects). Así las cookies de sesión son de primera parte.
+// Netlify en producción (netlify/edge-functions/api.js). Así las cookies de sesión son de primera parte.
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 // Clave pública del widget de Cloudflare Turnstile. En desarrollo, si falta, se usa la clave

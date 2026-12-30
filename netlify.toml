@@ -1,0 +1,10 @@
+# Publicación de la tienda en Netlify. Los pasos y las variables están en docs/despliegue.md.
+# Las reglas de direcciones (_redirects) y las cabeceras (_headers) las escribe el build.
+
+[build]
+  base = "cliente-agristore"
+  publish = "dist"
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "22"

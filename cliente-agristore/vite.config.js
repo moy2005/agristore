@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => {
   return {
     ...compartido,
     // API_ORIGIN y SITE_URL no empiezan por VITE_: se configuran en Netlify
-    plugins: [...compartido.plugins, publicar({ sitio, apiOrigin: sinDiagonal(env.API_ORIGIN), compartido })],
+    plugins: [...compartido.plugins, publicar({ sitio, apiOrigin: sinDiagonal(env.API_ORIGIN), conMedicion: Boolean(env.VITE_CLOUDFLARE_ANALYTICS_TOKEN), compartido })],
     server: {
       // Compila la aplicación al arrancar para que la primera visita no espere
       warmup: { clientFiles: ['./src/main.jsx', './src/components/*.jsx', './src/pages/**/*.jsx'] },
