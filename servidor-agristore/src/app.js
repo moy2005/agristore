@@ -12,6 +12,7 @@ import helmet from "helmet";
 import { connectDB, ensureDB } from "./db/connection.js";
 import { notFound, errorHandler } from "./middlewares/error.middleware.js";
 import { normalizarErrores } from "./middlewares/formato-error.middleware.js";
+import { ipReal } from "./middlewares/ip-real.middleware.js";
 import { apiLimiter } from "./middlewares/rate-limit.middleware.js";
 import { blockMongoOperators } from "./middlewares/sanitize.middleware.js";
 import saludRoutes from "./modules/salud/salud.routes.js";
@@ -40,9 +41,10 @@ import actuatorRoutes from "./modules/iot/actuadores.routes.js";
 
 const app = express();
 
-// Vercel y el proxy de Netlify están delante del servidor: se confía en el primer proxy
-// para obtener la IP real del cliente (necesaria para limitar intentos por IP).
+// Vercel está delante del servidor: se confía en él para saber la IP de quien se conecta. Lo que
+// llega desde la tienda pasa antes por Netlify, que manda aparte la IP de quien visita.
 app.set("trust proxy", 1);
+app.use(ipReal);
 
 // Cabeceras de seguridad (oculta X-Powered-By, nosniff, HSTS, CSP restrictiva para JSON, etc.)
 app.use(helmet());
