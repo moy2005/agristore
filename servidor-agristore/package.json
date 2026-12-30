@@ -15,7 +15,11 @@
     "db:migrar": "node scripts/migrar.js",
     "db:respaldo": "node scripts/respaldo.js",
     "db:restaurar": "node scripts/restaurar.js",
-    "seed": "node scripts/seed.js"
+    "seed": "node scripts/seed.js",
+    "produccion:variables": "node scripts/variables-de-produccion.js",
+    "produccion:admin": "node --env-file=.env.produccion scripts/crear-admin.js",
+    "produccion:preparar": "node --env-file=.env.produccion scripts/preparar-produccion.js",
+    "produccion:respaldo": "node --env-file=.env.produccion scripts/respaldo.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
