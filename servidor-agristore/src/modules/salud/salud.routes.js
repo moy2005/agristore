@@ -23,6 +23,8 @@ router.get('/health', async (req, res) => {
         db,
         // idle: la instancia aún no ha enviado comandos (la conexión se abre al primer uso)
         mqtt: { idle: 'en espera', connected: 'conectado', connecting: 'conectando' }[mqttStatus()],
+        // tienda: llegó por Netlify con la clave correcta, así que se conoce la dirección de quien visita
+        via: req.porLaTienda ? 'tienda' : 'directo',
         uptime: Math.round(process.uptime()),
         timestamp: new Date().toISOString(),
     });

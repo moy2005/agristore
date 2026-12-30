@@ -4,8 +4,9 @@
 //    con su título, su contenido y sus datos. Así los buscadores y las vistas previas de los enlaces
 //    la leen sin ejecutar nada, y quien visita ve el contenido antes de que cargue la aplicación.
 // 2. Escribe sitemap.xml y robots.txt.
-// 3. Escribe _redirects para Netlify: /api va al servidor y las páginas sin HTML propio reciben la
-//    aplicación. Lo que no es una ruta recibe 404.html con estado 404.
+// 3. Escribe _redirects para Netlify: las páginas sin HTML propio reciben la aplicación y lo que no es
+//    una ruta recibe 404.html con estado 404. De /api se encarga netlify/edge-functions/api.js.
+// 4. Agrega las cabeceras de seguridad a _headers y guarda la huella del catálogo en catalogo.txt.
 //
 // Los productos salen del API. Si API_ORIGIN está definido y no responde, la publicación falla: es
 // mejor conservar la versión anterior que publicar una tienda vacía.
@@ -14,6 +15,8 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
+import { cabecerasDeSeguridad, comoReglas } from './cabeceras.js';
+import { huellaDelCatalogo } from './huella.js';
 import { vistaPrevia } from './vistaPrevia.js';
 
 const POR_LISTADO = 100; // tope del API
@@ -81,7 +84,7 @@ function recursosDe(manifiesto, archivos) {
   return { css, js };
 }
 
-async function escribirSitio({ config, sitio, apiOrigin, compartido, temporal }) {
+async function escribirSitio({ config, sitio, apiOrigin, conMedicion, compartido, temporal }) {
   const avisar = (texto) => config.logger.warn(`\n${texto}`);
   const destino = path.resolve(config.root, config.build.outDir);
   const escribir = async (nombre, texto) => {
@@ -158,6 +161,7 @@ async function escribirSitio({ config, sitio, apiOrigin, compartido, temporal })
         );
         await escribir(ruta === '/' ? 'index.html' : `${ruta.slice(1)}.html`, pagina);
       }
+      await escribir('catalogo.txt', await huellaDelCatalogo(fetch));
     } finally {
       desconectar();
     }
@@ -179,7 +183,10 @@ async function escribirSitio({ config, sitio, apiOrigin, compartido, temporal })
   const reglas = rutas
     .filter((r) => !r.ruta.includes('*') && r.ruta !== '/')
     .map((r) => (r.hacia ? `${r.ruta}  ${r.hacia}  301` : `${r.ruta}  /${r.sinIndexar ? 'privada' : 'app'}.html  200`));
-  await escribir('_redirects', [...(apiOrigin ? [`/api/*  ${apiOrigin}/api/:splat  200`] : []), ...reglas, ''].join('\n'));
+  await escribir('_redirects', [...reglas, ''].join('\n'));
+
+  const cabeceras = await readFile(path.join(destino, '_headers'), 'utf8');
+  await escribir('_headers', `${cabeceras.trimEnd()}\n${comoReglas(cabecerasDeSeguridad({ guiones: [servidor.entradaPrevia], conMedicion }))}`);
 }
 
 export function publicar(opciones) {

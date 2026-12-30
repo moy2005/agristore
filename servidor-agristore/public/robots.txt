@@ -1,0 +1,3 @@
+# Este dominio es el API: las páginas de la tienda están en su propio sitio
+User-agent: *
+Disallow: /

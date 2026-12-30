@@ -52,8 +52,8 @@ describe('productos', () => {
     });
 
     it('acepta lo que envían los formularios del panel: casillas de imagen vacías y referencias pobladas', async () => {
-        const creado = await crearProducto({ name: testName('Con imagen'), images: ['https://example.com/a.webp', '', ''] });
-        assert.deepEqual(creado.images, ['https://example.com/a.webp']);
+        const creado = await crearProducto({ name: testName('Con imagen'), images: ['https://res.cloudinary.com/x/a.webp', '', ''] });
+        assert.deepEqual(creado.images, ['https://res.cloudinary.com/x/a.webp']);
 
         const { body: cargado } = await request('GET', `/products/${creado._id}`);
         const { status, body } = await request('PUT', `/products/${creado._id}`, {

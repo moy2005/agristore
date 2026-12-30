@@ -10,7 +10,8 @@ if (missing.length) {
     throw new Error(`Faltan variables de entorno: ${missing.join(', ')} (ver .env.example)`);
 }
 
-export const NODE_ENV = process.env.NODE_ENV || 'development';
+// En Vercel siempre es producción: de esto dependen las cookies seguras y la verificación anti-bots
+export const NODE_ENV = process.env.VERCEL ? 'production' : process.env.NODE_ENV || 'development';
 
 export const MONGODB_URI = process.env.MONGODB_URI;
 export const TOKEN_SECRET = process.env.TOKEN_SECRET;
@@ -25,6 +26,9 @@ export const CONTACT_EMAIL = process.env.CONTACT_EMAIL || process.env.GMAIL_USER
 export const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
 // URL pública del cliente para los enlaces de los correos (una sola URL)
 export const CLIENT_URL = process.env.CLIENT_URL || FRONTEND_URL.split(',')[0].trim();
+
+// Clave que comparten la tienda (Netlify) y el servidor: prueba que la IP del visitante la mandó la tienda
+export const PROXY_SECRET = process.env.PROXY_SECRET || '';
 
 // Broker MQTT
 export const MQTT_URL = process.env.MQTT_URL;

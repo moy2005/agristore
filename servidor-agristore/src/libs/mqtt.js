@@ -7,14 +7,54 @@ import mqtt from 'mqtt';
 import { MQTT_URL, MQTT_USERNAME, MQTT_PASSWORD, NODE_ENV } from '../config/env.js';
 import { logger } from './logger.js';
 
-const PUBLISH_TIMEOUT_MS = 8000;
-let client = null;
+const ESPERA_MS = 8000;
+// Vercel detiene el proceso entre peticiones y el broker cierra la conexión sin que aquí se note:
+// después de este tiempo sin uso se abre otra, en lugar de confiar en la anterior
+const VIGENCIA_MS = 30_000;
 
 export const sentMessages = [];
 
-const getClient = () => {
-    if (!client) {
-        client = mqtt.connect(MQTT_URL, {
+export const crearPublicador = ({ conectar, esperaMs = ESPERA_MS, vigenciaMs = VIGENCIA_MS, ahora = Date.now }) => {
+    let cliente = null;
+    let ultimoUso = 0;
+
+    const cerrar = () => {
+        cliente?.end(true);
+        cliente = null;
+    };
+
+    // Publica con QoS 1 y espera la confirmación del broker; falla si tarda demasiado
+    const publicar = (topico, mensaje) => {
+        if (cliente && ahora() - ultimoUso > vigenciaMs) cerrar();
+        cliente ??= conectar();
+        ultimoUso = ahora();
+        const usado = cliente;
+
+        return new Promise((resolve, reject) => {
+            const fallar = (error) => {
+                clearTimeout(reloj);
+                // La persona ya vio que falló: se cierra para que el comando no salga después, al reconectar
+                if (cliente === usado) cerrar();
+                reject(error);
+            };
+            const reloj = setTimeout(() => fallar(new Error(`Sin respuesta del broker al publicar en ${topico}`)), esperaMs);
+            usado.publish(topico, mensaje, { qos: 1 }, (error) => {
+                if (error) return fallar(error);
+                clearTimeout(reloj);
+                resolve();
+            });
+        });
+    };
+
+    // idle (aún no se usó), connected o connecting
+    const estado = () => (!cliente ? 'idle' : cliente.connected ? 'connected' : 'connecting');
+
+    return { publicar, estado };
+};
+
+const publicador = crearPublicador({
+    conectar: () => {
+        const cliente = mqtt.connect(MQTT_URL, {
             username: MQTT_USERNAME,
             password: MQTT_PASSWORD,
             clientId: `agristore-api-${randomBytes(4).toString('hex')}`,
@@ -22,32 +62,20 @@ const getClient = () => {
             reconnectPeriod: 2000,
             connectTimeout: 10_000,
         });
-        client.on('connect', () => logger.info('Conectado al broker MQTT'));
-        client.on('error', (err) => logger.error({ err }, 'Error en la conexión MQTT'));
-    }
-    return client;
-};
+        cliente.on('connect', () => logger.info('Conectado al broker MQTT'));
+        cliente.on('error', (err) => logger.error({ err }, 'Error en la conexión MQTT'));
+        return cliente;
+    },
+});
 
-// Publica con QoS 1 y espera la confirmación del broker; falla si tarda demasiado
 export const publish = (topic, message) => {
     const payload = String(message);
     if (NODE_ENV === 'test') {
         sentMessages.push({ topic, message: payload });
         return Promise.resolve();
     }
-
-    return new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error(`Sin respuesta del broker al publicar en ${topic}`)), PUBLISH_TIMEOUT_MS);
-        getClient().publish(topic, payload, { qos: 1 }, (err) => {
-            clearTimeout(timer);
-            if (err) reject(err);
-            else resolve();
-        });
-    });
+    return publicador.publicar(topic, payload);
 };
 
-// Estado para /api/health: idle (aún no se usó), connected o connecting
-export const mqttStatus = () => {
-    if (!client) return 'idle';
-    return client.connected ? 'connected' : 'connecting';
-};
+// Estado para /api/health
+export const mqttStatus = () => publicador.estado();

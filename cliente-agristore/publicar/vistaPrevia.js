@@ -34,7 +34,7 @@ export function vistaPrevia(servidor) {
   const leerReglas = () =>
     leer('_redirects')
       .split('\n')
-      .filter((linea) => linea && !linea.startsWith('/api/'))
+      .filter(Boolean)
       .map((linea) => linea.split(/\s+/))
       .map(([de, a, estado]) => ({ patron: comoPatron(de), a, estado: Number(estado) }));
 

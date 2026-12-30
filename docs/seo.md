@@ -8,7 +8,7 @@ Cada página pública se escribe como HTML al publicar, con su título, su conte
 
 1. Lee productos y categorías del servidor (`API_ORIGIN`).
 2. Dibuja cada página pública con los mismos componentes del sitio y la guarda: `nosotros.html`, `catalog/semillas.html`, `products/….html`.
-3. Escribe `sitemap.xml`, `robots.txt` y `_redirects`.
+3. Escribe `sitemap.xml`, `robots.txt`, `_redirects`, las cabeceras de seguridad y `catalogo.txt`, la huella que sirve para saber si hay cambios que publicar (`despliegue.md`).
 
 En el navegador, `src/main.jsx` activa ese HTML sin volver a dibujarlo. Los datos guardados tienen la hora en que se generaron: si pasó más de un minuto, precios y existencias se vuelven a pedir al abrir la página.
 

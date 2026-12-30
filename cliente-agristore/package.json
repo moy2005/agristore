@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+    "test": "node --test pruebas/*.test.js",
     "preview": "vite preview",
+    "revisar-publicado": "node publicar/revisarPublicado.mjs",
     "revisar-seo": "node publicar/revisar.mjs",
     "revisar-velocidad": "npx --yes --package=lighthouse@13.9.1 node publicar/revisarVelocidad.mjs"
   },
