@@ -1,7 +1,7 @@
 # Plan de mejora: AgriStore (cliente-servidor + IoT)
 
 > Revisión hecha el 2026-12-20 sobre `moy2005/api_back` (Express + MongoDB, Vercel) y `moy2005/front_react` (React + Vite, Netlify).
-> Este plan todavía no se ha ejecutado. Regla de oro: **el control IoT debe seguir funcionando al terminar cada fase.**
+> Regla de oro: **el control IoT debe seguir funcionando al terminar cada fase.**
 
 ---
 
@@ -21,6 +21,7 @@
 | 9 SEO técnico | ✅ | Las 84 páginas públicas se escriben como HTML al publicar, con título, descripción, dirección principal, vista previa y datos estructurados propios; `sitemap.xml`, `robots.txt`, estado 404 real y direcciones legibles para categorías y productos. Se comprueba con `npm run revisar-seo`. Detalle en `docs/seo.md` |
 | 10 Legal, cookies y analítica | ✅ | Términos, aviso de privacidad (integral y simplificado) y política de cookies como páginas fijas con versión; aceptación al registrarse, guardada con versión y fecha; aviso de cookies con tres respuestas de igual peso y nada medido hasta aceptar; contador propio de productos, carrito, pedidos y cuentas en Reportes > Visitas, y Cloudflare Web Analytics opcional. Sin GA4: el contador propio cubre los eventos sin cookies de terceros. Detalle en `docs/privacidad-y-cookies.md`. **Antes de publicar:** llenar Contenido > Datos legales |
 | 11 Rendimiento, accesibilidad y móvil | ✅ | Inicio pasó de 70 a más de 95 en Lighthouse para celular: el invernadero se dibuja en otro hilo y solo cerca de la pantalla, y la escena se prepara sin bloquear. Caché de un año para `assets/`, sin contacto con terceros fuera de los formularios y sin preguntas al servidor de quien no ha entrado. 57 páginas sin hallazgos en axe (WCAG 2.2 AA), foco siempre visible y controles de 44 px o más en celular. Revisión automática en GitHub con pruebas, buscadores y mínimos de Lighthouse. Detalle en `docs/rendimiento-y-accesibilidad.md` |
+| 12 HTTPS, cabeceras y despliegue | 🔶 | Configuración lista y probada en local: `netlify.toml`, `vercel.json`, política de contenido y cabeceras de seguridad, dirección real de quien visita a través de Netlify, publicación automática cuando cambia el catálogo, variables y base de producción con un comando, y revisor del sitio publicado (`npm run revisar-publicado`). **Falta:** crear los dos proyectos y revisar el sitio en línea. Pasos en `docs/despliegue.md` |
 
 ### Rendimiento: se revisa en cada fase
 
@@ -39,13 +40,9 @@ La velocidad no se deja para el final. Cada fase que toca el cliente mide antes 
 Hecho: carga diferida por página, sin CDN, verificación de Cloudflare por adelantado y menú sin descargar el catálogo. **Pasa a la fase 8**, junto con el rediseño: fuentes en woff2 (hoy hay 11 declaradas y varias sin uso), imágenes en WebP/AVIF con tamaño fijo, iconos de la portada que apuntan a `/images/*.svg` inexistentes y caché de peticiones con TanStack Query. Lighthouse en CI, la caché de `assets/*` y la revisión final en móvil se hicieron en la fase 11.
 
 Notas técnicas:
-- Cuando se agregue la CSP del cliente en Netlify (fase 12), debe permitir `https://challenges.cloudflare.com` en `script-src` y `frame-src`, o el widget de Turnstile no carga.
 - El rate limit usa memoria por instancia; en Vercel cada instancia cuenta por separado. Si hiciera falta un límite global, se puede pasar a un store en MongoDB.
 - Turnstile usa claves de prueba en desarrollo (`.env.development.local` en el cliente y `TURNSTILE_SECRET_KEY` en el servidor). En Vercel va la clave real; el servidor rechaza las de prueba en producción.
-- Al publicar en Netlify (fase 12) hay que definir `API_ORIGIN` con la URL del servidor: el build genera `dist/_redirects` con el reenvío de `/api/*`. Sin esa variable el sitio carga, pero no llega al API. Desde la fase 9 el servidor también debe estar en línea al compilar: primero se publica Vercel y después Netlify.
-- La CSP de la fase 12 debe permitir, por su hash, el guion escrito en el `<head>` del inicio (`src/pages/inicio/entradaPrevia.js`).
-- La CSP de la fase 12 debe permitir Cloudflare Web Analytics: `https://static.cloudflareinsights.com` en `script-src` y `https://cloudflareinsights.com` en `connect-src`.
-- Un producto nuevo entra en el mapa del sitio en la siguiente publicación. En la fase 12 se programa una diaria (Build hook de Netlify).
+- Publicación, cabeceras y variables: `docs/despliegue.md`.
 
 ## 0. Diagnóstico (lo que se encontró)
 

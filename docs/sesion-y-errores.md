@@ -5,7 +5,7 @@
 El navegador siempre llama a `/api` en el mismo dominio del sitio:
 
 - **Desarrollo:** Vite reenvía `/api` a `http://localhost:4000` (`vite.config.js`).
-- **Producción:** Netlify reenvía `/api/*` al servidor con `dist/_redirects`, que el build genera a partir de la variable `API_ORIGIN`.
+- **Producción:** Netlify pasa `/api/*` al servidor de `API_ORIGIN` con `cliente-agristore/netlify/edge-functions/api.js` (`despliegue.md`).
 
 Así las cookies de sesión son de primera parte y los navegadores no las bloquean.
 
