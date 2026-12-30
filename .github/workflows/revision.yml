@@ -61,6 +61,9 @@ jobs:
       - name: Estilo del código
         run: npm run lint
         working-directory: cliente-agristore
+      - name: Pruebas
+        run: npm test
+        working-directory: cliente-agristore
       - name: Vulnerabilidades
         run: npm audit --omit=dev --audit-level=high
         working-directory: cliente-agristore
