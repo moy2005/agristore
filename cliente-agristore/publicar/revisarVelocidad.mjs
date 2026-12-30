@@ -31,10 +31,14 @@ const primera = (inicio) => rutas.find((r) => r.startsWith(inicio)) ?? [];
 const paginas = ['/', '/catalog', '/tu-invernadero', '/contact'].concat(primera('/catalog/'), primera('/products/'));
 
 const chrome = await launch({ chromeFlags: CHROME });
-const medir = async (ruta) => {
+const medir = async (ruta, intento = 1) => {
   const opciones = { port: chrome.port, logLevel: 'error', onlyCategories: Object.keys(MINIMOS), disableFullPageScreenshot: true };
   const { lhr } = await lighthouse(base + ruta, opciones);
-  if (lhr.runtimeError) throw new Error(`Lighthouse no pudo medir ${ruta}: ${lhr.runtimeError.message}`);
+  if (lhr.runtimeError) {
+    // A veces Chrome no alcanza a grabar la carga: ahí no hay nota, ni buena ni mala
+    if (intento < INTENTOS) return medir(ruta, intento + 1);
+    throw new Error(`Lighthouse no pudo medir ${ruta}: ${lhr.runtimeError.message}`);
+  }
   const { categories, audits } = lhr;
   const notas = Object.fromEntries(Object.keys(MINIMOS).map((c) => [c, Math.round(categories[c].score * 100)]));
   const bajas = Object.keys(MINIMOS)
